@@ -22,7 +22,25 @@ export interface AppearanceAdvancedCopy {
   welcome: Row
 }
 
-const COPY: Record<BundledLocale, AppearanceAdvancedCopy> = {
+const COPY: Record<BundledLocale | 'ko', AppearanceAdvancedCopy> = {
+  ko: {
+    groups: { text: '텍스트', chat: '채팅', layout: '레이아웃', device: '이 기기' },
+    interfaceScale: ['UI 크기', '메뉴와 컨트롤의 크기를 조절합니다. Ctrl/Cmd와 +, − 키로도 조절할 수 있습니다.'],
+    chatFont: ['채팅 글꼴', 'OpenDyslexic처럼 가독성을 높인 글꼴로 변경합니다.'],
+    textDirection: ['텍스트 방향', '자동 설정은 각 문단의 첫 글자를 기준으로 방향을 결정합니다. 코드는 왼쪽에서 오른쪽으로 표시됩니다.'],
+    toolCalls: ['도구 호출', '간단히 표시하면 원본 데이터를 숨기고, 기술적으로 표시하면 전체 입력과 출력을 보여 줍니다.'],
+    hideCodeDiffs: ['코드 변경 내용 숨기기', '파일 편집 내용을 추가 및 삭제된 줄 수로 한 줄에 요약합니다.'],
+    linkPreviews: ['링크 미리보기', 'YouTube 및 X 등의 링크를 풍부한 미리보기로 표시합니다.'],
+    reactions: ['메시지 반응', '서로의 메시지에 이모지로 반응합니다.'],
+    vibeHearts: ['하트 효과', '감사 인사를 하면 하트가 떠오릅니다.'],
+    bubble: ['메시지 말풍선 투명도', '0%에서는 불투명하고 100%에서는 테두리만 남습니다.'],
+    collapseThinking: ['생각 과정 접기', '직접 펼치기 전까지 Hermes의 추론 내용을 접어 둡니다.'],
+    density: ['간격', '목록과 사이드바의 행 간격을 조절합니다.'],
+    readingWidth: ['읽기 너비', '큰 모니터에서 채팅 메시지와 입력창의 너비를 조절합니다.'],
+    timeline: ['대화 타임라인', '대화 오른쪽 가장자리에 탐색 막대를 표시합니다.'],
+    pricing: ['모델 가격', '모델 선택기에 100만 토큰당 가격을 표시합니다.'],
+    welcome: ['시작 화면', '빈 채팅에 로고와 안내 문구를 표시합니다.']
+  },
   en: {
     groups: { text: 'Text', chat: 'Chat', layout: 'Layout', device: 'This device' },
     interfaceScale: ['Interface scale', 'Sizes menus and controls. Ctrl/Cmd + and − work too.'],
@@ -215,10 +233,11 @@ const COPY: Record<BundledLocale, AppearanceAdvancedCopy> = {
 }
 
 export function appearanceAdvancedCopy(locale: string): AppearanceAdvancedCopy {
-  return COPY[isBundledLocale(locale) ? locale : 'en']
+  return COPY[locale === 'ko' || isBundledLocale(locale) ? locale : 'en']
 }
 
-const READING_WIDTH_LABELS: Record<BundledLocale, { comfortable: string; wide: string; full: string }> = {
+const READING_WIDTH_LABELS: Record<BundledLocale | 'ko', { comfortable: string; wide: string; full: string }> = {
+  ko: { comfortable: '적당히', wide: '넓게', full: '전체 너비' },
   en: { comfortable: 'Comfortable', wide: 'Wide', full: 'Full' },
   fr: { comfortable: 'Confortable', wide: 'Large', full: 'Plein' },
   de: { comfortable: 'Komfortabel', wide: 'Breit', full: 'Voll' },
@@ -231,5 +250,5 @@ const READING_WIDTH_LABELS: Record<BundledLocale, { comfortable: string; wide: s
 }
 
 export function readingWidthLabels(locale: string): { comfortable: string; wide: string; full: string } {
-  return READING_WIDTH_LABELS[isBundledLocale(locale) ? locale : 'en']
+  return READING_WIDTH_LABELS[locale === 'ko' || isBundledLocale(locale) ? locale : 'en']
 }
