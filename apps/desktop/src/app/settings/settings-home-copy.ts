@@ -41,7 +41,56 @@ export interface SettingsHomeCopy {
   rows: Record<SettingsHomeRowId, string>
 }
 
-const COPY: Record<BundledLocale, SettingsHomeCopy> = {
+const COPY: Record<BundledLocale | 'ko', SettingsHomeCopy> = {
+  ko: {
+    description: {
+      firstVisit: '모든 에이전트에 공통으로 적용되는 Hermes 설정입니다. 개별 에이전트의 설정은 해당 에이전트 페이지에서 변경할 수 있습니다.',
+      dismissed: '이 설정은 모든 에이전트에 적용됩니다. 각 에이전트가 사용하는 모델과 연결하는 제공업체는 개별 설정에서 관리합니다.'
+    },
+    agentSettingsLink: '에이전트 설정으로 이동',
+    banner: {
+      title: '이 설정은 모든 에이전트에 적용됩니다',
+      body: '각 에이전트에는 AI 모델, 지침, 도구, 사전 승인 조건 등의 개별 설정도 있습니다. 해당 에이전트 페이지에서 변경하세요.',
+      dismiss: '확인',
+      agentSettings: '에이전트 설정으로 이동'
+    },
+    sections: {
+      account: {
+        title: '계정 및 데이터',
+        description: '로그인한 계정, 요금제, 사용량 및 이전 채팅을 확인합니다.'
+      },
+      models: {
+        title: 'AI 모델',
+        description: '이 에이전트가 AI 모델에 접근할 때 사용하는 계정과 키입니다.'
+      },
+      look: {
+        title: '화면 및 알림',
+        description: 'Hermes의 화면과 알림 방식을 설정합니다.'
+      },
+      computers: {
+        title: '내 컴퓨터',
+        description: '에이전트가 실행되는 위치와 해당 기기의 Hermes 실행 상태를 확인합니다.'
+      },
+      help: {
+        title: '도움말 및 고급 설정',
+        description: '업데이트, 가이드 및 고급 사용자용 옵션입니다. 대부분의 사용자는 고급 설정을 변경할 필요가 없습니다.'
+      }
+    },
+    rows: {
+      billing: 'Nous 계정, 요금제 및 결제',
+      usage: '모델별 및 에이전트별 AI 사용량',
+      sessions: '이전 채팅 보관 및 새 채팅 시작 위치',
+      providers: '활성 에이전트가 AI 모델에 접근할 때 사용하는 계정과 API 키를 관리합니다.',
+      appearance: '라이트 또는 다크 모드, 텍스트 크기, 언어 및 배경',
+      notifications: 'Hermes가 사용자의 확인을 요청할 때 표시되는 알림 및 알림음',
+      keybinds: '자주 사용하는 작업의 단축키 및 변경 방법',
+      gateway: '에이전트가 실행되는 기기 및 추가 기기 연결',
+      system: '이 컴퓨터에서 Hermes가 정상적으로 실행되는지 확인하고 문제를 해결합니다.',
+      about: '현재 버전 및 최신 버전으로 업데이트',
+      documentation: 'Hermes 웹사이트의 가이드 및 질문에 대한 답변',
+      advanced: '자동 실행, 한도, 가져오기 및 내보내기 등의 기술적 옵션'
+    }
+  },
   en: {
     description: {
       firstVisit:
@@ -504,7 +553,7 @@ const COPY: Record<BundledLocale, SettingsHomeCopy> = {
 }
 
 export function settingsHomeCopy(locale: string): SettingsHomeCopy {
-  return COPY[isBundledLocale(locale) ? locale : 'en']
+  return COPY[locale === 'ko' || isBundledLocale(locale) ? locale : 'en']
 }
 
 export function useSettingsHomeCopy(): SettingsHomeCopy {
