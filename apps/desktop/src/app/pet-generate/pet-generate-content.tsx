@@ -2,6 +2,7 @@ import { useStore } from '@nanostores/react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 
+import { useKoreanUi } from '@/i18n/use-korean-ui'
 import { useGatewayRequest } from '@/app/gateway/hooks/use-gateway-request'
 import { SETTINGS_ROUTE } from '@/app/routes'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -50,6 +51,7 @@ import { readReferenceImage } from './lib/read-reference-image'
 // The generate → hatch → adopt controller. A thin view over the `pet-generate`
 // store; the store owns the steps and persists inputs across close/reopen.
 export function PetGenerateContent() {
+  const ko = useKoreanUi()
   const { t } = useI18n()
   const copy = t.commandCenter.generatePet
   const { requestGateway } = useGatewayRequest()
@@ -256,7 +258,7 @@ export function PetGenerateContent() {
                   type="button"
                 >
                   <ImageIcon className="size-3" />
-                  Add a reference
+                  {ko ? '참조 이미지 추가' : 'Add a reference'}
                 </button>
               )}
             </div>

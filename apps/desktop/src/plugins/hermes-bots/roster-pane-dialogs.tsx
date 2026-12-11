@@ -1,3 +1,4 @@
+import { koreanCopy } from '@/lib/shell-copy'
 import { ConfirmDialog, host } from '@hermes/plugin-sdk'
 import type { useI18n } from '@hermes/plugin-sdk'
 
@@ -128,7 +129,7 @@ export function renderRosterDialogs({
           await refetch()
           host.notify({
             kind: 'success',
-            message: `Deleted profile ${name}`
+            message: koreanCopy(`Deleted profile ${name}`, `${name} 프로필을 삭제했어요.`)
           })
         }}
         open={Boolean(deleting)}

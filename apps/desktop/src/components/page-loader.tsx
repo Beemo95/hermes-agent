@@ -1,5 +1,6 @@
 import type { ComponentProps } from 'react'
 
+import { useKoreanUi } from '@/i18n/use-korean-ui'
 import { Loader } from '@/components/ui/loader'
 import { cn } from '@/lib/utils'
 
@@ -10,14 +11,15 @@ interface PageLoaderProps extends Omit<ComponentProps<'div'>, 'children'> {
 export function PageLoader({
   'aria-label': ariaLabel,
   className,
-  label = 'Loading',
+  label,
   role = 'status',
   ...props
 }: PageLoaderProps) {
+  const ko = useKoreanUi()
   return (
     <div
       {...props}
-      aria-label={ariaLabel ?? label}
+      aria-label={ariaLabel ?? label ?? (ko ? '불러오는 중' : 'Loading')}
       className={cn('grid h-full place-items-center', className)}
       role={role}
     >

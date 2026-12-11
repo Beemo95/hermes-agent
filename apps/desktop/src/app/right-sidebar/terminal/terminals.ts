@@ -3,6 +3,7 @@ import type { WebglAddon } from '@xterm/addon-webgl'
 import type { Terminal } from '@xterm/xterm'
 import { atom, computed, type ReadableAtom } from 'nanostores'
 
+import { koreanCopy } from '@/lib/shell-copy'
 import { readKey, writeKey } from '@/lib/storage'
 import { closeTarget, keepOpener, openedFrom, type TabOpener } from '@/lib/tab-opener'
 import { notifyError } from '@/store/notifications'
@@ -509,9 +510,9 @@ export function closeTerminal(id: string): void {
   closingTerminals.add(id)
   // Keep the tab and its resume handle until the server confirms termination.
   void closeSaved(id).then(closed => {
-    if (!closed) {throw new Error('Terminal close was not confirmed; retry closing this tab')}
+    if (!closed) {throw new Error(koreanCopy('Terminal close was not confirmed; retry closing this tab', '터미널 종료를 확인하지 못했습니다. 이 탭을 다시 닫아 보세요.'))}
     removeExitedTerminal(id)
-  }).catch(error => notifyError(error, 'Could not close terminal')).finally(() => closingTerminals.delete(id))
+  }).catch(error => notifyError(error, koreanCopy('Could not close terminal', '터미널을 닫지 못했습니다'))).finally(() => closingTerminals.delete(id))
 }
 
 export function removeExitedTerminal(id: string): void {

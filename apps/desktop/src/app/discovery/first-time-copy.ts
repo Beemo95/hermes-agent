@@ -1599,10 +1599,173 @@ const ar: FirstTimeCopy = {
   }
 }
 
-const COPY: Record<BundledLocale, FirstTimeCopy> = { en, fr, de, es, ja, zh, 'zh-hant': zhHant, ru, ar }
+const ko: FirstTimeCopy = {
+  splash: {
+    eyebrow: 'Hermes Agent',
+    title: 'Hermes에 오신 것을 환영합니다',
+    subtitle: '작업을 맡겨 보세요. Hermes는 사용자의 작업 방식을 배우고 자리를 비운 동안에도 계속 작업합니다.',
+    listLabel: 'Hermes의 기능',
+    placeNames: { connections: '연결' },
+    lines: {
+      chats: {
+        line: '질문만 하지 말고 실제 작업을 맡겨 보세요.',
+        example: '예: “주요 경쟁사 5곳을 조사하고 가격을 비교한 뒤 출처를 표시해 줘.”'
+      },
+      agents: {
+        line: '전문 에이전트로 구성된 팀입니다. 각 에이전트는 시간이 지날수록 더 똑똑해집니다.',
+        example: '예: 내 업계를 잘 아는 리서치 에이전트'
+      },
+      routines: {
+        line: '한 번 설정하면 Hermes가 계속 확인합니다.',
+        example: '예: 2인용 테이블 예약 가능 여부, 품절된 상품의 재입고'
+      },
+      connections: {
+        line: '일상에서 사용하는 앱을 연결하세요.',
+        example: '예: “Gmail을 확인하고 캘린더에 회의를 추가한 뒤 Slack에 회의록을 게시하고 Linear에 작업을 생성해 줘.”'
+      }
+    },
+    style: {
+      title: '스타일 선택',
+      line: '테마와 Hermes 배경 이미지를 선택하세요.',
+      action: '내 스타일로 꾸미기'
+    },
+    theme: {
+      eyebrow: '나만의 Hermes',
+      title: '내 스타일로 꾸미기',
+      subtitle: '작업을 맡겨 보세요. Hermes는 사용자의 작업 방식을 배우고 자리를 비운 동안에도 계속 작업합니다.',
+      back: '뒤로',
+      color: '색상',
+      colors: {
+        blue: '파란색',
+        violet: '보라색',
+        pink: '분홍색',
+        red: '빨간색',
+        orange: '주황색',
+        yellow: '노란색',
+        green: '초록색',
+        cyan: '청록색'
+      },
+      artwork: {
+        title: '배경 꾸미기',
+        selected: '선택됨',
+        names: {
+          ascend: '상승',
+          cathedral: '대성당',
+          forest: '숲',
+          angel: '천사',
+          sword: '검',
+          throne: '왕좌',
+          lattice: '격자',
+          wing: '날개',
+          karborn: 'Karborn',
+          vanilla: '기본'
+        }
+      }
+    },
+    ready: '시작할 준비가 되셨나요?',
+    footnote: '탐색 메뉴의 아무 곳이나 클릭하여 닫으세요. 알림에서 다시 열 수 있습니다.',
+    signUp: '가입',
+    lookAround: '둘러보기',
+    start: '작업 시작하기',
+    webApp: {
+      title: '브라우저에서도 Hermes를 사용할 수 있습니다',
+      body: '휴대폰을 포함한 모든 기기의 브라우저에서 클라우드 기기의 에이전트를 열 수 있습니다.',
+      open: '브라우저에서 열기',
+      dismiss: '닫기'
+    }
+  },
+  tray: {
+    signUp: {
+      title: '시작할 준비가 되셨나요?',
+      description: '약 1분이면 나만의 Hermes를 설정할 수 있습니다.',
+      action: '가입하고 시작하기'
+    },
+    meet: {
+      title: 'Hermes 소개',
+      description: '에이전트가 할 수 있는 작업을 확인하세요.',
+      action: '열기'
+    },
+    checkIn: {
+      title: 'Hermes를 사용해 보니 어떠신가요?',
+      description: '잘 활용하고 있는 기능을 계속 사용하거나 새로운 기능을 시도해 보세요.',
+      action: '열기'
+    }
+  },
+  landing: {
+    title: 'Hermes Agent에 오신 것을 환영합니다',
+    titlePortal: 'Hermes Portal에 오신 것을 환영합니다',
+    signUp: '가입하고 시작하기',
+    placeholderIdeas: 'Hermes에 작업을 맡겨 보세요',
+    placeholderRetired: '에이전트에게 작업을 맡겨 보세요',
+    back: '다시 오신 것을 환영합니다.',
+    subtitleRetired: '에이전트에게 어떤 작업을 맡기시겠어요?',
+    awayTitle: '다시 만나 반갑습니다.',
+    awayLine: '언제든 채팅과 라이브러리를 이용할 수 있습니다.',
+  },
+  account: {
+    title: '계정 생성',
+    body: '200개 이상의 최신 모델과 기본 제공 도구를 이용하세요.'
+  },
+  held: {
+    you: '나',
+    hermes: 'Hermes',
+    justNow: '방금',
+    title: '그 작업은 제가 할 수 있어요',
+    body: '가입하면 바로 작업을 시작하겠습니다. 약 1분이면 나만의 에이전트가 준비됩니다.',
+    signUp: '가입하고 시작하기'
+  },
+  recovery: {
+    eyebrow: '로그인 다시 시도',
+    title: '다시 로그인해 보세요',
+    subtitleHeld: '로그인을 완료하기 전에 로그인 창이 닫혔습니다. 요청은 저장되어 있습니다.',
+    subtitle: '로그인을 완료하기 전에 로그인 창이 닫혔습니다.',
+    listLabel: '로그인 진행 상태',
+    account: '내 계정',
+    accountLine: 'Hermes와 Nous에서 사용하는 하나의 계정',
+    unverified: '검증되지 않음',
+    request: '내 요청',
+    saved: '저장됨',
+    opening: 'Hermes를 여는 중',
+    openingLine: '잠시만 기다려 주세요.',
+    waiting: '대기 중',
+    tryAgain: '다시 시도',
+    otherEmail: '다른 이메일 사용',
+    expired: '이메일 링크가 만료되었나요?',
+    requestNew: '새 링크를 요청하세요.'
+  },
+  checkIn: {
+    eyebrow: '사용 경험 확인',
+    title: 'Hermes를 사용해 보니 어떠신가요?',
+    subtitle: '잘 활용하고 있는 기능을 계속 사용하거나 새로운 기능을 시도해 보세요.',
+    listLabel: '시도해 볼 기능',
+    video: '동영상을 페이지로 만들기',
+    videoLine: '배운 내용을 저장하는 유용한 방법',
+    weekly: '매주 소식 받기',
+    weeklyLine: '예약 작업으로 관심 있는 주제를 계속 확인하세요.',
+    tour: '다시 둘러보기',
+    tourLine: '제품 소개 화면 다시 열기',
+    try: '시도하기',
+    open: '열기',
+    goingWell: '잘 사용하고 있어요',
+    couldBeBetter: '개선이 필요해요',
+    dismiss: '닫기'
+  },
+  developerView: {
+    eyebrow: '코드 작업에 유용한 기능',
+    title: '개발자 화면을 사용하시겠어요?',
+    body: '대화 옆에서 에이전트가 사용하는 터미널과 파일, 코드 변경 내용을 확인하세요.',
+    preview: '실시간으로 작업 확인하기',
+    previewLine: '대화 옆에 터미널, 파일 및 코드 변경 내용 표시',
+    turnOn: '개발자 화면 켜기',
+    notNow: '나중에',
+    settingsNote: '설정에서 언제든 변경할 수 있습니다.'
+  }
+}
+
+const COPY: Record<BundledLocale | 'ko', FirstTimeCopy> = { en, ko, fr, de, es, ja, zh, 'zh-hant': zhHant, ru, ar }
 
 export function firstTimeCopy(locale: string): FirstTimeCopy {
-  return COPY[isBundledLocale(locale) ? locale : 'en']
+  return COPY[locale === 'ko' || isBundledLocale(locale) ? locale : 'en']
 }
 
 export function useFirstTimeCopy(): FirstTimeCopy {

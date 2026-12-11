@@ -10,6 +10,7 @@ import { explainUpdateStop, readStoppedRun } from './update-stop-remedy'
 
 export interface HandoffReportHost {
   hermesHome: string
+  locale?: string
   /** Marker line 2 of the run this boot parked on (C2 started_at match), else null. */
   expectedStartedAt: number | null
   /** Stable run id of that marker (survives heartbeat refreshes), else null. */
@@ -57,6 +58,7 @@ export function parkedRunReport() {
  */
 export function reportHandoffResult(host: HandoffReportHost): void {
   try {
+    const ko = /^ko(?:[-_]|$)/i.test(host.locale ?? '')
     const result = readAndConsumeHandoffResult(host.hermesHome, {
       expectedStartedAt: host.expectedStartedAt,
       expectedRunId: host.expectedRunId,
@@ -69,12 +71,12 @@ export function reportHandoffResult(host: HandoffReportHost): void {
       host.log(`[updates] detached update finished with warnings: ${result.warnings.join(' | ')}`)
       void host.dialog.showMessageBox({
         type: 'info',
-        title: 'Hermes update',
-        message: 'Hermes updated, but some follow-up steps need another try',
-        detail: `${result.warnings.join('\n')}\n\nHermes retries them on the next launch or the next update.`
+        title: ko ? 'Hermes 업데이트' : 'Hermes update',
+        message: ko ? 'Hermes를 업데이트했지만 일부 후속 단계를 다시 시도해야 해요.' : 'Hermes updated, but some follow-up steps need another try',
+        detail: `${result.warnings.join('\n')}\n\n${ko ? 'Hermes가 다음 실행 또는 업데이트 때 다시 시도해요.' : 'Hermes retries them on the next launch or the next update.'}`
       })
     } else if (result && result.ok && result.manual && result.releaseHolders.length && host.closeHoldersAndRetry) {
-      reportReleaseHolders(host, result.releaseHolders, result.message)
+      reportReleaseHolders(host, result.releaseHolders, result.message, ko)
     } else if (result && result.ok && result.manual) {
       // Update landed but the user must act (reopen/reinstall/sandbox). On
       // machines with no shim browser and no notifier this dialog is the
@@ -82,14 +84,14 @@ export function reportHandoffResult(host: HandoffReportHost): void {
       host.log(`[updates] detached update finished with manual action (branch ${result.branch}): ${result.message}`)
       host.dialog.showMessageBox({
         type: 'warning',
-        title: 'Hermes update',
-        message: 'The update finished, but needs one more step',
+        title: ko ? 'Hermes 업데이트' : 'Hermes update',
+        message: ko ? '업데이트가 끝났어요. 마지막 단계가 하나 더 필요해요.' : 'The update finished, but needs one more step',
         detail: result.message
       })
     } else if (result && result.ok) {
       host.log(`[updates] detached update finished OK (branch ${result.branch})`)
     } else if (result) {
-      reportFailedHandoff(host, result)
+      reportFailedHandoff(host, result, ko)
     }
   } catch (err) {
     host.log(`[updates] could not read hand-off result: ${(err as Error).message}`)
@@ -97,12 +99,12 @@ export function reportHandoffResult(host: HandoffReportHost): void {
 }
 
 /** A failed run: name the stop its own receipt recorded, and offer the way out that stop has. */
-function reportFailedHandoff(host: HandoffReportHost, result: HandoffResult): void {
+function reportFailedHandoff(host: HandoffReportHost, result: HandoffResult, ko: boolean): void {
   // The run's own receipt names the stop the updater took (it is written
   // before this dialog renders). Matched by correlation id, so an older
   // run's stop can never explain this one.
   const stop: ReturnType<typeof readStoppedRun> = readStoppedRun(host.hermesHome, result.runId)
-  const explained: ReturnType<typeof explainUpdateStop> = explainUpdateStop(stop?.stopClass ?? null)
+  const explained: ReturnType<typeof explainUpdateStop> = explainUpdateStop(stop?.stopClass ?? null, ko)
   const handoffLogPath = path.join(host.hermesHome, 'logs', 'desktop-update-handoff.log')
 
   host.log(
@@ -116,16 +118,20 @@ function reportFailedHandoff(host: HandoffReportHost, result: HandoffResult): vo
   void host.dialog
     .showMessageBox({
       type: 'error',
-      title: 'Hermes update',
-      message: explained?.message ?? "Hermes couldn't finish updating",
+      title: ko ? 'Hermes 업데이트' : 'Hermes update',
+      message: explained?.message ?? (ko ? 'Hermes 업데이트를 끝내지 못했어요.' : "Hermes couldn't finish updating"),
       detail:
         explained === null
-          ? "You're still on the previous version and can keep using it. Try the update again, or open the update log to report the problem.\n\n" +
-            `Details: ${result.message}`
-          : `${explained.detail}\n\nDetails: ${result.message}`,
+          ? (ko
+              ? '이전 버전을 계속 사용할 수 있어요. 업데이트를 다시 시도하거나 로그를 열어 문제를 신고하세요.\n\n'
+              : "You're still on the previous version and can keep using it. Try the update again, or open the update log to report the problem.\n\n") +
+            `${ko ? '상세 정보' : 'Details'}: ${result.message}`
+          : `${explained.detail}\n\n${ko ? '상세 정보' : 'Details'}: ${result.message}`,
       // A refusal is not retried: the same offer fails the same way. Its way
       // out is the channel the update settings own, so lead with that.
-      buttons: explained === null ? ['Try again', 'Open log', 'Close'] : ['Update settings', 'Open log', 'Close'],
+      buttons: ko
+        ? [explained === null ? '다시 시도' : '업데이트 설정', '로그 열기', '닫기']
+        : [explained === null ? 'Try again' : 'Update settings', 'Open log', 'Close'],
       defaultId: 0,
       cancelId: 2,
       noLink: true
@@ -145,31 +151,35 @@ function reportFailedHandoff(host: HandoffReportHost, result: HandoffResult): vo
  * program path Windows would not reveal cannot be closed from here: it is named for the user to
  * close, with no Close button that could never work.
  */
-function reportReleaseHolders(host: HandoffReportHost, holders: ReleaseHolder[], message: string): void {
+function reportReleaseHolders(host: HandoffReportHost, holders: ReleaseHolder[], message: string, ko: boolean): void {
   const names = holders.map(holder => holder.name).join(', ')
   const closable = closableReleaseHolders(holders)
   const closableNames = closable.map(holder => holder.name).join(', ')
 
   const listed = holders
     .map(
-      holder => `• ${holder.name} (pid ${holder.pid})\n   ${holder.exe || 'Close this one yourself (Task Manager).'}`
+      holder => `• ${holder.name} (pid ${holder.pid})\n   ${holder.exe || (ko ? '작업 관리자에서 직접 종료하세요.' : 'Close this one yourself (Task Manager).')}`
     )
     .join('\n')
 
   const action = closable.length
-    ? 'Hermes did not close it. Close it and retry the update now, or keep using the current app and update later.'
-    : 'Hermes cannot close it. Close it yourself (Task Manager), then run the update again.'
+    ? (ko ? 'Hermes는 프로그램을 종료하지 않았어요. 지금 프로그램을 종료하고 다시 시도하거나 현재 앱을 계속 쓰고 나중에 업데이트하세요.' : 'Hermes did not close it. Close it and retry the update now, or keep using the current app and update later.')
+    : (ko ? 'Hermes가 프로그램을 종료할 수 없어요. 작업 관리자에서 직접 종료한 다음 업데이트를 다시 실행하세요.' : 'Hermes cannot close it. Close it yourself (Task Manager), then run the update again.')
 
   host.log(`[updates] Desktop app swap blocked by programs outside Hermes: ${names}`)
   void host.dialog
     .showMessageBox({
       type: 'warning',
-      title: 'Hermes update',
-      message: `${names} is blocking the Desktop app update`,
+      title: ko ? 'Hermes 업데이트' : 'Hermes update',
+      message: ko ? `${names} 때문에 Desktop 앱을 업데이트할 수 없어요.` : `${names} is blocking the Desktop app update`,
       detail:
-        `Hermes updated, but Windows would not replace the Desktop app because this program, which is not part of Hermes, is using its folder:\n\n${listed}\n\n` +
-        `${action}\n\nDetails: ${message}`,
-      buttons: closable.length ? [`Close ${closableNames} and retry`, 'Not now'] : ['OK'],
+        (ko
+          ? `Hermes는 업데이트됐지만 아래 외부 프로그램이 앱 폴더를 사용 중이라 Windows에서 Desktop 앱을 새 버전으로 교체하지 못했어요.\n\n${listed}\n\n`
+          : `Hermes updated, but Windows would not replace the Desktop app because this program, which is not part of Hermes, is using its folder:\n\n${listed}\n\n`) +
+        `${action}\n\n${ko ? '상세 정보' : 'Details'}: ${message}`,
+      buttons: closable.length
+        ? (ko ? [`${closableNames} 종료하고 다시 시도`, '나중에'] : [`Close ${closableNames} and retry`, 'Not now'])
+        : [ko ? '확인' : 'OK'],
       defaultId: closable.length ? 1 : 0,
       cancelId: closable.length ? 1 : 0,
       noLink: true

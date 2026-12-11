@@ -24,6 +24,25 @@ const en = {
 type HiddenAgentCopy = { [Key in keyof typeof en]: string }
 
 const copy = {
+  ko: {
+    hiddenAgents: '숨겨진 에이전트',
+    hide: '채팅 목록에서 숨기기',
+    show: '표시',
+    showInChatList: '채팅 목록에 표시',
+    newChat: '이 에이전트와 새 채팅',
+    manageAgent: '에이전트 보기 및 관리',
+    actions: '에이전트 작업',
+    hiddenNotMuted: '숨겨도 알림은 유지됩니다',
+    hideDescription: '이 에이전트를 채팅 목록에서만 숨깁니다. 해당 채팅은 계속 검색할 수 있으며 에이전트도 계속 작업합니다.',
+    notificationsContinue: '알림은 계속 받을 수 있습니다.',
+    attentionExplanation: '승인 요청이나 예약 작업 실패 등 확인이 필요한 경우 숨겨진 에이전트에 점이 표시됩니다.',
+    restoreExplanation: '채팅 목록 하단의 ‘숨겨진 에이전트’에서 언제든 다시 표시할 수 있습니다.',
+    approval: '승인 대기 중',
+    input: '입력 필요',
+    failed: '실패',
+    running: '실행 중',
+    unread: '읽지 않음'
+  },
   en,
   fr: {
     hiddenAgents: 'Agents masqués',
@@ -186,10 +205,10 @@ const copy = {
     running: 'قيد التشغيل',
     unread: 'غير مقروء'
   }
-} satisfies Record<BundledLocale, HiddenAgentCopy>
+} satisfies Record<BundledLocale | 'ko', HiddenAgentCopy>
 
 export function useHiddenAgentCopy(): HiddenAgentCopy {
   const { locale } = useI18n()
 
-  return isBundledLocale(locale) ? copy[locale] : copy.en
+  return locale === 'ko' || isBundledLocale(locale) ? copy[locale] : copy.en
 }

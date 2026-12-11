@@ -3,9 +3,8 @@ import { atom } from 'nanostores'
 
 import { DEFAULT_LOCALE } from './languages'
 import { resolveTranslations } from './registry'
+import { $runtimeLocale } from './runtime-locale'
 import type { Locale, Translations } from './types'
-
-const $runtimeLocale = atom<Locale>(DEFAULT_LOCALE)
 
 /** The language `display.language` asked for, normalized but NOT yet checked
  *  against what the app can render. A pack-only language (`pl`) lands here

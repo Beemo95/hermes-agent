@@ -13,6 +13,7 @@ import {
 } from 'react'
 import { useLocation } from 'react-router'
 
+import { useKoreanUi } from '@/i18n/use-korean-ui'
 import catalogWingRetro from '@/assets/catalog-wing-retro.svg'
 import figmaRobot from '@/assets/figma-rail-robot.svg'
 import { Button } from '@/components/ui/button'
@@ -785,6 +786,7 @@ function useGlobalNavResize() {
  *  labelled sidebar that resizes 200–240px and collapses to an 80px icon strip, one row tree at
  *  every width so the glyphs and their labels interpolate instead of swapping. */
 export function SimplifiedGlobalNav({ onNavigate, footer }: SimplifiedGlobalNavProps) {
+  const ko = useKoreanUi()
   const { t } = useI18n()
   const { pathname, search } = useLocation()
   const focusedSessionIsTile = useStore($focusedSessionIsTile)
@@ -1032,7 +1034,7 @@ export function SimplifiedGlobalNav({ onNavigate, footer }: SimplifiedGlobalNavP
         <>
           <div aria-hidden className="portal-nav-collapse-outline" data-slot="global-nav-collapse-outline" />
           <span aria-hidden className="portal-nav-drag-pill" data-slot="global-nav-drag-pill">
-            Release to collapse
+            {ko ? '놓으면 접힙니다' : 'Release to collapse'}
           </span>
         </>
       )}

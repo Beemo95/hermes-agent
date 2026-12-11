@@ -2354,13 +2354,16 @@ def get_minimax_oauth_auth_status() -> dict[str, Any]:
 
 def logout_command(args) -> None:
     """Clear auth state for a provider."""
+    from agent.i18n import get_language
+
+    ko = get_language() == "ko"
     provider_id = getattr(args, "provider", None)
     if provider_id and not is_known_auth_provider(provider_id):
-        print(f"Unknown provider: {provider_id}")
+        print(f"알 수 없는 제공업체: {provider_id}" if ko else f"Unknown provider: {provider_id}")
         raise SystemExit(1)
     target = provider_id or get_active_provider() or _logout_default_provider_from_config()
     if not target:
-        print("No provider is currently logged in.")
+        print("로그인한 제공업체가 없어요." if ko else "No provider is currently logged in.")
         return
     if target == "nous":
         from hermes_cli.anon_auth import FREE_TIER_NOT_SIGNED_IN, is_guest_state
@@ -2371,7 +2374,7 @@ def logout_command(args) -> None:
     should_reset_config = _should_reset_config_provider_on_logout(target)
     provider_name = get_auth_provider_display_name(target)
     if not (clear_provider_auth(target) or should_reset_config):
-        print(f"No auth state found for {provider_name}.")
+        print(f"{provider_name}의 인증 정보를 찾지 못했어요." if ko else f"No auth state found for {provider_name}.")
         return
     if target == "nous":
         # A profile logout must not be re-adopted from the cross-profile store on the next boot.
@@ -2379,10 +2382,13 @@ def logout_command(args) -> None:
         _clear_shared_nous_state("logout")
     if should_reset_config:
         _reset_config_provider()
-    print(f"Logged out of {provider_name}.")
+    print(f"{provider_name}에서 로그아웃했어요." if ko else f"Logged out of {provider_name}.")
     if not should_reset_config:
-        print("Model provider configuration was unchanged.")
+        print("모델 제공업체 설정은 변경되지 않았어요." if ko else "Model provider configuration was unchanged.")
     elif os.getenv("OPENROUTER_API_KEY"):
-        print("Hermes will use OpenRouter for inference.")
+        print("Hermes는 추론에 OpenRouter를 사용해요." if ko else "Hermes will use OpenRouter for inference.")
     else:
-        print("Run `hermes model` or configure an API key to use Hermes.")
+        print(
+            "Hermes를 사용하려면 `hermes model`을 실행하거나 API 키를 설정하세요."
+            if ko else "Run `hermes model` or configure an API key to use Hermes."
+        )

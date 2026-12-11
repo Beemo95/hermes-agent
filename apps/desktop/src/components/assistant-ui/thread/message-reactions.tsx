@@ -3,6 +3,7 @@ import { type FC, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover'
+import { useI18n } from '@/i18n'
 import { triggerHaptic } from '@/lib/haptics'
 import { Plus } from '@/lib/icons'
 import { cn } from '@/lib/utils'
@@ -31,7 +32,7 @@ const CELL_TINTS = [
 const cellTint = (emoji: string) => CELL_TINTS[(emoji.codePointAt(0) ?? 0) % CELL_TINTS.length]
 
 /** The full emoji picker, revealed behind the quick row's "+". Headless — styled here. */
-const FullEmojiPicker: FC<{ onSelect: (emoji: string) => void }> = ({ onSelect }) => (
+const FullEmojiPicker: FC<{ korean: boolean; onSelect: (emoji: string) => void }> = ({ korean, onSelect }) => (
   <EmojiPicker.Root
     className="flex h-72 w-76 flex-col"
     emojibaseUrl={EMOJIBASE_URL}
@@ -43,14 +44,14 @@ const FullEmojiPicker: FC<{ onSelect: (emoji: string) => void }> = ({ onSelect }
     <EmojiPicker.Search
       autoFocus
       className="mx-1 border-b border-(--ui-stroke-tertiary) bg-transparent px-1 pb-1 text-sm focus:outline-hidden focus:border-(--ui-stroke-secondary)"
-      placeholder="Search…"
+      placeholder={korean ? '검색…' : 'Search…'}
     />
     <EmojiPicker.Viewport className="relative flex-1">
       <EmojiPicker.Loading className="absolute inset-0 grid place-items-center text-xs text-(--ui-text-tertiary)">
-        Loading emoji…
+        {korean ? '이모지를 불러오는 중…' : 'Loading emoji…'}
       </EmojiPicker.Loading>
       <EmojiPicker.Empty className="absolute inset-0 grid place-items-center text-xs text-(--ui-text-tertiary)">
-        No emoji found.
+        {korean ? '일치하는 이모지가 없어요.' : 'No emoji found.'}
       </EmojiPicker.Empty>
       <EmojiPicker.List
         className="select-none pb-1"
@@ -97,6 +98,8 @@ export const ReactionPicker: FC<{
   open: boolean
   selected?: string
 }> = ({ align = 'end', children, onOpenChange, onSelect, open, selected }) => {
+  const { locale } = useI18n()
+  const korean = locale === 'ko'
   const [expanded, setExpanded] = useState(false)
 
   return (
@@ -122,7 +125,7 @@ export const ReactionPicker: FC<{
         side="top"
       >
         {expanded ? (
-          <FullEmojiPicker onSelect={onSelect} />
+          <FullEmojiPicker korean={korean} onSelect={onSelect} />
         ) : (
           <>
             {QUICK_REACTIONS.map(emoji => (
@@ -141,7 +144,12 @@ export const ReactionPicker: FC<{
                 {emoji}
               </Button>
             ))}
-            <Button aria-label="More emoji" onClick={() => setExpanded(true)} size="icon-sm" variant="ghost">
+            <Button
+              aria-label={korean ? '이모지 더 보기' : 'More emoji'}
+              onClick={() => setExpanded(true)}
+              size="icon-sm"
+              variant="ghost"
+            >
               <Plus />
             </Button>
           </>
@@ -164,6 +172,9 @@ export const ReactionBadge: FC<{
   onRetract?: () => void
   reactions: MessageReaction[]
 }> = ({ className, onRetract, reactions }) => {
+  const { locale } = useI18n()
+  const korean = locale === 'ko'
+
   if (!reactions.length) {
     return null
   }
@@ -176,7 +187,7 @@ export const ReactionBadge: FC<{
       {reactions.map(reaction =>
         reaction.author === 'user' && onRetract ? (
           <button
-            aria-label={`Remove ${reaction.emoji} reaction`}
+            aria-label={korean ? `${reaction.emoji} 반응 취소` : `Remove ${reaction.emoji} reaction`}
             className="reaction-pop cursor-pointer leading-none transition-transform hover:scale-110 active:scale-95"
             key={`${reaction.author}-${reaction.emoji}`}
             onClick={event => {
@@ -197,7 +208,7 @@ export const ReactionBadge: FC<{
           <span
             className="reaction-pop leading-none"
             key={`${reaction.author}-${reaction.emoji}`}
-            title="Reacted by Hermes"
+            title={korean ? 'Hermes가 남긴 반응' : 'Reacted by Hermes'}
           >
             {reaction.emoji}
           </span>

@@ -31,6 +31,35 @@ export interface GroupChatChromeMessages {
 }
 
 export const GROUP_CHAT_CHROME = {
+  'ko': {
+    createAndJoin: '생성 및 참여',
+    deleting: '삭제 중…',
+    deletedLabel: '삭제됨',
+    hideHandle: '전체 핸들 숨기기',
+    showHandle: '전체 핸들 표시',
+    replyTo: name => `${name}에게 답장`,
+    ownAnswerPlaceholder: '또는 직접 답변 입력…',
+    answerPlaceholder: '답변 입력…',
+    sending: '전송 중…',
+    answer: '답변',
+    activityUnknown: '작업을 수행했습니다',
+    activityBot: '봇',
+    activitySlotWait: '시작하지 못함 — 실행 중인 봇이 너무 많습니다',
+    activityUserQueued: '내가 메시지를 보냈습니다',
+    activityUserStopped: '그룹 채팅을 중지했습니다 — 재개할 때까지 남은 턴은 일시 중지됩니다',
+    activityQueued: '메시지를 보냈습니다',
+    activityWorking: '작업 중…',
+    activityReplied: '응답했습니다',
+    activityPassed: '턴을 건너뛰었습니다',
+    activityTimedOut: '시간을 초과했습니다',
+    activityFailed: '오류가 발생했습니다',
+    activityCancelled: '더 새로운 메시지로 턴이 중단되었습니다',
+    activitySettled: '턴을 완료했습니다',
+    activityCapped: '라운드 또는 메시지 한도에서 턴이 중지되었습니다',
+    activityDelivered: '늦은 응답을 전달했습니다',
+    activityHeld: '사용자에 의해 일시 중지됨 — @멘션하거나 resume을 입력하여 재개',
+    activityStopped: '그룹 채팅을 중지했습니다 — 재개할 때까지 남은 턴은 일시 중지됩니다'
+  },
   'en': {
     createAndJoin: "Create & join",
     deleting: "Deleting…",

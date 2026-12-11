@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/dialog'
 import type { ProfileScope } from '@/hermes'
 import { saveMemoryProviderConfig } from '@/hermes'
+import { useI18n } from '@/i18n'
 import { ExternalLink, Loader2, Save, SlidersHorizontal } from '@/lib/icons'
 import { shellCopy } from '@/lib/shell-copy'
 import { notify, notifyError } from '@/store/notifications'
@@ -61,6 +62,8 @@ export function ProviderConfigModal({
   onOpenChange: (open: boolean) => void
   onSaved: () => Promise<void> | void
 }) {
+  const { locale } = useI18n()
+  const ko = locale === 'ko'
   const activeProfile = useStore($activeGatewayProfile)
   const [values, setValues] = useState<Record<string, string>>({})
   const [seeded, setSeeded] = useState<Record<string, string>>({})
@@ -83,11 +86,15 @@ export function ProviderConfigModal({
 
     try {
       await saveMemoryProviderConfig(provider, edited, profile)
-      notify({ kind: 'success', title: `${config.label} saved`, message: 'Memory provider configuration updated.' })
+      notify({
+        kind: 'success',
+        title: ko ? `${config.label} 저장 완료` : `${config.label} saved`,
+        message: ko ? '메모리 제공업체 설정을 업데이트했습니다.' : 'Memory provider configuration updated.'
+      })
       await onSaved()
       onOpenChange(false)
     } catch (err) {
-      notifyError(err, `Failed to save ${config.label} settings`)
+      notifyError(err, ko ? `${config.label} 설정을 저장하지 못했습니다` : `Failed to save ${config.label} settings`)
     } finally {
       setSaving(false)
     }
@@ -97,14 +104,26 @@ export function ProviderConfigModal({
     <Dialog onOpenChange={onOpenChange} open={open}>
       <DialogContent bodyClassName="dt-portal-scrollbar" className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle icon={SlidersHorizontal}>{config.label} — full configuration</DialogTitle>
+          <DialogTitle icon={SlidersHorizontal}>{ko ? `${config.label} — 전체 설정` : `${config.label} — full configuration`}</DialogTitle>
           <DialogDescription>
-            Every {config.label} option for the{' '}
-            <span className="font-medium">
-              {(typeof profile === 'string' ? profile : profile?.profile) ?? activeProfile}
-            </span>{' '}
-            {shellCopy({ classic: 'profile', redesign: 'agent' })}. Blank fields fall back to the resolved host or
-            built-in default.
+            {ko ? (
+              <>
+                <span className="font-medium">
+                  {(typeof profile === 'string' ? profile : profile?.profile) ?? activeProfile}
+                </span>
+                {shellCopy({ classic: ' 프로필', redesign: ' 에이전트' })}의 {config.label} 전체 설정입니다. 비워 둔 필드는
+                호스트에 설정된 값이나 기본값을 사용합니다.
+              </>
+            ) : (
+              <>
+                Every {config.label} option for the{' '}
+                <span className="font-medium">
+                  {(typeof profile === 'string' ? profile : profile?.profile) ?? activeProfile}
+                </span>{' '}
+                {shellCopy({ classic: 'profile', redesign: 'agent' })}. Blank fields fall back to the resolved host or
+                built-in default.
+              </>
+            )}
           </DialogDescription>
           {config.docs_url && (
             <a
@@ -117,7 +136,7 @@ export function ProviderConfigModal({
               rel="noreferrer"
               target="_blank"
             >
-              {config.label} configuration reference
+              {ko ? `${config.label} 설정 문서` : `${config.label} configuration reference`}
               <ExternalLink className="size-3" />
             </a>
           )}
@@ -127,7 +146,7 @@ export function ProviderConfigModal({
           {groupFields(config.fields).map(([group, fields]) => (
             <section className="mt-6 first:mt-2" key={group}>
               <h3 className="border-b border-(--ui-accent-secondary)/30 pb-1.5 font-mono text-[0.68rem] uppercase tracking-wide text-(--ui-accent-secondary)">
-                {group}
+                {ko && group === 'Other' ? '기타' : group}
               </h3>
               <div className="pl-1">
                 {fields.map(field => (
@@ -153,12 +172,12 @@ export function ProviderConfigModal({
         <DialogFooter>
           <DialogClose asChild>
             <Button size="sm" type="button" variant="ghost">
-              Cancel
+              {ko ? '취소' : 'Cancel'}
             </Button>
           </DialogClose>
           <Button disabled={saving} onClick={() => void save()} size="sm">
             {saving ? <Loader2 className="size-3.5 animate-spin" /> : <Save />}
-            Save changes
+            {ko ? '변경 사항 저장' : 'Save changes'}
           </Button>
         </DialogFooter>
       </DialogContent>

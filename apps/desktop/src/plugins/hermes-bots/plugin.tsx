@@ -15,6 +15,7 @@
  * bot-initiated sends use `hermes -p <bot> chat --in ~ -c "Bot Chat"`.
  */
 
+import { koreanCopy } from '@/lib/shell-copy'
 import {
   CHAT_EMPTY_AREA,
   CHAT_HEADER_IDENTITY_AREA,
@@ -816,7 +817,9 @@ export default {
       area: PALETTE_AREA,
       data: {
         id: `${ID}.new-agent`,
-        label: 'New bot…',
+        get label() {
+          return koreanCopy('New bot…', '새 봇…')
+        },
         keywords: ['bot', 'agent', 'profile', 'teammate', 'create'],
         run: () => {
           host.notify({
@@ -866,10 +869,12 @@ export default {
             if (activeBot && isCanonicalChatOnScreen(row, host.state.focusedStoredSessionId.get())) {
               host.notify({
                 kind: 'info',
-                title: 'This chat never resets',
-                message:
+                title: koreanCopy('This chat never resets', '이 채팅은 초기화되지 않아요.'),
+                message: koreanCopy(
                   'Bot chats are one continuous conversation — compacting instead. ' +
-                  'For a throwaway session with this bot, use Sessions mode.'
+                    'For a throwaway session with this bot, use Sessions mode.',
+                  '봇 채팅은 하나의 대화로 이어져요. 초기화 대신 대화 기록을 압축해요. 일회용 세션을 시작하려면 세션 모드를 사용하세요.'
+                )
               })
 
               return {

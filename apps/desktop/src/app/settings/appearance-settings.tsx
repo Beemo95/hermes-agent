@@ -2,6 +2,7 @@ import { useStore } from '@nanostores/react'
 import { useQuery } from '@tanstack/react-query'
 import { type ReactNode, useContext, useEffect, useMemo, useState } from 'react'
 
+import { useKoreanUi } from '@/i18n/use-korean-ui'
 import { useDebounced } from '@/app/hooks/use-debounced'
 import { LanguageSwitcher } from '@/components/language-switcher'
 import { Badge } from '@/components/ui/badge'
@@ -214,6 +215,7 @@ function MarketplaceThemeResults({
   installs: ReadonlyMap<string, DesktopTheme>
   onInstalled: (name: string) => void
 }) {
+  const ko = useKoreanUi()
   const { t } = useI18n()
   const copy = t.commandCenter.installTheme
   const debounced = useDebounced(query.trim(), 300)
@@ -267,7 +269,7 @@ function MarketplaceThemeResults({
 
   const header = (
     <p className="mb-2 mt-4 text-[length:var(--conversation-caption-font-size)] font-medium text-(--ui-text-tertiary)">
-      From the VS Code Marketplace
+      {ko ? 'VS Code 마켓플레이스 제공' : 'From the VS Code Marketplace'}
     </p>
   )
 

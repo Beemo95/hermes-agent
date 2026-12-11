@@ -1,6 +1,6 @@
 import type { DesktopAuthProvider, DesktopConnectionConfig } from '@/global'
 import { deriveRemoteAuthProviderShape } from '@/lib/desktop-remote-auth'
-import { shellCopy } from '@/lib/shell-copy'
+import { koreanCopy, shellCopy } from '@/lib/shell-copy'
 
 import { isSshGatewayAttachErrorKind } from '../../../shared/src/ssh-gateway-attach-errors'
 
@@ -27,9 +27,12 @@ interface SignInCopy {
 const DEFAULT_IDENTITY_PROVIDER = 'your identity provider'
 
 const defaultSignInCopy = (): SignInCopy => ({
-  identityProvider: DEFAULT_IDENTITY_PROVIDER,
-  remoteGateway: shellCopy({ classic: 'Sign in to remote gateway', redesign: 'Sign in to remote machine' }),
-  withProvider: provider => `Sign in with ${provider}`
+  identityProvider: koreanCopy(DEFAULT_IDENTITY_PROVIDER, '인증 제공업체'),
+  remoteGateway: shellCopy(
+    { classic: 'Sign in to remote gateway', redesign: 'Sign in to remote machine' },
+    { classic: '원격 게이트웨이 로그인', redesign: '원격 기기 로그인' }
+  ),
+  withProvider: provider => koreanCopy(`Sign in with ${provider}`, `${provider}(으)로 로그인`)
 })
 
 // True when the app is pointed at a remote/cloud backend (either resolves to a

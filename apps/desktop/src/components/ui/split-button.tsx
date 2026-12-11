@@ -1,6 +1,7 @@
 import type { VariantProps } from 'class-variance-authority'
 import type { ReactNode } from 'react'
 
+import { useKoreanUi } from '@/i18n/use-korean-ui'
 import { Codicon } from '@/components/ui/codicon'
 import { cn } from '@/lib/utils'
 
@@ -47,6 +48,7 @@ export function SplitButton({
   variant = 'secondary',
   size = 'sm'
 }: SplitButtonProps) {
+  const ko = useKoreanUi()
   const active = actions.find(action => action.id === value) ?? actions[0]
 
   if (!active) {
@@ -68,7 +70,7 @@ export function SplitButton({
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
-            aria-label="More actions"
+            aria-label={ko ? '추가 작업' : 'More actions'}
             className="rounded-l-none border-l border-current/25 px-2"
             disabled={disabled}
             size={size}

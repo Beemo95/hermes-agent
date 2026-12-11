@@ -2,6 +2,7 @@ import { useStore } from '@nanostores/react'
 import type * as React from 'react'
 import { useEffect, useRef, useState } from 'react'
 
+import { useKoreanUi } from '@/i18n/use-korean-ui'
 import { $apiRequestScope, ambientOwnerConnectionId } from '@/api/client'
 import { mutateSessionHttp } from '@/api/sessions'
 import { openSession } from '@/app/open-session'
@@ -321,6 +322,7 @@ function PortalMoveToProjectItems({
   sessionId: string
   title: string
 }) {
+  const ko = useKoreanUi()
   const allProjects = useStore($portalAgentProjects)
   const backendSupport = useStore($portalProjectBackendSupport)
   const optimisticMap = useStore($portalOptimisticSessionProject)
@@ -355,7 +357,7 @@ function PortalMoveToProjectItems({
 
   return (
     <>
-      <div className="portal-project-submenu-heading">{agentLabel} projects</div>
+      <div className="portal-project-submenu-heading">{ko ? `${agentLabel}의 프로젝트` : `${agentLabel} projects`}</div>
       {activeProjects.map(project => {
         const active = project.id === currentProjectId
 
@@ -386,12 +388,12 @@ function PortalMoveToProjectItems({
 
                 notify({
                   action: {
-                    label: 'Undo',
+                    label: (ko ? '실행 취소' : 'Undo'),
                     onClick: () => void restorePortalSessionMembershipSynced(owner, sessionId, prior)
                   },
                   durationMs: 4_000,
                   kind: 'success',
-                  message: `Moved to ${project.name}.`
+                  message: ko ? `“${project.name}” 프로젝트로 이동했습니다.` : `Moved to ${project.name}.`
                 })
               })
             }}
@@ -427,18 +429,18 @@ function PortalMoveToProjectItems({
 
               notify({
                 action: {
-                  label: 'Undo',
+                  label: (ko ? '실행 취소' : 'Undo'),
                   onClick: () => void restorePortalSessionMembershipSynced(owner, sessionId, prior)
                 },
                 durationMs: 4_000,
                 kind: 'info',
-                message: 'Removed from project.'
+                message: (ko ? '프로젝트에서 제거했습니다.' : 'Removed from project.')
               })
             })
           }}
         >
           <Codicon aria-hidden name="close" size="0.875rem" />
-          <span>Remove from project</span>
+          <span>{ko ? '프로젝트에서 제거' : 'Remove from project'}</span>
         </kit.Item>
       ) : null}
       {activeProjects.length > 0 && <kit.Separator />}
@@ -454,7 +456,7 @@ function PortalMoveToProjectItems({
         }}
       >
         <Codicon aria-hidden name="add" size="0.875rem" />
-        <span>New project…</span>
+        <span>{ko ? '새 프로젝트…' : 'New project…'}</span>
       </kit.Item>
     </>
   )

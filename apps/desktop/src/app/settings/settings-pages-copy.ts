@@ -72,7 +72,93 @@ export function forHost(wording: HostWording): string {
   return hostHas('webappCopy') ? wording.browser : wording.device
 }
 
-const COPY: Record<BundledLocale, SettingsPagesCopy> = {
+const COPY: Record<BundledLocale | 'ko', SettingsPagesCopy> = {
+  ko: {
+    archive: '보관',
+    newSessions: '새 채팅',
+    version: '버전',
+    hostIntro: {
+      notifications: {
+        browser: '탭이 백그라운드에 있을 때 Hermes가 사용자의 확인을 요청하면 이 브라우저에서 알림을 표시합니다.',
+        device: '앱이 백그라운드에 있을 때 Hermes가 사용자의 확인을 요청하면 이 컴퓨터에서 알림을 표시합니다.'
+      },
+      keybinds: {
+        browser: '이 브라우저의 단축키입니다. 단축키를 클릭하여 변경하세요.',
+        device: '이 컴퓨터의 단축키입니다. 단축키를 클릭하여 변경하세요.'
+      }
+    },
+    savedHere: { browser: '이 브라우저에 저장됨', device: '이 컴퓨터에 저장됨' },
+    archiveChats: {
+      period: '자동 보관 기간',
+      off: '보관 안 함',
+      afterDays: days => `${days}일 후`,
+      archived: '보관된 채팅',
+      archivedDesc: '채팅을 보관 해제하거나 영구적으로 삭제합니다.',
+      view: '보관함 보기',
+      hide: '보관함 숨기기'
+    },
+    intro: {
+      account: 'Nous 계정의 요금제, 크레딧 및 결제입니다. 로그인한 모든 기기에 동일하게 적용됩니다.',
+      gateways: '에이전트가 실행되는 위치와 Hermes가 연결할 수 있는 기기입니다. 연결한 기기에서 에이전트를 검색합니다.',
+      sessions: '모든 에이전트의 채팅 기록과 새 채팅 시작 위치를 설정합니다.',
+      about: '이 앱과 연결된 기기의 버전 정보입니다.'
+    },
+    gateway: {
+      connectionMode: '연결 모드',
+      thisHost: '이 기기',
+      saved: '저장된 연결',
+      savedDesc: 'Hermes가 실행 중이고 이 앱에서 연결할 수 있는 기기입니다.',
+      manage: '관리',
+      advancedDesc: '원격 업데이트, 자동 실행 및 진단',
+      agents: count => `에이전트 ${count}개`
+    },
+    about: {
+      app: 'Desktop 앱',
+      agentThisComputer: 'Hermes Agent(이 컴퓨터)',
+      connectedMachine: '연결된 기기',
+      whatsNew: '새로운 기능',
+      checkForUpdates: '업데이트 확인',
+      detailsDesc: '빌드, 런타임 및 설치 세부 정보'
+    },
+    keybinds: {
+      bindings: '단축키',
+      all: '모든 단축키',
+      allDesc: '편집 가능한 전체 단축키 목록입니다.',
+      reset: '단축키를 기본값으로 초기화'
+    },
+    notifications: {
+      advancedDesc: '기타 알림',
+      browserAlerts: '브라우저 알림',
+      completionSound: '완료 알림음'
+    },
+    account: { planCredits: '요금제 및 크레딧' },
+    schedules: { scheduled: '예약됨', scheduledDesc: '실행할 때마다 새로 시작하며 결과는 지정한 위치에 전송합니다.' },
+    model: { fallbacks: '대체 모델', fallbacksDesc: '메인 모델로 응답하지 못하면 대체 모델을 순서대로 시도합니다.' },
+    providers: { addKey: '키 추가' },
+    messaging: {
+      channels: '채널',
+      channelsDesc: '이곳에서 보낸 메시지는 해당 에이전트에 전달됩니다.',
+      addChannel: '채널 추가',
+      manage: '관리',
+      reconnect: '다시 연결'
+    },
+    vault: {
+      credentials: '저장된 인증 정보',
+      credentialsDesc: '로그인 정보, 카드 및 주소를 암호화하여 저장합니다. 모델은 비밀번호를 볼 수 없습니다.',
+      managers: '비밀번호 관리자',
+      managersDesc: '에이전트가 비밀번호 관리자를 사용하려면 세션마다 한 번 잠금을 해제하세요.',
+      offline: 'Hermes가 오프라인 상태입니다. 다시 연결되면 저장된 인증 정보가 표시됩니다.'
+    },
+    configuration: {
+      title: '구성',
+      exportDesc: '이 에이전트의 설정을 JSON 파일로 다운로드합니다.',
+      importDesc: '이전에 내보낸 JSON 파일로 설정을 교체합니다.',
+      resetDesc: '모든 설정을 Hermes 기본값으로 초기화합니다. 이 작업은 되돌릴 수 없습니다.',
+      export: '내보내기',
+      import: '가져오기',
+      reset: '초기화…'
+    }
+  },
   en: {
     archive: 'Archive',
     newSessions: 'New chats',
@@ -853,7 +939,7 @@ const COPY: Record<BundledLocale, SettingsPagesCopy> = {
 }
 
 export function settingsPagesCopy(locale: string): SettingsPagesCopy {
-  return COPY[isBundledLocale(locale) ? locale : 'en']
+  return COPY[locale === 'ko' || isBundledLocale(locale) ? locale : 'en']
 }
 
 export function useSettingsPagesCopy(): SettingsPagesCopy {

@@ -14,7 +14,44 @@ export interface AgentSettingsLayoutCopy {
   rows: Record<string, Row>
 }
 
-const COPY: Record<BundledLocale, AgentSettingsLayoutCopy> = {
+const COPY: Record<BundledLocale | 'ko', AgentSettingsLayoutCopy> = {
+  ko: {
+    groups: {
+      responses: '응답',
+      memory: '메모리',
+      longChats: '긴 채팅',
+      project: '프로젝트',
+      execution: '실행'
+    },
+    summaries: {
+      model: '컨텍스트 창, 하위 에이전트 및 다중 모델 설정',
+      chat: '첨부 파일 및 시간대',
+      memory: '메모리 예산 및 압축 설정',
+      workspace: '저장소 검색, 셸 환경 및 파일 한도',
+      limits: '재시도, 시간 제한 및 출력 한도',
+      safety: '시간 제한, 허용 목록 및 복구',
+      browser: '브라우저 프로필 및 사설 네트워크 접근',
+      providers: '사용자 지정 엔드포인트 및 환경 변수',
+      tools: '일부 도구 모음이 호출하는 서비스의 API 키 및 엔드포인트'
+    },
+    rows: {
+      'display.personality': ['성격', '새 채팅의 기본 스타일입니다. 채팅 중에도 말투를 조정할 수 있습니다.'],
+      'display.show_reasoning': ['추론 표시', '모델이 추론 내용을 제공할 때 표시하는 방식을 설정합니다.'],
+      'memory.memory_enabled': ['영구 메모리', '이후 채팅에 도움이 되는 정보를 지속적으로 저장합니다.'],
+      'memory.user_profile_enabled': ['사용자 프로필', '사용자 선호도를 짧은 프로필로 정리해 저장합니다.'],
+      'memory.provider': ['메모리 제공업체', '메모리를 저장할 위치를 설정합니다.'],
+      'compression.enabled': ['자동 압축', '채팅이 길어지면 이전 컨텍스트를 요약합니다.'],
+      'stt.enabled': ['음성을 텍스트로 변환', '음성 메시지를 텍스트로 변환합니다.'],
+      'stt.provider': ['음성 인식 제공업체', '사용자가 말한 내용을 텍스트로 변환합니다.'],
+      'voice.auto_tts': ['응답 소리 내어 읽기', '이 에이전트의 응답을 자동으로 읽어 줍니다.'],
+      'tts.provider': ['음성 합성 제공업체', '응답을 음성으로 변환합니다.'],
+      'terminal.cwd': ['작업 디렉터리', '이 에이전트의 도구 및 터미널 작업에 사용하는 기본 폴더입니다.'],
+      'code_execution.mode': ['코드 실행 모드', '코드 실행을 현재 프로젝트 내부로 제한하는 정도를 설정합니다.'],
+      'terminal.backend': ['실행 백엔드', '터미널 명령을 실행할 위치를 설정합니다.'],
+      'agent.max_turns': ['에이전트 단계 한도', '한 번의 실행에서 도구를 호출할 수 있는 최대 턴 수입니다.'],
+      vault: ['비밀번호 및 로그인', '브라우저 에이전트가 사용할 수 있는 인증 정보입니다.']
+    }
+  },
   en: {
     groups: {
       responses: 'Responses',
@@ -368,5 +405,5 @@ const COPY: Record<BundledLocale, AgentSettingsLayoutCopy> = {
 export function useAgentSettingsLayoutCopy(): AgentSettingsLayoutCopy {
   const { locale } = useI18n()
 
-  return COPY[isBundledLocale(locale) ? locale : 'en']
+  return COPY[locale === 'ko' || isBundledLocale(locale) ? locale : 'en']
 }

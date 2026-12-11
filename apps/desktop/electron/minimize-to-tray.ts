@@ -184,12 +184,14 @@ export function createMinimizeToTray(options: Options) {
           })
         )
         tray.setToolTip('Hermes')
+        // Native menus use the OS locale; the active profile language lives in the renderer.
+        const ko = /^ko(?:[-_]|$)/i.test(app.getLocale?.() ?? '')
         tray.setContextMenu(
           Menu.buildFromTemplate([
-            { label: 'Show Hermes', click: restore },
+            { label: ko ? 'Hermes 표시' : 'Show Hermes', click: restore },
             { type: 'separator' },
             // Do not bypass the ordinary active-work confirmation or teardown.
-            { label: 'Quit Hermes', click: () => app.quit() }
+            { label: ko ? 'Hermes 종료' : 'Quit Hermes', click: () => app.quit() }
           ])
         )
 

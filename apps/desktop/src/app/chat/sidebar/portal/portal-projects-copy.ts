@@ -40,7 +40,45 @@ export interface PortalProjectsCopy {
   importNothing: string
 }
 
-const COPY: Record<BundledLocale, PortalProjectsCopy> = {
+const COPY: Record<BundledLocale | 'ko', PortalProjectsCopy> = {
+  ko: {
+    newChat: '새 채팅',
+    newChatIn: project => `${project}에서 새 채팅`,
+    projectActions: project => `프로젝트 작업: ${project}`,
+    renameLabel: project => `${project} 이름 변경`,
+    addFolder: '폴더 추가…',
+    attachFolder: '폴더 연결…',
+    choosingFolder: '폴더 선택 중…',
+    removeFolder: '폴더 제거',
+    deleteProject: '프로젝트 삭제',
+    deleteConfirmTitle: project => `“${project}”을(를) 삭제하시겠습니까?`,
+    attachedFolderToast: project => `${project}에 폴더를 연결했습니다.`,
+    deletedToast: project => `${project} 삭제 완료.`,
+    createdToast: project => `${project} 생성 완료.`,
+    createTitle: '새 프로젝트 생성',
+    createForAgent: agent => `${agent}의 프로젝트를 생성합니다.`,
+    createForAgentAndMove: (agent, session) => `${agent}의 프로젝트를 생성하고 ${session} 세션을 이동합니다.`,
+    nameLabel: '이름',
+    namePlaceholder: '출시 준비',
+    nameTooLong: max => `사이드바에 이름이 들어갈 수 있도록 ${max}자 이하로 입력하세요.`,
+    nameDuplicate: name => `이 에이전트에 “${name}”이라는 프로젝트가 이미 있습니다.`,
+    undo: '실행 취소',
+    folderLabel: '폴더',
+    optionalLabel: '선택 사항',
+    folderHint: '이 프로젝트의 새 채팅은 이 폴더에서 시작하며 Git과 파일 도구를 사용할 수 있습니다.',
+    creating: '생성 중…',
+    createAndMove: '생성 및 이동',
+    createProject: '프로젝트 생성',
+    importPrompt: count => `로컬 프로젝트 분류 정보 ${count}개를 이 Hermes에 동기화하시겠습니까?`,
+    importSync: '동기화',
+    importSyncing: '동기화 중…',
+    importDismiss: '닫기',
+    importRetry: count => `로컬 프로젝트 분류 정보 ${count}개 동기화…`,
+    importPartial: (imported, failed) =>
+      `채팅 ${imported}개를 동기화했습니다. 실패한 ${failed}개는 다시 시도할 수 있습니다.`,
+    importDone: count => `로컬 프로젝트 분류 정보 ${count}개를 이 Hermes에 동기화했습니다.`,
+    importNothing: '동기화할 로컬 프로젝트 분류 정보가 없습니다. 이미 동기화되었거나 더 이상 유효하지 않은 항목입니다.'
+  },
   en: {
     newChat: 'New chat',
     newChatIn: project => `New chat in ${project}`,
@@ -385,7 +423,7 @@ const COPY: Record<BundledLocale, PortalProjectsCopy> = {
 }
 
 export function portalProjectsCopy(locale: string): PortalProjectsCopy {
-  return COPY[isBundledLocale(locale) ? locale : 'en']
+  return COPY[locale === 'ko' || isBundledLocale(locale) ? locale : 'en']
 }
 
 export function usePortalProjectsCopy(): PortalProjectsCopy {

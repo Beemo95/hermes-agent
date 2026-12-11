@@ -54,7 +54,7 @@ import { $focusedStoredSessionId } from '@/store/session-focus'
 import { $sessionStates } from '@/store/session-states'
 import { $toolProgress } from '@/store/tool-progress'
 
-import { OVERVIEW_STATUS_LABELS, useDebouncedOverviewStatus } from './overview-status'
+import { overviewStatusLabel, useDebouncedOverviewStatus } from './overview-status'
 
 export const OVERVIEW_PANE_ID = 'portal-overview'
 
@@ -78,7 +78,7 @@ interface NeedsItem {
 }
 
 /** The review card that belongs to the active chat, when the chat has one. */
-const approvalLabel = (request: { command?: string; description?: string; risk?: string; target?: unknown }): string => {
+const approvalLabel = (request: { command?: string; description?: string; risk?: string; target?: unknown }, ko: boolean): string => {
   const target = request.target
 
   if (target && typeof target === 'object') {
@@ -91,10 +91,10 @@ const approvalLabel = (request: { command?: string; description?: string; risk?:
     }
   }
 
-  return request.description?.trim() || request.command?.trim() || request.risk?.trim() || 'Approval needed'
+  return request.description?.trim() || request.command?.trim() || request.risk?.trim() || (ko ? '승인 필요' : 'Approval needed')
 }
 
-function useNeedsItems(runtimeId: null | string, focusedId: null | string): NeedsItem[] {
+function useNeedsItems(runtimeId: null | string, focusedId: null | string, ko: boolean): NeedsItem[] {
   const approvals = useStore($approvalRequests)
   const clarify = useStore($clarifyRequests)
   const sudo = useStore($sudoRequests)
@@ -118,13 +118,13 @@ function useNeedsItems(runtimeId: null | string, focusedId: null | string): Need
       const approval = approvals[key]
 
       if (approval) {
-        add(`approval:${approval.requestId ?? key}`, approvalLabel(approval))
+        add(`approval:${approval.requestId ?? key}`, approvalLabel(approval, ko))
       }
 
       const question = clarify[key]
 
       if (question) {
-        add(`clarify:${question.requestId}`, question.questions[0]?.question || 'A question needs your answer')
+        add(`clarify:${question.requestId}`, question.questions[0]?.question || (ko ? '답변을 기다리는 질문이 있습니다' : 'A question needs your answer'))
       }
 
       const password = sudo[key]
@@ -132,7 +132,7 @@ function useNeedsItems(runtimeId: null | string, focusedId: null | string): Need
       if (password) {
         add(
           `sudo:${password.requestId}`,
-          password.description?.trim() || password.command?.trim() || 'Administrator password'
+          password.description?.trim() || password.command?.trim() || (ko ? '관리자 비밀번호' : 'Administrator password')
         )
       }
 
@@ -144,7 +144,7 @@ function useNeedsItems(runtimeId: null | string, focusedId: null | string): Need
     }
 
     return items
-  }, [approvals, clarify, focusedId, runtimeId, secret, sudo])
+  }, [approvals, clarify, focusedId, ko, runtimeId, secret, sudo])
 }
 
 function reachesAgent(roster: DesktopAgentRoster | null, connectionId: null | string | undefined): boolean {
@@ -361,7 +361,8 @@ function OverviewRoutinesSection({
   profile,
   routines
 }: OverviewRoutinesSectionProps) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
+  const ko = locale === 'ko'
   const ownerKey = `${normalizeRoutineConnectionId(connectionId) ?? ''}\u0000${profile ?? ''}`
 
   const { retry, retrying: retryingHere } = useRoutinesLoadRetry(ownerKey, async () => {
@@ -379,7 +380,7 @@ function OverviewRoutinesSection({
     <section className="portal-overview-section" data-section="routines">
       <h3 className="portal-overview-section-label portal-overview-routines-label">
         <button className="portal-overview-heading-link" onClick={onOpenPage} type="button">
-          Routines
+          {ko ? '예약 작업' : 'Routines'}
           <span aria-hidden className="portal-overview-chevron">
             ›
           </span>
@@ -429,7 +430,7 @@ function OverviewRoutinesSection({
                   {routineTitle(job)}
                 </button>
                 <Switch
-                  aria-label={`${paused ? 'Enable' : 'Disable'} ${routineTitle(job)}`}
+                  aria-label={ko ? `${routineTitle(job)} ${paused ? '활성화' : '비활성화'}` : `${paused ? 'Enable' : 'Disable'} ${routineTitle(job)}`}
                   checked={!paused}
                   className="portal-overview-switch"
                   disabled={pending.has(key)}
@@ -446,6 +447,8 @@ function OverviewRoutinesSection({
 }
 
 function OverviewPaneContent() {
+  const { locale } = useI18n()
+  const ko = locale === 'ko'
   const advancedChrome = useStore($showsAdvancedChrome)
   const copy = useChatItemsCopy()
   const navigate = useNavigate()
@@ -455,7 +458,7 @@ function OverviewPaneContent() {
   const owner = useChatOwner(focusedId)
   const { authFailed: routinesAuthFailed, failed: routinesFailed, jobs: routines } = useAgentRoutinesState(owner)
   const items = useChatItems(focusedId, owner)
-  const needs = useNeedsItems(runtimeId, focusedId)
+  const needs = useNeedsItems(runtimeId, focusedId, ko)
   const status = useAgentStatus(owner.connectionId, runtimeId, focusedId, needs.length > 0)
   const { pending, toggle } = useRoutineToggle(owner.connectionId, owner.profile)
   const profile = owner.profile ?? ambientProfile
@@ -524,7 +527,7 @@ function OverviewPaneContent() {
 
   return (
     <section
-      aria-label="Overview"
+      aria-label={ko ? '개요' : 'Overview'}
       className="portal-overview"
       // Simple mode draws no zone header above the overview-only side panel, so the pane gets a
       // thin drag band at its top edge; Advanced already has the strip's drag band above it.
@@ -544,21 +547,21 @@ function OverviewPaneContent() {
           <p aria-live="polite" className="portal-overview-status">
             <span aria-hidden className="portal-overview-status-dot" data-status={status} />
             <span className="portal-overview-status-word" data-status={status}>
-              {OVERVIEW_STATUS_LABELS[status]}
+              {overviewStatusLabel(status, locale)}
             </span>
           </p>
         </header>
 
         {needs.length > 0 && (
           <section className="portal-overview-section" data-section="needs">
-            <h3 className="portal-overview-section-label">Needs you</h3>
+            <h3 className="portal-overview-section-label">{ko ? '사용자 확인 필요' : 'Needs you'}</h3>
             <div className="portal-overview-needs">
               {needs.map(item => (
                 <div className="portal-overview-need" key={item.key}>
                   <PixelIcon className="portal-overview-need-icon" name="warning-diamond" />
                   <span className="portal-overview-need-label">{item.label}</span>
                   <button className="portal-overview-review" onClick={focusReviewTarget} type="button">
-                    Review
+                    {ko ? '검토' : 'Review'}
                   </button>
                 </div>
               ))}
@@ -612,7 +615,7 @@ function OverviewPaneContent() {
           )}
           <div className="portal-overview-card">
             {visibleItems.length === 0 ? (
-              <p className="portal-overview-empty">Files from this chat show up here</p>
+              <p className="portal-overview-empty">{ko ? '이 채팅의 파일이 여기에 표시됩니다' : 'Files from this chat show up here'}</p>
             ) : (
               visibleItems.map(row => (
                 <button className="portal-overview-row" key={row.key} onClick={row.onOpen} type="button">

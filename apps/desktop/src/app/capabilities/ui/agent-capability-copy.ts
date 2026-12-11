@@ -50,7 +50,57 @@ export interface AgentCapabilityCopy {
   }
 }
 
-const COPY: Record<BundledLocale, AgentCapabilityCopy> = {
+const COPY: Record<BundledLocale | 'ko', AgentCapabilityCopy> = {
+  ko: {
+    showAll: count => `${count}개 모두 표시`,
+    moreTools: count => `+${count}개 더 보기`,
+    less: '접기',
+    notAdded: '이 에이전트에 추가되지 않음',
+    notAddedDesc: '카탈로그에 있지만 아직 이 에이전트에 추가되지 않았습니다.',
+    tools: {
+      summary: (toolsets, tools) =>
+        `도구 모음 ${toolsets}개 켜짐 · 도구 ${tools}개. 이 에이전트에서 사용하지 않을 도구 모음은 끄세요.`,
+      bannerTitle: '카탈로그에서 더 많은 도구 모음 찾기',
+      bannerBody: '검색, 미디어, 데스크톱 제어 등 다양한 기능이 기본 제공됩니다.',
+      onDesc: '도구 모음을 켜거나 끄면 포함된 모든 도구가 함께 켜지거나 꺼집니다.',
+      offDesc: (shown, total) =>
+        shown < total
+          ? `${total}개 중 ${shown}개 표시 중. 도구 모음을 켜면 이 에이전트에서 해당 도구를 사용할 수 있습니다.`
+          : '도구 모음을 켜면 이 에이전트에서 해당 도구를 사용할 수 있습니다.',
+      otherKeys: '기타'
+    },
+    skills: {
+      summary: count =>
+        `이 에이전트에서 스킬 ${count}개가 켜져 있습니다. 사용하지 않을 스킬은 끄세요.`,
+      bannerTitle: '이 에이전트에 새로운 전문 지식 추가',
+      bannerBody: count => `즉시 사용할 수 있는 스킬 ${count}개를 클릭 한 번으로 추가하세요.`,
+      browse: '스킬 카탈로그 둘러보기',
+      builtIn: '기본 제공',
+      builtInDesc: (shown, total) =>
+        shown < total ? `모든 에이전트에 기본 제공됩니다. ${total}개 중 ${shown}개 표시 중.` : '모든 에이전트에 기본 제공됩니다.',
+      added: '카탈로그에서 추가됨',
+      addedDesc: '이 에이전트에만 설치됩니다. 삭제해도 다른 에이전트에 영향을 주지 않습니다.'
+    },
+    connectors: {
+      bannerTitle: '채팅에서 앱 사용하기',
+      bannerBody: '한 번 로그인하면 모든 에이전트에서 사용할 수 있습니다.',
+      browse: '앱 연결 및 MCP 서버 추가',
+      connected: '연결된 앱',
+      connectedDesc: '한 번 로그인하면 모든 에이전트에서 사용할 수 있습니다. 이 에이전트가 사용하지 않아야 할 앱을 끄세요.',
+      servers: 'MCP 서버',
+      serversDesc: '이 에이전트에만 설치되며 개별 서버 주소와 인수를 사용합니다.',
+      addServer: 'MCP 서버 추가'
+    },
+    plugins: {
+      bannerTitle: '플러그인으로 Hermes 기능 확장',
+      bannerBody: count => `Nous 및 커뮤니티에서 제공하는 플러그인 ${count}개.`,
+      browse: '플러그인 카탈로그 둘러보기',
+      onAgent: '이 에이전트에 설치됨',
+      onAgentDesc: '이 에이전트에 설치된 개별 플러그인입니다. 여기서 삭제해도 다른 에이전트에 영향을 주지 않습니다.',
+      inApp: '앱에서 실행',
+      inAppDesc: 'Desktop 플러그인은 모든 에이전트에서 함께 사용됩니다. 여기서 켜기·끄기 또는 삭제를 하면 모든 에이전트에 적용됩니다.'
+    }
+  },
   en: {
     showAll: count => `Show all ${count}`,
     moreTools: count => `+${count} more`,
@@ -495,7 +545,7 @@ const COPY: Record<BundledLocale, AgentCapabilityCopy> = {
 }
 
 export function agentCapabilityCopy(locale: string): AgentCapabilityCopy {
-  return COPY[isBundledLocale(locale) ? locale : 'en']
+  return COPY[locale === 'ko' || isBundledLocale(locale) ? locale : 'en']
 }
 
 export function useAgentCapabilityCopy(): AgentCapabilityCopy {

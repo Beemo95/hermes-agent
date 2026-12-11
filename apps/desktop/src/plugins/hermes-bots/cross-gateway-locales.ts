@@ -25,6 +25,23 @@ export interface CrossGatewayGroupMessages {
 }
 
 export const CROSS_GATEWAY_GROUP_LOCALES = {
+  ko: {
+    gatewayPeer: (owner, local = false) => `${local ? '이 기기' : owner}에서 실행되며 이 Desktop을 닫아도 계속 작동합니다. 다른 컴퓨터의 봇에게는 텍스트만 전송합니다.`,
+    pickBots: max => `봇을 2~${max}개 선택하세요.`,
+    gatewayMembership: '멤버 구성은 이 그룹 채팅을 실행하는 컴퓨터에 저장됩니다.',
+    checkingPeers: '그룹 채팅의 모든 컴퓨터가 준비되었는지 확인 중…',
+    peerCheckFailed: (connection, local = false) => `${local ? '이 기기' : connection}의 상태를 확인하지 못했습니다. Hermes가 실행 중인지 확인한 뒤 다시 시도하세요.`,
+    ownerUpdateRequired: place => `${place}의 Hermes 버전이 오래되어 그룹 채팅을 실행할 수 없습니다. 해당 컴퓨터에서 Hermes를 업데이트한 뒤 다시 시도하세요.`,
+    ownerCannotSeatPeers: place => `${place}의 Hermes는 아직 다른 컴퓨터의 봇을 참여시킬 수 없습니다. 해당 컴퓨터에서 Hermes를 업데이트하고 게이트웨이를 실행(hermes gateway run)한 뒤 다시 시도하세요.`,
+    peerRouteMissing: '선택한 봇의 컴퓨터가 연결되어 있지 않습니다. 다시 연결한 뒤 시도하세요.',
+    peerGatewayChanged: place => `${place}에서 이 봇이 사용하던 것과 다른 Hermes가 실행 중입니다. 다시 연결한 뒤 시도하세요.`,
+    groupsOffline: (connection, bot) => `${connection}이(가) 오프라인 상태입니다. ${bot}의 그룹을 변경하려면 다시 연결하세요.`,
+    memberOffline: (connection, bot) => `${connection}이(가) 오프라인 상태입니다. ${bot}을(를) 제거하려면 다시 연결하세요.`,
+    memberSaveFailed: (connection, bot) => `멤버를 저장하지 못했습니다. ${connection}에서 ${bot}의 변경 사항을 받아들이지 않았습니다. 변경된 내용은 없습니다. 다시 접근할 수 있을 때 시도하세요.`,
+    memberRollbackFailed: (connection, bot) =>
+      `멤버를 저장하지 못했고 ${connection}에서 ${bot}에 이미 적용한 변경 사항도 되돌리지 못했습니다. ${connection}에 변경 사항이 남아 있을 수 있습니다. 그룹 채팅에는 ${connection}이(가) 마지막으로 보고한 상태가 표시됩니다. 다시 연결하여 멤버를 확인하세요.`,
+    selectionElsewhere: connection => `이 봇은 모두 ${connection}에 있습니다. 현재 연결의 봇을 추가하거나 ${connection}(으)로 전환하여 해당 봇들로 그룹을 시작하세요.`
+  },
   en: {
     gatewayPeer: (owner, local = false) => `Runs on ${local ? 'this device' : owner}, including when this Desktop is closed. Only text is sent to bots on other computers.`,
     pickBots: max => `Pick 2–${max} bots.`,

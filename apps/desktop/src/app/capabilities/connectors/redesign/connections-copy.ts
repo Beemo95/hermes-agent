@@ -459,7 +459,251 @@ export const en: ConnectionsCopy = {
   }
 }
 
-const COPY: Record<BundledLocale, ConnectionsCopy> = {
+const ko: ConnectionsCopy = {
+  badges: { destructive: '삭제 및 되돌리기', off: '꺼짐', read: '읽기', write: '쓰기' },
+  bulk: {
+    someOn: '일부 켜짐',
+    turnAllOff: '모두 끄기',
+    turnAllOn: '모두 켜기',
+    undo: '실행 취소'
+  },
+  card: {
+    add: '추가',
+    connect: '연결',
+    connected: '연결됨',
+    disconnect: '연결 해제',
+    manage: '관리',
+    menu: '추가 옵션',
+    notConnected: '연결 안 됨',
+    reconnect: '다시 연결',
+    refreshTools: '도구 목록 새로고침',
+    remove: '삭제',
+    rename: '이름 변경',
+    toolsOff: count => `도구 ${count}개 꺼짐`,
+    toolsOn: count => `도구 ${count}개 켜짐`,
+    toolsSomeOn: (on, total) => `도구 ${total}개 중 ${on}개 켜짐`,
+    waiting: '로그인 대기 중'
+  },
+  categories: {
+    'customers-growth': {
+      name: '고객 및 성장',
+      subtitle: '마케팅, 영업 및 고객 지원'
+    },
+    'data-analytics': {
+      name: '데이터 및 분석',
+      subtitle: '제품과 데이터를 파악합니다.'
+    },
+    'design-content': {
+      name: '디자인 및 콘텐츠',
+      subtitle: '콘텐츠를 만들고 디자인하고 게시합니다.'
+    },
+    engineering: {
+      name: '엔지니어링',
+      subtitle: '개발, 호스팅 및 모니터링'
+    },
+    money: {
+      name: '금융',
+      subtitle: '결제, 은행 업무 및 투자'
+    },
+    reference: {
+      name: '정보 검색',
+      subtitle: '채팅을 벗어나지 않고 정보를 찾아봅니다.'
+    },
+    'travel-fitness': {
+      name: '여행 및 운동',
+      subtitle: '여행을 계획하고 운동 기록을 관리합니다.'
+    },
+    'work-productivity': {
+      name: '업무 및 생산성',
+      subtitle: '문서, 프로젝트, 회의 및 팀에서 사용하는 앱'
+    }
+  },
+  disconnect: {
+    body: name => `모든 에이전트가 ${name}에 접근할 수 없게 됩니다. 언제든 다시 연결할 수 있습니다.`,
+    cancel: '취소',
+    confirm: '연결 해제',
+    title: name => `${name} 연결을 해제할까요?`
+  },
+  errors: {
+    connectBody: '로그인을 완료했는지 확인한 뒤 다시 시도하세요.',
+    connectTitle: name => `${name}에 연결하지 못했습니다`,
+    dismiss: '닫기',
+    loadBody: '앱을 확인하지 못했습니다. 이전에 불러온 항목은 그대로 유지됩니다.',
+    loadTitle: '연결 목록을 불러오지 못했습니다',
+    tryAgain: '다시 시도'
+  },
+  facetTooltips: {
+    destructive: '삭제 및 되돌리기: 데이터를 삭제하거나 작업을 되돌릴 수 있습니다.',
+    read: '읽기: 데이터를 조회할 수 있지만 변경할 수 없습니다.',
+    write: '쓰기: 데이터를 생성하고 변경할 수 있습니다.'
+  },
+  filters: {
+    activeFilters: count => `필터 ${count}개`,
+    addMcpServer: 'MCP 서버 추가',
+    all: '전체',
+    allCategories: '모든 카테고리',
+    apply: '결과 보기',
+    backToConnections: '연결',
+    button: '필터',
+    categories: '카테고리',
+    categoryChipLabel: '카테고리',
+    chooseOne: '하나 선택',
+    clear: '모두 지우기',
+    close: '닫기',
+    findCategory: '카테고리 검색',
+    noResultsBody: '필터에 일치하는 항목이 없습니다. 모든 앱을 보려면 필터를 지우세요.',
+    noResultsQuery: query => `“${query}”에 일치하는 항목이 없습니다. 다른 검색어를 입력하거나 필터를 지우세요.`,
+    noResultsTitle: '일치하는 연결이 없습니다',
+    resultCount: count => `연결 ${count}개`,
+    searchCategory: name => `${name} 검색`,
+    selectedCount: count => `${count}개 선택됨`,
+    showConnections: count => `연결 ${count}개 보기`,
+    status: '상태',
+    statusAny: '전체',
+    statusChipLabel: '상태',
+    statusConnected: '연결됨',
+    statusNotConnected: '연결 안 됨',
+    title: '필터'
+  },
+  page: {
+    appsTab: '앱',
+    subtitle: '이미 사용 중인 앱을 연결하세요. 연결은 계정에 연동되며 각 연결을 사용할 에이전트는 에이전트 설정에서 선택할 수 있습니다.',
+    title: '연결'
+  },
+  removeAccount: {
+    body: name => `${name} 계정이 이 연결에서 삭제됩니다. 다른 계정의 앱 연결은 유지됩니다.`,
+    cancel: '취소',
+    confirm: '삭제',
+    title: '이 계정을 삭제할까요?'
+  },
+  search: { clear: '검색어 지우기', placeholder: '앱 및 키워드 검색' },
+  sections: {
+    connected: '연결됨',
+    other: '다른 앱',
+    seeAll: count => `${count}개 모두 보기`,
+    shownAbove: '위에 표시된 앱',
+    suggested: '추천 앱'
+  },
+  sheet: {
+    account: '계정',
+    accounts: '계정',
+    addAnAccount: '+ 계정 추가',
+    addAnotherAccount: '+ 다른 계정 추가',
+    availableLocalSubtitle: '끄면 이 에이전트에서 서버의 도구를 사용할 수 없습니다. 서버의 설치 및 설정 상태는 유지됩니다.',
+    availableLocalTitle: '이 에이전트에서 사용 가능',
+    availableSubtitle: '끄면 이 계정에 로그인한 에이전트는 앱의 도구를 사용할 수 없습니다. 계정의 연결은 유지됩니다.',
+    availableToAgents: '에이전트에서 사용 가능',
+    cancelConnection: '연결 취소',
+    changeAfterConnect: '연결한 후에도 변경할 수 있습니다.',
+    close: '닫기',
+    connected: '연결됨',
+    connectedOn: date => `연결 날짜: ${date}`,
+    disconnectFailed: app => `${app} 연결을 해제하지 못했습니다. 연결 상태를 확인한 뒤 `,
+    facetDescriptions: {
+      destructive: '영구 삭제',
+      read: '읽기 전용',
+      write: '생성 및 편집'
+    },
+    finishSignIn: '로그인 완료',
+    finishSignInBody: app => `브라우저의 ${app} 페이지에서 접근 권한을 승인한 후 이곳으로 돌아오세요.`,
+    notConnected: '연결 안 됨',
+    permissionsTooltip: app =>
+      `${app}에서 각 도구를 읽기, 쓰기 또는 삭제 및 되돌리기으로 분류합니다. 사용할 도구는 직접 선택할 수 있습니다.`,
+    previewAll: count => `${count}개 모두 미리보기`,
+    removeAccountBody: app => `에이전트가 이 ${app} 계정을 더 이상 사용할 수 없습니다. 다른 계정의 연결은 유지됩니다.`,
+    removeAccountTitle: alias => `“${alias}”을(를) 삭제할까요?`,
+    removeFailed: alias => `“${alias}”을(를) 삭제하지 못했습니다. 연결 상태를 확인한 뒤 `,
+    removedSuccess: alias => `“${alias}” 삭제 완료`,
+    renamePlaceholder: '계정 이름',
+    reopenSignIn: '로그인 페이지 다시 열기',
+    reviewAll: count => `${count}개 모두 검토`,
+    reviewTools: '모든 도구 검토',
+    signInBody: app => `브라우저에서 ${app}을(를) 엽니다. Hermes는 비밀번호를 볼 수 없습니다.`,
+    signInWith: app => `${app}(으)로 로그인`,
+    startsOff: '기본적으로 꺼짐',
+    startsOn: '기본적으로 켜짐',
+    toolPermissions: '도구 권한',
+    tools: '도구',
+    toolsCount: count => `도구 ${count}개`,
+    waiting: '로그인 대기 중',
+    waitingFor: app => `${app} 로그인 대기 중…`
+  },
+  subgroups: {
+    'ai-media-presentations': 'AI, 미디어 및 프레젠테이션',
+    'automation-ai-apis': '자동화, AI 및 API',
+    'bi-search-warehouses': 'BI, 검색 및 데이터 웨어하우스',
+    'code-review-ci': '코드 리뷰 및 CI',
+    communication: '커뮤니케이션',
+    'customer-support': '고객 지원',
+    'design-whiteboards': '디자인 및 화이트보드',
+    'docs-files': '문서 및 파일',
+    'docs-knowledge': '문서 및 지식',
+    'hiring-people': '채용 및 인사',
+    'hosting-databases': '호스팅 및 데이터베이스',
+    'marketing-seo': '마케팅 및 SEO',
+    'meetings-scheduling': '회의 및 일정 관리',
+    'monitoring-incidents': '모니터링 및 장애 관리',
+    'outdoors-fitness': '야외 활동 및 운동',
+    'payments-commerce': '결제 및 상거래',
+    'product-analytics': '제품 분석',
+    'projects-tasks': '프로젝트 및 작업',
+    'sales-crm': '영업 및 CRM',
+    'spend-investing-crypto': '지출, 투자 및 가상자산',
+    travel: '여행',
+    'websites-assets': '웹사이트 및 에셋'
+  },
+  toast: {
+    connected: name => `${name} 연결 완료.`,
+    disconnected: name => `${name} 연결 해제 완료.`,
+    removed: name => `${name} 삭제 완료.`,
+    renamed: name => `${name}(으)로 이름을 변경했습니다.`,
+    toolsOff: count => `도구 ${count}개를 껐습니다.`,
+    toolsOn: count => `도구 ${count}개를 켰습니다.`
+  },
+  toolFilters: {
+    all: '전체',
+    apply: '결과 보기',
+    areas: '영역',
+    behavior: '동작',
+    clear: '모두 지우기',
+    close: '닫기',
+    status: '상태',
+    title: '도구 필터',
+    uncategorised: '미분류'
+  },
+  tools: {
+    allAreas: '모든 영역',
+    areaChipLabel: '영역',
+    emptyBody: '이 앱에서 제공하는 도구가 없습니다.',
+    emptyTitle: '아직 도구가 없습니다',
+    errorBody: '도구 목록을 읽지 못했습니다. 다시 시도하세요.',
+    errorTitle: '도구를 불러오지 못했습니다',
+    filter: '필터',
+    findArea: '영역 검색',
+    loading: '도구 불러오는 중',
+    lockedByOrg: '조직에서 비활성화함',
+    noResultsBody: '검색어 또는 필터에 일치하는 항목이 없습니다.',
+    noResultsTitle: '일치하는 도구가 없습니다',
+    off: '꺼짐',
+    on: '켜짐',
+    pageSummary: (on, total, app) =>
+      `도구 ${total}개 중 ${on}개 켜짐. 변경 사항은 ${app}을(를) 사용하는 모든 에이전트에 적용됩니다.`,
+    pageTitle: app => `${app} 도구`,
+    permissionChipLabel: '권한',
+    searchAppTools: app => `${app} 도구 검색`,
+    searchPlaceholder: '도구 검색',
+    showTools: count => `도구 ${count}개 보기`,
+    subtitle: name => `${name}에서 수행할 수 있는 작업을 선택하세요.`,
+    summary: (on, total) => `${total}개 중 ${on}개 켜짐`,
+    title: '모든 도구',
+    toolNamePrefix: '도구 이름:',
+    whatItDoes: '수행하는 작업',
+    whatItDoesHint: '하나 이상 선택하세요. 전체를 선택하면 다른 선택이 해제됩니다.'
+  }
+}
+
+const COPY: Record<BundledLocale | 'ko', ConnectionsCopy> = {
+  ko,
   ar,
   de,
   en,
@@ -472,10 +716,10 @@ const COPY: Record<BundledLocale, ConnectionsCopy> = {
 }
 
 /** Figma names the locale `zhHant`; the i18n catalog spells it `zh-hant`. */
-function bundledLocaleOf(locale: string): BundledLocale {
+function bundledLocaleOf(locale: string): BundledLocale | 'ko' {
   const normalized = locale.toLowerCase()
 
-  if (isBundledLocale(normalized)) {
+  if (normalized === 'ko' || isBundledLocale(normalized)) {
     return normalized
   }
 

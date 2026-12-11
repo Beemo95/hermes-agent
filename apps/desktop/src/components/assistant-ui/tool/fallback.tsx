@@ -18,6 +18,7 @@ import {
   useState
 } from 'react'
 
+import { koreanCopy } from '@/lib/shell-copy'
 import { useSessionView } from '@/app/chat/session-view'
 import { AnsiText } from '@/components/assistant-ui/ansi-text'
 import { MarkdownImage } from '@/components/assistant-ui/markdown-text'
@@ -155,6 +156,7 @@ function ToolPayloadDisclosure({
   maxChars?: number
   result: unknown
 }) {
+  const { locale } = useI18n()
   const [open, setOpen] = useState(false)
 
   return (
@@ -170,7 +172,7 @@ function ToolPayloadDisclosure({
         type="button"
       >
         <DisclosureCaret className="text-(--ui-text-tertiary)" open={open} size="0.625rem" />
-        Tool payload
+        {locale === 'ko' ? '도구 페이로드' : 'Tool payload'}
       </button>
       {open && (
         <pre className={cn(TOOL_PAYLOAD_PRE_CLASS, 'mt-1 whitespace-pre-wrap wrap-anywhere')}>
@@ -470,7 +472,7 @@ function useRowOutputPreview(
 }
 
 function ToolEntry({ part }: ToolEntryProps) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const copy = t.assistant.tool
   const statusCopy = t.statusStack
   const messageId = useAuiState(s => s.message.id)
@@ -654,7 +656,7 @@ function ToolEntry({ part }: ToolEntryProps) {
     (part.toolName === 'terminal' || part.toolName === 'execute_code' || part.toolName === 'read_file')
 
   const hasSearchHits = Boolean(view.searchHits?.length)
-  const searchResultsLabel = part.toolName === 'web_search' ? 'Search results' : view.detailLabel
+  const searchResultsLabel = part.toolName === 'web_search' ? (locale === 'ko' ? '검색 결과' : 'Search results') : view.detailLabel
 
   const hasExpandableContent = hasExpandableToolContent({
     hasSearchHits,
@@ -993,7 +995,7 @@ function ToolEntryBody({
         <div className="max-w-full text-[length:calc(0.75rem*var(--conversation-meta-scale,1))] leading-relaxed text-(--ui-text-secondary)">
           {view.searchQuery && (
             <p className="mb-1 flex min-w-0 gap-1.5 wrap-anywhere">
-              <span className="shrink-0 font-medium text-(--ui-text-tertiary)">Search</span>
+              <span className="shrink-0 font-medium text-(--ui-text-tertiary)">{koreanCopy('Search', '검색')}</span>
               <span>{view.searchQuery}</span>
             </p>
           )}

@@ -11,6 +11,13 @@ interface StatusBarCopy {
 }
 
 const copy = {
+  ko: {
+    collapse: '상태 표시줄 접기',
+    open: '상태 표시줄 열기',
+    resetOrder: '순서 초기화',
+    reorderInstructions:
+      '이 항목을 이동하려면 Space 또는 Enter 키를 누르세요. 방향키로 위치를 옮긴 다음 Space 또는 Enter 키로 놓으세요. 취소하려면 Esc 키를 누르세요.'
+  },
   en: {
     collapse: 'Collapse status bar',
     open: 'Open status bar',
@@ -72,10 +79,10 @@ const copy = {
     reorderInstructions:
       'لنقل هذا العنصر، اضغط على مسافة أو Enter. استخدم مفاتيح الأسهم لنقله، ومسافة أو Enter لإفلاته، أو Escape للإلغاء.'
   }
-} satisfies Record<BundledLocale, StatusBarCopy>
+} satisfies Record<BundledLocale | 'ko', StatusBarCopy>
 
 export function usePortalStatusBarCopy(): StatusBarCopy {
   const { locale } = useI18n()
 
-  return isBundledLocale(locale) ? copy[locale] : copy.en
+  return locale === 'ko' || isBundledLocale(locale) ? copy[locale] : copy.en
 }

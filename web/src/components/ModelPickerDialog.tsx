@@ -4,6 +4,7 @@ import { ListItem } from "@nous-research/ui/ui/components/list-item";
 import { Spinner } from "@nous-research/ui/ui/components/spinner";
 import { Input } from "@nous-research/ui/ui/components/input";
 import { Label } from "@nous-research/ui/ui/components/label";
+import { useI18n } from "@/i18n";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import type { GatewayClient } from "@/lib/gatewayClient";
 import type { ModelOptionProvider, ModelOptionsResult } from "@hermes/shared";
@@ -90,6 +91,7 @@ interface Props {
 }
 
 export function ModelPickerDialog(props: Props) {
+  const ko = useI18n().locale === "ko";
   const {
     gw,
     sessionId,
@@ -97,7 +99,7 @@ export function ModelPickerDialog(props: Props) {
     loader,
     onApply,
     onClose,
-    title = "Switch Model",
+    title = ko ? "모델 전환" : "Switch Model",
     alwaysGlobal = false,
     currentAssignment,
   } = props;
@@ -364,7 +366,7 @@ export function ModelPickerDialog(props: Props) {
           size="icon"
           onClick={onClose}
           className="absolute right-2 top-2 text-muted-foreground hover:text-foreground"
-          aria-label="Close"
+          aria-label={ko ? "닫기" : "Close"}
         >
           <X />
         </Button>
@@ -390,7 +392,7 @@ export function ModelPickerDialog(props: Props) {
             <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
             <Input
               autoFocus
-              placeholder="Filter providers and models…"
+              placeholder={ko ? "제공업체 또는 모델 검색…" : "Filter providers and models…"}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               className="pl-7 h-8 text-sm"
@@ -437,7 +439,7 @@ export function ModelPickerDialog(props: Props) {
         <footer className="border-t border-border p-3 flex items-center justify-between gap-3 flex-wrap">
           {alwaysGlobal ? (
             <span className="text-xs text-muted-foreground">
-              Saves to config.yaml — applies to new sessions.
+              {ko ? "config.yaml에 저장되며 새 세션부터 적용돼요." : "Saves to config.yaml — applies to new sessions."}
             </span>
           ) : (
             <div className="flex items-center gap-2">
@@ -453,7 +455,7 @@ export function ModelPickerDialog(props: Props) {
                 className="font-mondwest normal-case tracking-normal text-xs text-muted-foreground cursor-pointer"
                 htmlFor="model-picker-persist-global"
               >
-                Persist globally (otherwise this session only)
+                {ko ? "기본 모델로 저장 (선택하지 않으면 현재 세션에만 적용)" : "Persist globally (otherwise this session only)"}
               </Label>
             </div>
           )}
@@ -465,24 +467,24 @@ export function ModelPickerDialog(props: Props) {
               disabled={applying || loading || refreshing}
             >
               {refreshing ? <Spinner /> : <RefreshCw className="h-3.5 w-3.5" />}
-              Refresh Models
+              {ko ? "모델 목록 새로고침" : "Refresh Models"}
             </Button>
             <Button outlined onClick={onClose} disabled={applying}>
-              Cancel
+              {ko ? "취소" : "Cancel"}
             </Button>
             <Button onClick={confirm} disabled={!canConfirm}>
-              {applying ? <Spinner /> : "Switch"}
+              {applying ? <Spinner /> : (ko ? "전환" : "Switch")}
             </Button>
           </div>
         </footer>
       </div>
       <ConfirmDialog
         open={!!pendingConfirm}
-        title="Expensive Model Warning"
+        title={ko ? "고비용 모델 안내" : "Expensive Model Warning"}
         description={pendingConfirm?.message}
         destructive
-        confirmLabel="Switch anyway"
-        cancelLabel="Cancel"
+        confirmLabel={ko ? "그래도 전환" : "Switch anyway"}
+        cancelLabel={ko ? "취소" : "Cancel"}
         loading={applying}
         onCancel={() => setPendingConfirm(null)}
         onConfirm={() => {

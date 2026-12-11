@@ -8,6 +8,7 @@ import "@xterm/xterm/css/xterm.css";
 import { Terminal, X } from "lucide-react";
 import { Badge } from "@nous-research/ui/ui/components/badge";
 import { Button } from "@nous-research/ui/ui/components/button";
+import { useI18n } from "@/i18n";
 import { useModalBehavior } from "@/hooks/useModalBehavior";
 import { useProfileScope } from "@/contexts/useProfileScope";
 import { api } from "@/lib/api";
@@ -104,6 +105,7 @@ function isPrintable(data: string): boolean {
 }
 
 export function HermesConsoleModal({ open, onClose }: HermesConsoleModalProps) {
+  const ko = useI18n().locale === "ko";
   const modalRef = useModalBehavior({ open, onClose });
   const hostRef = useRef<HTMLDivElement | null>(null);
   const termRef = useRef<XtermTerminal | null>(null);
@@ -523,10 +525,10 @@ export function HermesConsoleModal({ open, onClose }: HermesConsoleModalProps) {
               id="hermes-console-title"
               className="font-mondwest text-display text-base tracking-wider"
             >
-              Hermes Console
+              {ko ? "Hermes 콘솔" : "Hermes Console"}
             </h2>
             <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-              <Badge tone={statusTone}>{connectionState}</Badge>
+              <Badge tone={statusTone}>{ko ? ({ connecting: "연결 중", ready: "연결됨", running: "실행 중", closed: "연결 종료", error: "연결 오류" } as Record<string, string>)[connectionState] ?? connectionState : connectionState}</Badge>
               <span className="font-mono">{consoleProfile}</span>
               {(connectionState === "closed" || connectionState === "error") && (
                 <Button
@@ -536,9 +538,9 @@ export function HermesConsoleModal({ open, onClose }: HermesConsoleModalProps) {
                     setConnectionState("connecting");
                     setConnectNonce((n) => n + 1);
                   }}
-                  aria-label="Reconnect console"
+                  aria-label={ko ? "콘솔 다시 연결" : "Reconnect console"}
                 >
-                  Reconnect
+                  {ko ? "다시 연결" : "Reconnect"}
                 </Button>
               )}
             </div>
@@ -548,7 +550,7 @@ export function HermesConsoleModal({ open, onClose }: HermesConsoleModalProps) {
             size="icon"
             onClick={onClose}
             className="text-muted-foreground hover:text-foreground"
-            aria-label="Close console"
+            aria-label={ko ? "콘솔 닫기" : "Close console"}
           >
             <X />
           </Button>

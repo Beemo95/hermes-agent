@@ -2,6 +2,7 @@ import { useStore } from '@nanostores/react'
 import type { ReactNode } from 'react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
+import { koreanCopy } from '@/lib/shell-copy'
 import { runInTerminal } from '@/app/right-sidebar/store'
 import {
   FEATURED_ID,
@@ -898,7 +899,7 @@ export function ProvidersSettings({
         : await disconnectOAuthProvider(provider.id, requestScope)
 
       if (!result?.ok) {
-        notifyError(new Error('No stored credentials were removed'), copy.failedRemove(name))
+        notifyError(new Error(koreanCopy('No stored credentials were removed', '저장된 인증 정보는 삭제되지 않았어요.')), copy.failedRemove(name))
 
         return
       }

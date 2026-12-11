@@ -1,3 +1,4 @@
+import { useKoreanUi } from '@/i18n/use-korean-ui'
 /**
  * The Pet tab: browse the petdex gallery and use a companion's first sprite
  * frame as the bot's profile picture.
@@ -130,6 +131,7 @@ interface PetTabProps {
 }
 
 export function PetTab({ image, onImage }: PetTabProps) {
+  const ko = useKoreanUi()
   const b = useBots()
   // Selection is dialog-local: committed by the dialog's Save like any
   // uploaded/generated image (a direct meta write here gets clobbered by
@@ -214,7 +216,7 @@ export function PetTab({ image, onImage }: PetTabProps) {
         </Button>
       ) : null}
       {filtered.length === 0 ? (
-        <div className="py-3 text-center text-xs text-(--ui-text-quaternary)">No pets match.</div>
+        <div className="py-3 text-center text-xs text-(--ui-text-quaternary)">{ko ? '일치하는 펫이 없습니다.' : 'No pets match.'}</div>
       ) : (
         <div
           className="overflow-y-auto"

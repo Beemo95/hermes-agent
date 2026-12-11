@@ -21,6 +21,20 @@ export const OVERVIEW_STATUS_LABELS: Record<OverviewStatus, string> = {
   working: 'Working'
 }
 
+const KOREAN_OVERVIEW_STATUS_LABELS: Record<OverviewStatus, string> = {
+  background: '백그라운드에서 실행 중',
+  'needs-you': '사용자 확인 필요',
+  offline: '오프라인',
+  ready: '준비됨',
+  'still-working': '계속 작업 중',
+  thinking: '생각 중',
+  working: '작업 중'
+}
+
+export function overviewStatusLabel(status: OverviewStatus, locale: string): string {
+  return (locale === 'ko' ? KOREAN_OVERVIEW_STATUS_LABELS : OVERVIEW_STATUS_LABELS)[status]
+}
+
 /** The strict precedence from M6: the first state whose condition holds wins. */
 export const OVERVIEW_STATUS_PRIORITY: readonly OverviewStatus[] = [
   'offline',

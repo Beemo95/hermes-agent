@@ -127,6 +127,7 @@ import { SGR_MOUSE_RE } from "@/lib/pty-mouse-report";
 // taking over this one. See #115304.
 
 export default function ChatPage({ isActive = true }: { isActive?: boolean }) {
+  const ko = useI18n().locale === "ko";
   const hostRef = useRef<HTMLDivElement | null>(null);
   const termWrapRef = useRef<HTMLDivElement | null>(null);
   const termRef = useRef<Terminal | null>(null);
@@ -1864,7 +1865,7 @@ export default function ChatPage({ isActive = true }: { isActive?: boolean }) {
           <span className="min-w-0 flex-1">{visibleBanner}</span>
           {banner && bannerAction === "reload" && (
             <Button size="sm" outlined onClick={() => window.location.reload()}>
-              Reload page
+              {ko ? "페이지 새로고침" : "Reload page"}
             </Button>
           )}
         </div>
@@ -1885,7 +1886,7 @@ export default function ChatPage({ isActive = true }: { isActive?: boolean }) {
           <div
             ref={hostRef}
             role="region"
-            aria-label="Chat terminal"
+            aria-label={ko ? "채팅 터미널" : "Chat terminal"}
             className="hermes-chat-xterm-host min-h-0 min-w-0 flex-1"
           />
 
@@ -1905,18 +1906,18 @@ export default function ChatPage({ isActive = true }: { isActive?: boolean }) {
                     outlined
                     onClick={reconnectPty}
                     prefix={<RotateCcw className="h-4 w-4" />}
-                    aria-label="Reconnect chat"
+                    aria-label={ko ? "채팅 다시 연결" : "Reconnect chat"}
                   >
-                    Reconnect now
+                    {ko ? "지금 다시 연결" : "Reconnect now"}
                   </Button>
                   {ptyState === "closed" && reconnectGaveUp && (
                     <Button
                       size="sm"
                       ghost
                       onClick={() => navigate("/system")}
-                      aria-label="Check server status"
+                      aria-label={ko ? "서버 상태 확인" : "Check server status"}
                     >
-                      Check server status
+                      {ko ? "서버 상태 확인" : "Check server status"}
                     </Button>
                   )}
                 </div>
@@ -1951,17 +1952,17 @@ export default function ChatPage({ isActive = true }: { isActive?: boolean }) {
                 <Button
                   onClick={startFreshPty}
                   prefix={<RotateCcw className="h-4 w-4" />}
-                  aria-label="Start a new chat session"
+                  aria-label={ko ? "새 세션 시작" : "Start a new chat session"}
                 >
-                  Start new session
+                  {ko ? "새 세션 시작" : "Start new session"}
                 </Button>
                 {endedReason === "exited" && (
                   <Button
                     outlined
                     onClick={() => navigate("/logs")}
-                    aria-label="Open logs"
+                    aria-label={ko ? "로그 열기" : "Open logs"}
                   >
-                    Open logs
+                    {ko ? "로그 열기" : "Open logs"}
                   </Button>
                 )}
               </div>
@@ -1978,8 +1979,8 @@ export default function ChatPage({ isActive = true }: { isActive?: boolean }) {
             <Button
               ghost
               onClick={toggleChatPanel}
-              title="Show side panel (model + sessions)"
-              aria-label="Show chat side panel"
+              title={ko ? "사이드 패널 표시 (모델과 세션)" : "Show side panel (model + sessions)"}
+              aria-label={ko ? "채팅 사이드 패널 표시" : "Show chat side panel"}
               className={cn(
                 "absolute z-10",
                 "normal-case tracking-normal font-normal",
@@ -2013,8 +2014,8 @@ export default function ChatPage({ isActive = true }: { isActive?: boolean }) {
                 ghost
                 size="icon"
                 onClick={toggleChatPanel}
-                aria-label="Collapse chat side panel"
-                title="Collapse side panel"
+                aria-label={ko ? "채팅 사이드 패널 접기" : "Collapse chat side panel"}
+                title={ko ? "사이드 패널 접기" : "Collapse side panel"}
                 className="text-text-secondary hover:text-midground"
               >
                 <X />

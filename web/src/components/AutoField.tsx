@@ -1,3 +1,4 @@
+import { useI18n } from "@/i18n";
 import { Select, SelectOption } from "@nous-research/ui/ui/components/select";
 import { Switch } from "@nous-research/ui/ui/components/switch";
 import { Input } from "@nous-research/ui/ui/components/input";
@@ -88,6 +89,7 @@ export function AutoField({
   value,
   onChange,
 }: AutoFieldProps) {
+  const ko = useI18n().locale === "ko";
   const rawLabel = schemaKey.split(".").pop() ?? schemaKey;
   const label = rawLabel.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
@@ -183,7 +185,7 @@ export function AutoField({
                 .filter(Boolean),
             )
           }
-          placeholder="comma-separated values"
+          placeholder={ko ? "쉼표로 구분한 값" : "comma-separated values"}
         />
       </div>
     );

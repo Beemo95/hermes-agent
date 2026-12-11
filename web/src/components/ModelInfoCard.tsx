@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Brain, Eye, Gauge, Lightbulb, Wrench } from "lucide-react";
 import { Spinner } from "@nous-research/ui/ui/components/spinner";
+import { useI18n } from "@/i18n";
 import { api } from "@/lib/api";
 import type { ModelInfoResponse } from "@/lib/api";
 import { compactNumber } from "@hermes/shared";
@@ -16,6 +17,7 @@ export function ModelInfoCard({
   currentModel,
   refreshKey = 0,
 }: ModelInfoCardProps) {
+  const ko = useI18n().locale === "ko";
   const [info, setInfo] = useState<ModelInfoResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const lastFetchKeyRef = useRef("");
@@ -38,7 +40,7 @@ export function ModelInfoCard({
     return (
       <div className="flex items-center gap-2 py-2 text-xs text-muted-foreground">
         <Spinner className="text-xs" />
-        Loading model info…
+        {ko ? "모델 정보를 불러오는 중…" : "Loading model info…"}
       </div>
     );
   }
@@ -53,7 +55,7 @@ export function ModelInfoCard({
       <div className="flex items-center gap-4 text-xs">
         <div className="flex items-center gap-1.5 text-muted-foreground">
           <Gauge className="h-3.5 w-3.5" />
-          <span className="font-medium">Context Window</span>
+          <span className="font-medium">{ko ? "컨텍스트 창" : "Context Window"}</span>
         </div>
         <div className="flex items-center gap-2">
           <span className="font-mono font-semibold text-foreground">
@@ -75,7 +77,7 @@ export function ModelInfoCard({
         <div className="flex items-center gap-4 text-xs">
           <div className="flex items-center gap-1.5 text-muted-foreground">
             <Lightbulb className="h-3.5 w-3.5" />
-            <span className="font-medium">Max Output</span>
+            <span className="font-medium">{ko ? "최대 출력 토큰" : "Max Output"}</span>
           </div>
           <span className="font-mono font-semibold text-foreground">
             {compactNumber(caps.max_output_tokens)}

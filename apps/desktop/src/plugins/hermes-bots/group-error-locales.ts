@@ -11,6 +11,15 @@ export interface GroupChatErrorMessages {
 }
 
 export const GROUP_CHAT_ERRORS = {
+  'ko': {
+    sendRouteRequired: '이 그룹 채팅에 전송하려면 연결, 프로필 및 그룹 채팅 ID가 필요합니다',
+    savedMessagesUnreadable: '저장된 그룹 채팅 메시지를 읽지 못했습니다',
+    savedMessageUnreadable: '저장된 그룹 채팅 메시지 한 개를 읽지 못했습니다',
+    sendNeedsUpdate: '이 그룹 채팅에 전송하려면 Desktop 업데이트가 필요합니다. Hermes Desktop을 재시작하세요',
+    attachmentTooLarge: name => `${name}: 파일이 너무 큽니다(최대 15MB).`,
+    attachmentFallback: '첨부 파일',
+    pastedImage: '붙여넣은 이미지'
+  },
   'en': {
     sendRouteRequired: "Sending to this group chat requires its connection, profile and group chat ID",
     savedMessagesUnreadable: "Saved group chat messages could not be read",

@@ -14,7 +14,20 @@ interface AppearanceOverviewCopy {
   advancedDescription: string
 }
 
-const COPY: Record<BundledLocale, AppearanceOverviewCopy> = {
+const COPY: Record<BundledLocale | 'ko', AppearanceOverviewCopy> = {
+  ko: {
+    intro: '아래에서 Hermes 화면의 기본 항목을 설정하세요. 나머지는 고급 설정에서 변경할 수 있습니다.',
+    reading: '읽기 및 표시',
+    size: '텍스트 크기',
+    sizeDescription: '채팅 텍스트와 메시지 입력창의 크기를 조절합니다.',
+    defaultBadge: '기본',
+    languageDescription: '앱 메뉴에 표시되는 언어입니다. 채팅에 입력한 언어는 바뀌지 않습니다.',
+    tips: '도움말 및 가이드 투어',
+    tipsDescription: '앱 사용법을 익히는 동안 가끔 팁을 표시합니다. 30일 후 자동으로 꺼집니다.',
+    artwork: '배경 이미지',
+    artworkDescription: '앱에 배경 이미지를 표시합니다. 끄면 단색 배경과 질감만 남습니다.',
+    advancedDescription: '테마, 크기, 글꼴, 채팅 세부 설정 및 창 레이아웃'
+  },
   en: {
     intro: 'Choose how Hermes looks. The basics are below; everything else lives in Advanced.',
     reading: 'Reading & display',
@@ -119,5 +132,5 @@ const COPY: Record<BundledLocale, AppearanceOverviewCopy> = {
 }
 
 export function appearanceOverviewCopy(locale: string): AppearanceOverviewCopy {
-  return COPY[isBundledLocale(locale) ? locale : 'en']
+  return COPY[locale === 'ko' || isBundledLocale(locale) ? locale : 'en']
 }

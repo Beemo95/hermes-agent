@@ -1,5 +1,6 @@
 import { Button } from "@nous-research/ui/ui/components/button";
 import { Copy } from "lucide-react";
+import { useI18n } from "@/i18n";
 import { cn } from "@/lib/utils";
 
 /**
@@ -15,12 +16,13 @@ export function CopyLastButton({
   copied: boolean;
   color: string;
 }) {
+  const ko = useI18n().locale === "ko";
   return (
     <Button
       ghost
       onClick={onClick}
-      title="Copy last assistant response as raw markdown"
-      aria-label="Copy last assistant response"
+      title={ko ? "마지막 응답을 마크다운 원문으로 복사" : "Copy last assistant response as raw markdown"}
+      aria-label={ko ? "마지막 응답 복사" : "Copy last assistant response"}
       className={cn(
         "absolute z-10",
         "normal-case tracking-normal font-normal",

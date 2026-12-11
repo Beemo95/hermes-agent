@@ -1,6 +1,7 @@
 import { atom, computed } from 'nanostores'
 
 import { translateNow } from '@/i18n'
+import { koreanCopy } from '@/lib/shell-copy'
 import { stableArray } from '@/lib/stable-array'
 import { type TodoItem, type TodoStatus, todoTree } from '@/lib/todos'
 
@@ -723,7 +724,7 @@ export async function stopBackgroundProcess(sid: string, id: string): Promise<vo
   }
 
   if (!gateway) {
-    notifyError(new Error('Gateway is not connected'), 'Could not stop the process')
+    notifyError(new Error('Gateway is not connected'), koreanCopy('Could not stop the process', '프로세스를 중지하지 못했습니다'))
 
     return
   }
@@ -739,7 +740,7 @@ export async function stopBackgroundProcess(sid: string, id: string): Promise<vo
       return
     }
 
-    notifyError(err, 'Could not stop the process')
+    notifyError(err, koreanCopy('Could not stop the process', '프로세스를 중지하지 못했습니다'))
   }
 }
 

@@ -544,10 +544,64 @@ const ar: DiscoveryCopy = {
   formerlyLine: classic => `سابقًا ${classic}`
 }
 
-const COPY: Record<BundledLocale, DiscoveryCopy> = { en, fr, de, es, ja, zh, 'zh-hant': zhHant, ru, ar }
+const ko: DiscoveryCopy = {
+  classicNames: {
+    sessions: '세션',
+    profiles: '프로필',
+    artifacts: '결과물',
+    cron: '예약 작업',
+    gateways: '게이트웨이'
+  },
+  tray: {
+    title: '알림',
+    heading: '알림 및 업데이트',
+    unseen: '새 알림 있음',
+    empty: '현재 새 알림이 없습니다.',
+    newBadge: '새 소식',
+    markAllRead: '모두 읽음으로 표시',
+    dismiss: '닫기',
+    footnote: '업데이트 알림은 직접 지울 때까지 여기에 표시됩니다.',
+    openIntroduction: '소개 화면 열기'
+  },
+  renameItem: {
+    title: 'Hermes의 화면이 새로워졌습니다',
+    description: '기능 이름과 메뉴 위치가 어떻게 바뀌었는지 확인하세요.',
+    action: '열기'
+  },
+  updateItem: { title: '업데이트 가능', description: '원할 때 설치하세요.', action: '업데이트' },
+  routineResult: { description: (agent, when) => `${agent} · 완료: ${when}`, action: '열기' },
+  newVersion: {
+    eyebrow: '업데이트 준비 완료',
+    title: 'Hermes의 새 버전이 준비되었습니다',
+    description: '새 채팅을 시작하면 적용됩니다. 진행 중인 작업은 사라지지 않습니다.',
+    notice: 'Hermes의 새 버전이 준비되었습니다. 새 채팅을 시작하면 적용됩니다.',
+    refresh: '지금 새로고침',
+    later: '나중에'
+  },
+  renameSplash: {
+    eyebrow: '기능의 새 위치',
+    title: 'Hermes의 화면이 새로워졌습니다',
+    subtitle: '익숙한 기능에 새로운 이름이 붙었습니다. 항목을 선택하여 새 위치를 확인하세요.',
+    listLabel: '이름이 변경된 항목',
+    renamed: (classic, current) => `${classic} → ${current}`,
+    lines: {
+      chats: '각 채팅은 해당 채팅을 실행한 에이전트 아래에 표시됩니다.',
+      agents: '개별 설정과 메모리를 갖춘 전문 에이전트',
+      library: '에이전트가 만든 모든 결과물',
+      routines: '정해진 일정에 따라 계속 실행되는 작업',
+      machines: '에이전트가 실행되는 기기'
+    },
+    atLeast: count => `${count}+`,
+    footnote: '탐색 메뉴의 항목을 클릭하거나 Esc 키를 눌러 닫으세요. 알림에서 다시 열 수 있습니다.',
+    done: '작업 시작하기'
+  },
+  formerlyLine: classic => `이전 이름: ${classic}`
+}
+
+const COPY: Record<BundledLocale | 'ko', DiscoveryCopy> = { en, ko, fr, de, es, ja, zh, 'zh-hant': zhHant, ru, ar }
 
 export function discoveryCopy(locale: string): DiscoveryCopy {
-  return COPY[isBundledLocale(locale) ? locale : 'en']
+  return COPY[locale === 'ko' || isBundledLocale(locale) ? locale : 'en']
 }
 
 export function useDiscoveryCopy(): DiscoveryCopy {

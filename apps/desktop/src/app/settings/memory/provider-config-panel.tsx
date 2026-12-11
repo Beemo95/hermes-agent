@@ -4,6 +4,7 @@ import { PageLoader } from '@/components/page-loader'
 import { Button } from '@/components/ui/button'
 import { DisclosureCaret } from '@/components/ui/disclosure-caret'
 import { getMemoryProviderConfig, saveMemoryProviderConfig } from '@/hermes'
+import { useI18n } from '@/i18n'
 import { SlidersHorizontal } from '@/lib/icons'
 import { refreshMemoryStatus } from '@/store/memory-status'
 import { notifyError } from '@/store/notifications'
@@ -23,6 +24,8 @@ function seedValues(config: MemoryProviderConfig): Record<string, string> {
 }
 
 export function ProviderConfigPanel({ profile: requestedProfile, provider }: { profile?: string; provider: string }) {
+  const { locale } = useI18n()
+  const ko = locale === 'ko'
   const profile = useSettingsRequestScope(requestedProfile)
   const [config, setConfig] = useState<MemoryProviderConfig | null>(null)
   const [loadError, setLoadError] = useState<null | string>(null)
@@ -80,10 +83,10 @@ export function ProviderConfigPanel({ profile: requestedProfile, provider }: { p
           setSaved(current => ({ ...current, [field.key]: value }))
         }
       } catch (err) {
-        notifyError(err, `Failed to save ${field.label}`)
+        notifyError(err, ko ? `${field.label} 저장 실패` : `Failed to save ${field.label}`)
       }
     },
-    [profile, provider, saved]
+    [profile, provider, saved, ko]
   )
 
   // Providers without a declared config surface (e.g. builtin) render nothing.
@@ -96,16 +99,17 @@ export function ProviderConfigPanel({ profile: requestedProfile, provider }: { p
       return (
         <div className="flex items-center justify-between gap-3 py-2">
           <span className="text-[length:var(--conversation-caption-font-size)] text-muted-foreground">
-            Memory provider settings failed to load: {loadError}
+            {ko ? '메모리 제공업체 설정을 불러오지 못했습니다.' : 'Memory provider settings failed to load:'}
+            {(!ko || loadError !== 'Memory provider settings failed to load') && <> {loadError}</>}
           </span>
           <Button onClick={() => void refresh()} size="sm" type="button" variant="secondary">
-            Retry
+            {ko ? '다시 시도' : 'Retry'}
           </Button>
         </div>
       )
     }
 
-    return <PageLoader className="min-h-24" label="Loading memory provider settings..." />
+    return <PageLoader className="min-h-24" label={ko ? '메모리 제공업체 설정 불러오는 중…' : 'Loading memory provider settings...'} />
   }
 
   const inlineFields = config.fields.filter(field => field.inline)
@@ -123,16 +127,16 @@ export function ProviderConfigPanel({ profile: requestedProfile, provider }: { p
         >
           <DisclosureCaret open={expanded} />
           <span className="text-[length:var(--conversation-text-font-size)] font-medium text-foreground">
-            {config.label} settings
+            {ko ? `${config.label} 설정` : `${config.label} settings`}
           </span>
           {secretFields.map(field => (
-            <Pill key={field.key}>{field.is_set ? `${field.label} set` : `${field.label} not set`}</Pill>
+            <Pill key={field.key}>{ko ? `${field.label} ${field.is_set ? '설정됨' : '설정되지 않음'}` : field.is_set ? `${field.label} set` : `${field.label} not set`}</Pill>
           ))}
         </button>
         {hasFullConfig && (
           <Button onClick={() => setShowModal(true)} size="sm" type="button" variant="secondary">
             <SlidersHorizontal className="size-3.5" />
-            Full config…
+            {ko ? '전체 설정…' : 'Full config…'}
           </Button>
         )}
       </div>

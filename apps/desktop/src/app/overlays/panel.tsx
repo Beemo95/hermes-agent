@@ -2,6 +2,7 @@ import './panel.css'
 
 import { type ReactNode, useCallback, useLayoutEffect, useRef, useState } from 'react'
 
+import { koreanCopy } from '@/lib/shell-copy'
 import { ActionsContextMenu, ActionsMenu, type MenuKit, renderActionItem } from '@/components/ui/actions-menu'
 import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
@@ -315,7 +316,7 @@ export function renderPanelMenuItems(items: PanelMenuItem[]) {
 // (size-5 ghost trigger + kebab-vertical codicon + w-40 content). Hidden until
 // the row is hovered/focused (or the menu is open). Returns null with no items
 // (e.g. the default profile, which can't be renamed/deleted).
-export function PanelRowMenu({ items, label = 'Actions' }: { items: PanelMenuItem[]; label?: string }) {
+export function PanelRowMenu({ items, label = koreanCopy('Actions', '작업') }: { items: PanelMenuItem[]; label?: string }) {
   if (items.length === 0) {
     return null
   }

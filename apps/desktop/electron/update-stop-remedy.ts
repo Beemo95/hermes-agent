@@ -114,7 +114,14 @@ const STOP_EXPLANATIONS: Record<string, UpdateStopExplanation> = {
   }
 }
 
-export function explainUpdateStop(stopClass: string | null): UpdateStopExplanation | null {
+export function explainUpdateStop(stopClass: string | null, ko = false): UpdateStopExplanation | null {
+  if (ko && stopClass === 'downgrade_refused') {
+    return {
+      message: '업데이트 버전이 현재 버전보다 오래되어 기존 설치를 유지했어요.',
+      detail: '제공된 릴리스가 세션 저장소에서 이미 사용하는 게이트웨이 런타임보다 오래돼 업데이트를 중단했어요. 다운그레이드는 지원하지 않으며 현재 버전에는 변경 사항이 없어요.\n\n' +
+        `릴리스 채널 대신 현재 소스 브랜치를 따르려면 \`hermes update --set-channel main\`을 실행하거나 정보 ▸ 업데이트에서 채널을 선택하세요.\n\n${UPDATES_GUIDE}`
+    }
+  }
   return stopClass === null
     ? null
     : Object.prototype.hasOwnProperty.call(STOP_EXPLANATIONS, stopClass)
