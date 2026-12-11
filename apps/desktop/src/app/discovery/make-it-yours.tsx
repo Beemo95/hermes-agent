@@ -32,7 +32,6 @@ const MODES = ['system', 'light', 'dark'] as const
  * first-time onboarding, returning-user splash, and Settings › Appearance.
  */
 export function MakeItYours() {
-  const ko = useKoreanUi()
   const { locale, t } = useI18n()
   const copy = useFirstTimeCopy().splash.theme
   const [spacingTitle] = appearanceAdvancedCopy(locale).density
@@ -134,6 +133,7 @@ export function AccentSwatches({ legend }: { legend: string }) {
 
 /** The artwork strip (the default theme's backgrounds, plus none), shared by Make it yours and Appearance. */
 export function ArtworkPicker() {
+  const ko = useKoreanUi()
   const copy = useFirstTimeCopy().splash.theme
   const { renderedMode } = useTheme()
   const choice = useStore($artworkChoice)
