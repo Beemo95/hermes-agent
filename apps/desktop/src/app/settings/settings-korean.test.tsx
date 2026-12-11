@@ -9,6 +9,7 @@ import { registerAppLocale } from '@/i18n/registry'
 import { appearanceThemeCopy } from './appearance-theme-copy'
 import { ConfigField } from './config-field'
 import { AdvancedGlobalLinks, MoreModelSettingsSection } from './model-settings-unified'
+import { redesignNavigationCopy } from './redesign-navigation-copy'
 import { SettingsHome } from './settings-home'
 import { settingsHomeCopy } from './settings-home-copy'
 
@@ -18,6 +19,7 @@ it('provides nonempty Korean copy for every settings home row and all appearance
   const en = settingsHomeCopy('en')
   const ko = settingsHomeCopy('ko')
 
+  expect(redesignNavigationCopy('ko').models).toBe('모델')
   expect(ko.modelsRowLabel).toBe('모델 및 대체 모델')
   expect(Object.keys(ko.rows).sort()).toEqual(Object.keys(en.rows).sort())
   expect(Object.values(ko.rows).every(label => /[가-힣]/.test(label))).toBe(true)
