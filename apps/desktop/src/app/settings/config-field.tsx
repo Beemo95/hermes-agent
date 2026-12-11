@@ -322,14 +322,16 @@ function EnumControl({
   onChange,
   segmented
 }: EnumControlProps) {
-  const { t } = useI18n()
+  const { locale, t } = useI18n()
   const c = t.settings.config
+  const localChangeLabels: Record<string, string> | undefined =
+    locale === 'ko' && schemaKey === 'updates.non_interactive_local_changes' ? { stash: '보관', discard: '삭제' } : undefined
   const selected = String(value ?? '') || EMPTY_SELECT_VALUE
   const change = (next: string) => onChange(next === EMPTY_SELECT_VALUE ? '' : next)
 
   const label = (option: string) =>
     option
-      ? (optionLabels?.[option] ?? prettyName(option))
+      ? (optionLabels?.[option] ?? localChangeLabels?.[option] ?? prettyName(option))
       : schemaKey === 'display.personality'
         ? c.none
         : schemaKey === 'memory.provider'

@@ -12,7 +12,17 @@ export interface AppearanceThemeCopy {
   sidebarViews: Record<PortalSidebarStyle, Row>
 }
 
-const COPY: Record<BundledLocale, AppearanceThemeCopy> = {
+const COPY: Record<BundledLocale | 'ko', AppearanceThemeCopy> = {
+  ko: {
+    colorMode: ['색상 모드', '라이트 또는 다크 모드를 선택하거나 시스템 설정을 따릅니다.'],
+    accent: ['강조 색상', '강조 표시와 선택된 항목에 사용할 색상을 지정합니다.'],
+    sidebarView: '사이드바 보기',
+    sidebarViews: {
+      cards: ['기본', '여유 있는 카드형으로, 한 기기에서 소수의 에이전트를 사용할 때 적합합니다.'],
+      slim: ['촘촘하게', '행 간격을 줄여 더 많은 항목을 표시합니다.'],
+      rows: ['가장 촘촘하게', '한 화면에 최대한 많은 채팅을 표시합니다.']
+    }
+  },
   en: {
     colorMode: ['Color mode', 'Use light or dark colors, or follow your system setting.'],
     accent: ['Accent', 'Set the color for highlights and selected controls.'],
@@ -106,5 +116,5 @@ const COPY: Record<BundledLocale, AppearanceThemeCopy> = {
 }
 
 export function appearanceThemeCopy(locale: string): AppearanceThemeCopy {
-  return COPY[isBundledLocale(locale) ? locale : 'en']
+  return COPY[locale === 'ko' || isBundledLocale(locale) ? locale : 'en']
 }

@@ -65,7 +65,7 @@ const COPY: Record<BundledLocale | 'ko', SettingsHomeCopy> = {
       },
       models: {
         title: 'AI 모델',
-        description: '이 에이전트가 AI 모델에 접근할 때 사용하는 계정과 키입니다.'
+        description: '기본 모델, 대체 모델, 하위 에이전트 및 제공업체 키를 설정합니다.'
       },
       look: {
         title: '화면 및 알림',
@@ -80,10 +80,13 @@ const COPY: Record<BundledLocale | 'ko', SettingsHomeCopy> = {
         description: '업데이트, 가이드 및 고급 사용자용 옵션입니다. 대부분의 사용자는 고급 설정을 변경할 필요가 없습니다.'
       }
     },
+    modelsRowLabel: '모델 및 대체 모델',
     rows: {
       billing: 'Nous 계정, 요금제 및 결제',
       usage: '모델별 및 에이전트별 AI 사용량',
       sessions: '이전 채팅을 보관하고 새 채팅을 시작할 곳을 설정합니다.',
+      models: '기본 모델, 대체 모델 적용 순서, 하위 에이전트 위임 및 보조 모델',
+      backup: '설정을 백업하거나 다른 기기로 옮깁니다.',
       providers: '현재 에이전트가 AI 모델에 연결할 때 쓰는 계정과 API 키를 관리합니다.',
       appearance: '라이트 또는 다크 모드, 텍스트 크기, 언어 및 배경',
       notifications: 'Hermes가 사용자의 확인을 요청할 때 표시되는 알림 및 알림음',
@@ -92,6 +95,7 @@ const COPY: Record<BundledLocale | 'ko', SettingsHomeCopy> = {
       system: '이 컴퓨터에서 Hermes가 정상적으로 실행되는지 확인하고 문제를 해결합니다.',
       about: '현재 버전을 확인하고 최신 버전으로 업데이트합니다.',
       documentation: 'Hermes 웹사이트의 가이드 및 질문에 대한 답변',
+      plugins: '설치된 플러그인이 추가한 설정 페이지',
       advanced: '자동 실행, 한도, 가져오기 및 내보내기 등의 기술적 옵션'
     }
   },

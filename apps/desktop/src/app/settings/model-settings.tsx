@@ -442,7 +442,7 @@ interface MainModelDefaultsProps {
 }
 
 function MainModelDefaults({ config, extraRows, mainModel, onChange, providers, unifiedLayout }: MainModelDefaultsProps) {
-  const { t } = useI18n()
+  const { locale, t } = useI18n()
   const m = t.settings.model
 
   // Capabilities of the APPLIED main model — gates the profile-default
@@ -494,7 +494,13 @@ function MainModelDefaults({ config, extraRows, mainModel, onChange, providers, 
               </SelectContent>
             </Select>
           }
-          description={unifiedLayout ? 'How hard the main model thinks before responding.' : undefined}
+          description={
+            unifiedLayout
+              ? locale === 'ko'
+                ? '기본 모델이 답변하기 전에 얼마나 깊게 추론할지 설정합니다.'
+                : 'How hard the main model thinks before responding.'
+              : undefined
+          }
           title={m.reasoning}
         />
       )}

@@ -129,7 +129,7 @@ function SettingsHomeSearch() {
  * Detail pages keep their existing routes, layouts and controls; this page is only the entrance.
  */
 export function SettingsHome() {
-  const { t, locale } = useI18n()
+  const { t, locale, isLoadingConfig } = useI18n()
   const copy = useSettingsHomeCopy()
   const labels = redesignSettingsLabels(t, redesignNavigationCopy(locale))
   const editorCopy = useAgentSettingsEditorCopy()
@@ -301,6 +301,12 @@ export function SettingsHome() {
       ]
     }
   ]
+
+  // Don't paint default-English copy before the saved UI language has been read.
+  // On a failed read, the provider settles on its existing usable fallback.
+  if (isLoadingConfig && locale === 'en') {
+    return <div aria-busy="true" data-slot="settings-home-loading" />
+  }
 
   const description: ReactNode = (
     <span className="settings-home-description">
