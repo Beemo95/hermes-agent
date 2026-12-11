@@ -112,6 +112,7 @@ function AppUpdatesSettings({ includeUninstall }: AppUpdatesSettingsProps): Reac
   return (
     <SettingsContent>
       <VersionHero version={version} />
+      <KoreanClientEdition className="block text-center text-xs text-muted-foreground" />
       <div className="mx-auto mt-4 w-full max-w-2xl">
         {!cloudOwned.client && (
           <>
@@ -251,6 +252,20 @@ function statusDescription(lead: string, view: UpdateStatusView, lastChecked: st
     .join(' · ')
 }
 
+// This fork's client edition is display-only. Keep the upstream app and gateway
+// build metadata intact for update checks, compatibility checks, and diagnostics.
+const KOREAN_CLIENT_EDITION = '1.0.0k'
+
+function KoreanClientEdition({ className }: { className?: string }): ReactElement {
+  const { locale } = useI18n()
+
+  return (
+    <span className={className} data-slot="korean-client-edition">
+      {locale === 'ko' ? '한글판' : 'Korean edition'} {KOREAN_CLIENT_EDITION}
+    </span>
+  )
+}
+
 interface AppVersionRowProps {
   clientOwned: boolean
   separateGateway: boolean
@@ -274,7 +289,12 @@ function AppVersionRow({ clientOwned, separateGateway, version }: AppVersionRowP
           </Button>
         </div>
       }
-      description={clientOwned ? lead : statusDescription(lead, view, lastChecked)}
+      description={
+        <>
+          <KoreanClientEdition className="block" />
+          <span>{clientOwned ? lead : statusDescription(lead, view, lastChecked)}</span>
+        </>
+      }
       title={pages.about.app}
     />
   )

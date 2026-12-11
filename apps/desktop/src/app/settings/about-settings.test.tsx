@@ -481,6 +481,19 @@ describe('AboutSettings', (): void => {
       expect(screen.getByText(/^v0\.70\.0/)).toBeTruthy()
     })
 
+    it('labels the Korean client edition without changing the upstream app or connected gateway version', (): void => {
+      $connection.set(connection('remote'))
+      $desktopVersion.set({ ...$desktopVersion.get()!, platform: 'browser', appVersion: '1.0.0', backendVersion: '1.0.2' })
+      $backendUpdateStatus.set({ supported: true, behind: 0, currentVersion: '1.0.2' })
+      render(<AboutSettings />)
+
+      expect(screen.getByText('Korean edition 1.0.0k')).toBeTruthy()
+      expect(screen.getByText(/^Version 1\.0\.0(?: ·|$)/)).toBeTruthy()
+      expect(screen.getByText(/^v1\.0\.2(?: ·|$)/)).toBeTruthy()
+      expect($desktopVersion.get()?.appVersion).toBe('1.0.0')
+      expect($backendUpdateStatus.get()?.currentVersion).toBe('1.0.2')
+    })
+
     it('does not label a Cloud-owned remote backend as this computer', (): void => {
       $connection.set({
         ...connection('remote'),
