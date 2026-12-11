@@ -13,7 +13,7 @@ import { hasVersionDetailRows, VersionDetails } from '@/components/version-detai
 import type { DesktopVersionInfo } from '@/global'
 import { useI18n } from '@/i18n'
 import { Loader2, RefreshCw } from '@/lib/icons'
-import { sameVersionLine, shortVersion } from '@/lib/version-label'
+import { KOREAN_CLIENT_VERSION, sameVersionLine, shortVersion } from '@/lib/version-label'
 import { $backendUpdateWait } from '@/store/backend-update-wait'
 import { $cloudOwnsUpdates } from '@/store/cloud-updates'
 import { notifyError } from '@/store/notifications'
@@ -112,7 +112,6 @@ function AppUpdatesSettings({ includeUninstall }: AppUpdatesSettingsProps): Reac
   return (
     <SettingsContent>
       <VersionHero version={version} />
-      <KoreanClientEdition className="block text-center text-xs text-muted-foreground" />
       <div className="mx-auto mt-4 w-full max-w-2xl">
         {!cloudOwned.client && (
           <>
@@ -171,7 +170,7 @@ function RedesignAbout({ clientOwned, includeUninstall, remote, showBackend, ver
         <VersionBundleNotice version={version} />
         <SettingsGroup id={settingElementId(SETTING_IDS.about.updates)} title={pages.version}>
           <SettingsCard>
-            <AppVersionRow clientOwned={clientOwned} separateGateway={showBackend} version={version} />
+            <AppVersionRow clientOwned={clientOwned} separateGateway={showBackend} />
             {showBackend && <GatewayVersionRow version={version} />}
             {!remote && <LocalAgentVersionRow version={version} />}
             {!clientOwned && <UpdateChannelRow />}
@@ -252,32 +251,17 @@ function statusDescription(lead: string, view: UpdateStatusView, lastChecked: st
     .join(' · ')
 }
 
-// This fork's client edition is display-only. Keep the upstream app and gateway
-// build metadata intact for update checks, compatibility checks, and diagnostics.
-const KOREAN_CLIENT_EDITION = '1.0.0k'
-
-function KoreanClientEdition({ className }: { className?: string }): ReactElement {
-  const { locale } = useI18n()
-
-  return (
-    <span className={className} data-slot="korean-client-edition">
-      {locale === 'ko' ? '한글판' : 'Korean edition'} {KOREAN_CLIENT_EDITION}
-    </span>
-  )
-}
-
 interface AppVersionRowProps {
   clientOwned: boolean
   separateGateway: boolean
-  version: DesktopVersionInfo | null
 }
 
-function AppVersionRow({ clientOwned, separateGateway, version }: AppVersionRowProps): ReactElement {
+function AppVersionRow({ clientOwned, separateGateway }: AppVersionRowProps): ReactElement {
   const { t } = useI18n()
   const u = t.updates
   const pages = useSettingsPagesCopy()
   const { lastChecked, view } = useUpdateStatusView('client')
-  const lead = version?.appVersion ? u.version(shortVersion(version.appVersion)) : u.versionUnavailable
+  const lead = u.version(KOREAN_CLIENT_VERSION)
 
   return (
     <ListRow
@@ -289,12 +273,7 @@ function AppVersionRow({ clientOwned, separateGateway, version }: AppVersionRowP
           </Button>
         </div>
       }
-      description={
-        <>
-          <KoreanClientEdition className="block" />
-          <span>{clientOwned ? lead : statusDescription(lead, view, lastChecked)}</span>
-        </>
-      }
+      description={clientOwned ? lead : statusDescription(lead, view, lastChecked)}
       title={pages.about.app}
     />
   )

@@ -148,7 +148,7 @@ describe('AboutSettings', (): void => {
   it('shows the fixed package channel with no selector', (): void => {
     $desktopVersion.set({ ...$desktopVersion.get()!, channel: 'canary' })
     render(<AboutSettings />)
-    expect(screen.getByText(`${en.updates.version('1.2.3')} · ${en.updates.channels.canary}`)).toBeTruthy()
+    expect(screen.getByText(`${en.updates.version('1.0.0k')} · ${en.updates.channels.canary}`)).toBeTruthy()
     expect(screen.queryByRole('combobox')).toBeNull()
   })
 
@@ -162,8 +162,9 @@ describe('AboutSettings', (): void => {
     render(<AboutSettings />)
 
     expect(screen.getByRole('heading', { name: en.updates.appName })).toBeTruthy()
-    expect(screen.getByText(en.updates.versionDetailsVersion)).toBeTruthy()
-    expect(screen.getByText(en.updates.versionDetailsClient)).toBeTruthy()
+    expect(screen.getByText('Base build')).toBeTruthy()
+    expect(screen.getByText('Client version')).toBeTruthy()
+    expect(screen.getByText('1.0.0k')).toBeTruthy()
     expect(screen.getByText(en.updates.versionDetailsBackend)).toBeTruthy()
     // The redesign's participant labels never leak into Classic.
     expect(screen.queryByText(settingsPagesCopy('en').about.app)).toBeNull()
@@ -446,14 +447,14 @@ describe('AboutSettings', (): void => {
       expect(screen.getByText(pages.about.app)).toBeTruthy()
       expect(screen.queryByText(pages.about.agentThisComputer)).toBeNull()
       expect(screen.queryByText(pages.about.connectedMachine)).toBeNull()
-      // One labelled release, not the same number repeated as Version / This device / Connected backend.
-      expect(screen.getAllByText(/^Version 0\.22\.0/)).toHaveLength(1)
+      // One labelled release, not the same number repeated as Base build / Client version / Connected backend.
+      expect(screen.getAllByText(/^Version 1\.0\.0k/)).toHaveLength(1)
       expect(screen.queryByText('v0.22.0')).toBeNull()
 
       // Build provenance stays under Advanced without a second copy of the version.
       const details = screen.getByText(en.updates.versionDetailsCommit).closest('dl')!
-      expect(within(details).queryByText(en.updates.versionDetailsVersion)).toBeNull()
-      expect(within(details).queryByText(en.updates.versionDetailsClient)).toBeNull()
+      expect(within(details).queryByText('Base build')).toBeNull()
+      expect(within(details).queryByText('Client version')).toBeNull()
       expect(within(details).queryByText(en.updates.versionDetailsBackend)).toBeNull()
     })
 
@@ -464,7 +465,7 @@ describe('AboutSettings', (): void => {
       expect(screen.getByText(pages.about.app)).toBeTruthy()
       expect(screen.getByText(pages.about.agentThisComputer)).toBeTruthy()
       expect(screen.getByText(en.updates.version('0.25.0'))).toBeTruthy()
-      expect(screen.getByText(/^Version 0\.22\.0/)).toBeTruthy()
+      expect(screen.getByText(/^Version 1\.0\.0k/)).toBeTruthy()
       expect(screen.queryByText(pages.about.connectedMachine)).toBeNull()
     })
 
@@ -477,7 +478,7 @@ describe('AboutSettings', (): void => {
       expect(screen.getByText(pages.about.app)).toBeTruthy()
       expect(screen.getByText(pages.about.connectedMachine)).toBeTruthy()
       expect(screen.queryByText(pages.about.agentThisComputer)).toBeNull()
-      expect(screen.getByText(/^Version 0\.22\.0/)).toBeTruthy()
+      expect(screen.getByText(/^Version 1\.0\.0k/)).toBeTruthy()
       expect(screen.getByText(/^v0\.70\.0/)).toBeTruthy()
     })
 
@@ -487,8 +488,8 @@ describe('AboutSettings', (): void => {
       $backendUpdateStatus.set({ supported: true, behind: 0, currentVersion: '1.0.2' })
       render(<AboutSettings />)
 
-      expect(screen.getByText('Korean edition 1.0.0k')).toBeTruthy()
-      expect(screen.getByText(/^Version 1\.0\.0(?: ·|$)/)).toBeTruthy()
+      expect(screen.getByText(/^Version 1\.0\.0k(?: ·|$)/)).toBeTruthy()
+      expect(screen.queryByText(/^Version 1\.0\.0(?: ·|$)/)).toBeNull()
       expect(screen.getByText(/^v1\.0\.2(?: ·|$)/)).toBeTruthy()
       expect($desktopVersion.get()?.appVersion).toBe('1.0.0')
       expect($backendUpdateStatus.get()?.currentVersion).toBe('1.0.2')

@@ -46,6 +46,7 @@ import { rollbackSentence } from '@/lib/update-copy'
 import { formatPercentUsed, formatResetsIn } from '@/lib/usage-percent'
 import { useStoreSelector } from '@/lib/use-session-slice'
 import { cn } from '@/lib/utils'
+import { KOREAN_CLIENT_VERSION } from '@/lib/version-label'
 import { resolveVersionStatus } from '@/lib/version-status'
 import { requestGatewayForActiveRoute } from '@/store/active-route-request'
 import type { ApprovalModeRequester } from '@/store/approval-mode'
@@ -564,14 +565,13 @@ export function useStatusbarItems({
       sha: updateStatus?.currentSha?.slice(0, 7) ?? null,
       target: 'client',
       updateAvailable: updateStatus?.updateAvailable,
-      version: desktopVersion?.appVersion
+      version: KOREAN_CLIENT_VERSION
     })
 
     // A Webapp served by Hermes Cloud: Cloud updates it, so there is no version/update pill to open.
     return versionItem('client', status, applying, copy.toggleVersion, cloudOwnsUpdates.client)
   }, [
     cloudOwnsUpdates.client,
-    desktopVersion?.appVersion,
     connection?.mode,
     copy,
     updateApply.applying,

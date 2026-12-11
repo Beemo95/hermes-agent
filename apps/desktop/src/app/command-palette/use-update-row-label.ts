@@ -3,10 +3,11 @@ import { useMemo } from 'react'
 
 import { useI18n } from '@/i18n'
 import { rollbackSentence } from '@/lib/update-copy'
+import { KOREAN_CLIENT_VERSION } from '@/lib/version-label'
 import { resolveVersionStatus } from '@/lib/version-status'
 import { $cloudOwnsUpdates, updateTargetFor } from '@/store/cloud-updates'
 import { $connection } from '@/store/session'
-import { $backendUpdateApply, $backendUpdateStatus, $desktopVersion, $updateApply, $updateStatus } from '@/store/updates'
+import { $backendUpdateApply, $backendUpdateStatus, $updateApply, $updateStatus } from '@/store/updates'
 
 /**
  * The palette's Update row label: the same install the statusbar names, same
@@ -18,7 +19,6 @@ import { $backendUpdateApply, $backendUpdateStatus, $desktopVersion, $updateAppl
 export function useUpdateRowLabel(): null | string {
   const { t } = useI18n()
   const connection = useStore($connection)
-  const desktopVersion = useStore($desktopVersion)
   const clientStatus = useStore($updateStatus)
   const clientApply = useStore($updateApply)
   const backendStatus = useStore($backendUpdateStatus)
@@ -47,7 +47,7 @@ export function useUpdateRowLabel(): null | string {
       sha: status?.currentSha?.slice(0, 7) ?? null,
       target: backend ? 'backend' : 'client',
       updateAvailable: status?.updateAvailable,
-      version: backend ? status?.currentVersion : desktopVersion?.appVersion
+      version: backend ? status?.currentVersion : KOREAN_CLIENT_VERSION
     }).label
-  }, [backend, backendApply, backendStatus, clientApply, clientStatus, desktopVersion?.appVersion, hidden, t])
+  }, [backend, backendApply, backendStatus, clientApply, clientStatus, hidden, t])
 }

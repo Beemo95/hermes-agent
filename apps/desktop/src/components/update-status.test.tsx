@@ -440,7 +440,7 @@ describe('VersionHero bundle banners', () => {
   it('shows an R2 channel name that is not a built-in translated label', (): void => {
     render(<VersionHero version={version({ channel: 'pm-preview' })} />)
 
-    expect(screen.getByText(`${en.updates.version('0.19.0')} · pm-preview`)).toBeTruthy()
+    expect(screen.getByText(`${en.updates.version('1.0.0k')} · pm-preview`)).toBeTruthy()
   })
 
   it.each(Object.entries(TRANSLATIONS) as [Locale, Translations][])(
@@ -457,7 +457,7 @@ describe('VersionHero bundle banners', () => {
           </I18nProvider>
         )
 
-        expect(screen.getByText(`${copy.updates.version('0.19.0')} · ${label}`)).toBeTruthy()
+        expect(screen.getByText(`${copy.updates.version('1.0.0k')} · ${label}`)).toBeTruthy()
         unmount()
       }
     }

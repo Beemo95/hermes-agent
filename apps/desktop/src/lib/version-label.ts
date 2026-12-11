@@ -1,3 +1,6 @@
+// Display only: never use this edition label for update checks, package versions, or Gateway metadata.
+export const KOREAN_CLIENT_VERSION = '1.0.0k'
+
 /**
  * The one short form every surface names a version by: `<release>+<distance>`
  * (`0.21.5+1913`), matching `hermes --version` minus its commit. The commit
