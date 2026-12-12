@@ -185,7 +185,7 @@ describe('statusbar update channel vocabulary', () => {
 
     const version = renderStatusbarItems().statusbarItems.find(item => item.id === 'version-client')
 
-    expect(version?.label).toBe('v1.0.0k (update)')
+    expect(version?.label).toBe('v1.0.2k (update)')
     expect($desktopVersion.get()?.appVersion).toBe('0.21.6')
     expect(version?.title).toContain('v0.21.7 is available')
   })

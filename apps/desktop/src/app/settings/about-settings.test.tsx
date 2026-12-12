@@ -148,7 +148,7 @@ describe('AboutSettings', (): void => {
   it('shows the fixed package channel with no selector', (): void => {
     $desktopVersion.set({ ...$desktopVersion.get()!, channel: 'canary' })
     render(<AboutSettings />)
-    expect(screen.getByText(`${en.updates.version('1.0.0k')} · ${en.updates.channels.canary}`)).toBeTruthy()
+    expect(screen.getByText(`${en.updates.version('1.0.2k')} · ${en.updates.channels.canary}`)).toBeTruthy()
     expect(screen.queryByRole('combobox')).toBeNull()
   })
 
@@ -164,7 +164,7 @@ describe('AboutSettings', (): void => {
     expect(screen.getByRole('heading', { name: en.updates.appName })).toBeTruthy()
     expect(screen.getByText('Base build')).toBeTruthy()
     expect(screen.getByText('Client version')).toBeTruthy()
-    expect(screen.getByText('1.0.0k')).toBeTruthy()
+    expect(screen.getByText('1.0.2k')).toBeTruthy()
     expect(screen.getByText(en.updates.versionDetailsBackend)).toBeTruthy()
     // The redesign's participant labels never leak into Classic.
     expect(screen.queryByText(settingsPagesCopy('en').about.app)).toBeNull()
