@@ -38,6 +38,7 @@ import { installTitlebarBandProperty } from './app/shell/use-touch-titlebar'
 import { RootErrorBoundary } from './components/error-boundary'
 import { HapticsProvider } from './components/haptics-provider'
 import { RootTooltipProvider } from './components/ui/tooltip'
+import { installLightLocale } from './i18n/light-locale'
 import { ProfileI18nProvider as I18nProvider } from './i18n/profile-provider'
 import { installClipboardShim } from './lib/clipboard'
 import { listenForCloudSignIn } from './lib/cloud-signin'
@@ -56,6 +57,7 @@ import { redialAfterNousSignIn } from './store/window-machine-redial'
 import { isAuxiliaryWindow } from './store/windows'
 import { ThemeProvider } from './themes/context'
 
+installLightLocale()
 installClipboardShim()
 // Desktop and the Webapp: a Cloud machine's refused Nous login, met by a request the user made,
 // shows the one sign-in prompt.
