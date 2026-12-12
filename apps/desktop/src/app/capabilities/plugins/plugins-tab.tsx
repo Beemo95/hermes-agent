@@ -1,6 +1,7 @@
 import { useStore } from '@nanostores/react'
 import { createElement, memo, type ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
 
+import { koreanCopy } from '@/lib/shell-copy'
 import { settingsOwnerElsewhere } from '@/app/settings/profile-scope'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -119,7 +120,7 @@ async function revealPluginsDir() {
     const dir = await window.hermesDesktop?.desktopPluginsRoot?.()
 
     if (!dir) {
-      notifyError('Desktop plugins are unavailable', 'Could not resolve the plugins folder')
+      notifyError(koreanCopy('Desktop plugins are unavailable', 'Desktop 플러그인을 사용할 수 없습니다.'), koreanCopy('Could not resolve the plugins folder', '플러그인 폴더 위치를 찾지 못했습니다.'))
 
       return
     }
@@ -127,10 +128,10 @@ async function revealPluginsDir() {
     const result = await window.hermesDesktop?.openDir?.(dir)
 
     if (result && !result.ok) {
-      notifyError(result.error ?? 'unknown error', 'Could not open the plugins folder')
+      notifyError(result.error ?? koreanCopy('unknown error', '알 수 없는 오류'), koreanCopy('Could not open the plugins folder', '플러그인 폴더를 열지 못했습니다.'))
     }
   } catch (err) {
-    notifyError(err, 'Could not resolve the plugins folder')
+    notifyError(err, koreanCopy('Could not resolve the plugins folder', '플러그인 폴더 위치를 찾지 못했습니다.'))
   }
 }
 

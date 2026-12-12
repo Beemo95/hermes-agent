@@ -2,6 +2,11 @@ import { isBundledLocale, useI18n } from '@/i18n'
 import type { BundledLocale } from '@/i18n/types'
 
 const copy = {
+  ko: {
+    newSessionIn: '새 채팅을 시작할 곳',
+    blank: '빈 채팅 시작',
+    blankHint: '이 기기의 기본 에이전트를 사용합니다.'
+  },
   en: {
     newSessionIn: 'New chat in',
     blank: 'Start blank chat',
@@ -47,10 +52,10 @@ const copy = {
     blank: 'بدء محادثة فارغة',
     blankHint: 'يستخدم الوكيل الافتراضي على هذا الجهاز.'
   }
-} satisfies Record<BundledLocale, { newSessionIn: string; blank: string; blankHint: string }>
+} satisfies Record<BundledLocale | 'ko', { newSessionIn: string; blank: string; blankHint: string }>
 
 export function useNewSessionCopy() {
   const { locale } = useI18n()
 
-  return isBundledLocale(locale) ? copy[locale] : copy.en
+  return locale === 'ko' || isBundledLocale(locale) ? copy[locale] : copy.en
 }

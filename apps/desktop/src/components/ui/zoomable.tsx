@@ -2,6 +2,7 @@
 
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 
+import { useKoreanUi } from '@/i18n/use-korean-ui'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { Tip } from '@/components/ui/tooltip'
 import { Check, Copy, Maximize, RefreshCw, X, ZoomIn, ZoomOut } from '@/lib/icons'
@@ -27,7 +28,8 @@ interface ZoomableProps {
  * (see useZoomPan) and optionally copied. Content-agnostic — wrap a diagram,
  * image, or any node.
  */
-export function Zoomable({ children, overlay, onCopy, label = 'Open full view', className }: ZoomableProps) {
+export function Zoomable({ children, overlay, onCopy, label, className }: ZoomableProps) {
+  const ko = useKoreanUi()
   const [open, setOpen] = useState(false)
 
   return (
@@ -35,7 +37,7 @@ export function Zoomable({ children, overlay, onCopy, label = 'Open full view', 
       <div className={cn('group/zoomable relative', className)}>
         {/* The whole content is the trigger — click anywhere to open, like an image. */}
         <button
-          aria-label={label}
+          aria-label={label ?? (ko ? '전체 보기' : 'Open full view')}
           className="block w-full cursor-zoom-in text-left"
           onClick={() => setOpen(true)}
           type="button"
@@ -122,6 +124,7 @@ function Toolbar({
   zoomIn: () => void
   zoomOut: () => void
 }) {
+  const ko = useKoreanUi()
   const [copied, setCopied] = useState(false)
   const resetRef = useRef<null | number>(null)
 
@@ -160,25 +163,25 @@ function Toolbar({
 
   return (
     <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full border border-border/70 bg-background/85 p-1 shadow-sm backdrop-blur">
-      <ToolbarButton label="Zoom out" onClick={zoomOut}>
+      <ToolbarButton label={ko ? '축소' : 'Zoom out'} onClick={zoomOut}>
         <ZoomOut className="size-4" />
       </ToolbarButton>
-      <ToolbarButton label="Reset" onClick={reset}>
+      <ToolbarButton label={ko ? '초기화' : 'Reset'} onClick={reset}>
         <RefreshCw className="size-4" />
       </ToolbarButton>
-      <ToolbarButton label="Zoom in" onClick={zoomIn}>
+      <ToolbarButton label={ko ? '확대' : 'Zoom in'} onClick={zoomIn}>
         <ZoomIn className="size-4" />
       </ToolbarButton>
       {onCopy && (
         <>
           <Divider />
-          <ToolbarButton label={copied ? 'Copied' : 'Copy'} onClick={() => void copy()}>
+          <ToolbarButton label={copied ? (ko ? '복사됨' : 'Copied') : (ko ? '복사' : 'Copy')} onClick={() => void copy()}>
             {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
           </ToolbarButton>
         </>
       )}
       <Divider />
-      <ToolbarButton label="Close" onClick={onClose}>
+      <ToolbarButton label={ko ? '닫기' : 'Close'} onClick={onClose}>
         <X className="size-4" />
       </ToolbarButton>
     </div>

@@ -2627,10 +2627,13 @@ def edit_config():
         # a script must not read this refusal as a successful edit.
         _exit_invalid("`hermes config edit` opens the local config file, and this config backend has none. "
                       "Use `hermes config set <key> <value>` instead.")
+    from agent.i18n import get_language
+
+    ko = get_language() == "ko"
     config_path = get_config_path()
     if not config_path.exists():  # config-reader: ok — file tooling, gated on supports_file_tooling()
         seed_config_file(config_path)
-        print(f"Created {config_path}")
+        print(f"{config_path}을(를) 만들었어요." if ko else f"Created {config_path}")
 
     # Windows lands on notepad even without Git Bash/nano; POSIX prefers nano/vim, which headless
     # servers are more likely to have.
@@ -2639,11 +2642,11 @@ def edit_config():
     editor = os.getenv('EDITOR') or os.getenv('VISUAL') or next(
         (cmd for cmd in candidates if shutil.which(cmd)), None)
     if not editor:
-        print("No editor found. Config file is at:")
+        print("편집기를 찾지 못했어요. 설정 파일 위치:" if ko else "No editor found. Config file is at:")
         print(f"  {config_path}")
         return
 
-    print(f"Opening {config_path} in {editor}...")
+    print(f"{editor}에서 {config_path}을(를) 여는 중…" if ko else f"Opening {config_path} in {editor}...")
     subprocess.run([editor, str(config_path)], check=False)
 
 

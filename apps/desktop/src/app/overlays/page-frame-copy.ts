@@ -11,7 +11,14 @@ export interface PageFrameCopy {
   webhooksTitle: string
 }
 
-const COPY: Record<BundledLocale, PageFrameCopy> = {
+const COPY: Record<BundledLocale | 'ko', PageFrameCopy> = {
+  ko: {
+    agentsDescription: '이 기기와 연결된 기기의 모든 에이전트입니다. 에이전트를 열어 설정을 확인하고 변경하세요.',
+    libraryDescription: '에이전트가 만들거나 저장한 이미지, 파일 및 링크를 한곳에서 확인하세요.',
+    messagingDescription: '평소 쓰는 채팅 앱에서 에이전트와 채팅하세요. 에이전트에게 메시지를 보낼 수 있는 사용자도 정할 수 있습니다.',
+    schedulesDescription: '에이전트가 일정에 따라 실행하는 작업입니다. 각 예약 작업의 내용은 해당 에이전트 설정에서 변경하세요.',
+    webhooksTitle: '웹훅'
+  },
   en: {
     agentsDescription:
       'Every agent on this device and the machines you connect. Open one to see and change its settings.',
@@ -86,5 +93,5 @@ const COPY: Record<BundledLocale, PageFrameCopy> = {
 export function usePageFrameCopy(): PageFrameCopy {
   const { locale } = useI18n()
 
-  return COPY[isBundledLocale(locale) ? locale : 'en']
+  return COPY[locale === 'ko' || isBundledLocale(locale) ? locale : 'en']
 }

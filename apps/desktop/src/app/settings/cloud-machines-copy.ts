@@ -915,10 +915,99 @@ const ar: CloudMachinesCopy = {
   }
 }
 
-const COPY: Record<BundledLocale, CloudMachinesCopy> = { en, de, es, fr, ja, zh, 'zh-hant': zhHant, ru, ar }
+const ko: CloudMachinesCopy = {
+  title: 'Hermes Cloud',
+  desc: 'Nous 계정으로 Hermes Cloud에서 실행하는 기기입니다. 기기가 준비되면 그 기기의 에이전트와 함께 이 목록에 저장됩니다.',
+  editorSignedIn: 'Hermes Cloud 기기는 자동으로 저장되며 이 페이지의 Hermes Cloud 항목에 표시됩니다.',
+  accountProvider: 'Hermes에 로그인한 Nous 계정',
+  accountMenu: team => `계정 옵션: ${team}`,
+  refresh: '새로고침',
+  refreshFailed: 'Hermes Cloud 기기 목록을 새로고침하지 못했습니다',
+  providerSignOutHint: 'Hermes가 모델에 연결할 때 쓰는 계정입니다. 모델 설정에서 로그아웃하세요.',
+  loading: 'Hermes Cloud 기기 불러오는 중',
+  loadFailed: 'Hermes Cloud 계정 정보를 읽지 못했습니다.',
+  tooOld: '현재 Hermes 버전은 클라우드 기기 목록을 지원하지 않습니다. 업데이트한 뒤 다시 확인하세요.',
+  noGateway: 'Hermes Cloud를 사용하려면 이 컴퓨터에서 Hermes가 실행 중이어야 하지만 응답이 없습니다.',
+  retry: '다시 시도',
+  noMachines: '이 팀에는 아직 기기가 없습니다.',
+  listStale: error => `새로고침하지 못했습니다(${error}). 마지막 목록을 표시합니다.`,
+  status: { running: '실행 중', sleeping: '절전 중', starting: '시작 중', stopped: '중지됨', error: '오류' },
+  health: { degraded: '성능 저하', unhealthy: '비정상' },
+  saved: '저장됨',
+  missing: '더 이상 이 팀에 속하지 않음',
+  start: '시작',
+  startFailed: '기기를 시작하지 못했습니다',
+  disconnect: '연결 해제',
+  disconnected: '연결 해제됨',
+  disconnectFailed: '기기 연결을 해제하지 못했습니다',
+  disconnectConfirmTitle: '기기 연결 해제',
+  disconnectConfirmDesc: (label, active) =>
+    active
+      ? `“${label}” 기기의 연결을 이 앱에서 해제합니다. 현재 창은 로컬 기기(‘이 기기’)로 돌아갑니다. Hermes는 해당 기기를 자동으로 다시 추가하지 않으며 언제든 여기서 다시 연결할 수 있습니다. Nous 계정은 로그인 상태를 유지합니다.`
+      : `“${label}” 기기의 연결을 이 앱에서 해제합니다. Hermes는 해당 기기를 자동으로 다시 추가하지 않으며 언제든 여기서 다시 연결할 수 있습니다. Nous 계정은 로그인 상태를 유지합니다.`,
+  disconnectHandSavedDesc: (label, active) =>
+    active
+      ? `“${label}” 기기를 이 앱에서 삭제합니다. 현재 창은 로컬 기기(‘이 기기’)로 돌아갑니다. Nous 계정은 로그인 상태를 유지합니다.`
+      : `“${label}” 기기를 이 앱에서 삭제합니다. Nous 계정은 로그인 상태를 유지합니다.`,
+  reconnect: '다시 연결',
+  reconnectFailed: '기기를 다시 연결하지 못했습니다',
+  signInAgain: '다시 로그인',
+  scopeRequiredHint:
+    'Hermes Cloud에 접근할 수 없는 이전 로그인입니다. 이 계정의 기기를 열려면 제공업체 설정 또는 `hermes auth add nous` 명령어로 Nous에 다시 로그인하세요.',
+  signInNous: 'Nous에 로그인',
+  waking: label => `${label} 깨우는 중… 최대 1분이 걸릴 수 있습니다.`,
+  rowTeam: team => `Hermes Cloud · ${team}`,
+  removeAutoDesc: (label, team) =>
+    `“${label}” 기기의 연결을 이 앱에서 해제합니다. Hermes는 ${team} 팀의 기기 목록을 불러올 때 해당 기기를 자동으로 다시 추가하지 않습니다. 언제든 Hermes Cloud에서 다시 연결할 수 있습니다.`,
+  removeAutoLegacyDesc: (label, team) =>
+    `“${label}” 기기를 이 앱에서 삭제하지만 다음에 ${team} 팀의 기기 목록을 불러올 때 Hermes가 다시 추가합니다.`,
+  page: {
+    savedTitle: '저장된 클라우드 기기',
+    savedDesc: '직접 저장한 기기입니다. 기본값을 변경하지 않고 사용할 수 있습니다.',
+    useMachine: '기기 사용',
+    active: '이 창에서 활성화됨',
+    thisDevice: '이 기기',
+    thisDeviceDesc: '현재 사용 중인 기기입니다. 별도의 연결로 저장되지 않습니다.',
+    signInDesc:
+      '제공업체 설정 또는 `hermes auth add nous` 명령어로 Hermes에서 Nous에 로그인하면 해당 계정의 모든 기기가 여기에 표시됩니다.'
+  },
+  errors: {
+    account_deletion_pending:
+      'Nous 계정의 삭제가 예정되어 있습니다. 기기를 시작하려면 Nous Portal에서 계정을 복원하세요.',
+    agent_manage_forbidden: '이 기기를 볼 수는 있지만 시작할 권한이 없습니다. 소유자 또는 팀 관리자에게 문의하세요.',
+    agent_not_found: '이 기기는 더 이상 이 팀에 속하지 않습니다. 목록을 새로고침하세요.',
+    busy: '이 기기에서 다른 변경 작업을 진행 중입니다. 몇 초 후 다시 시도하세요.',
+    forbidden: '이 계정에는 해당 팀의 Hermes Cloud 기기를 관리할 권한이 없습니다. 팀 관리자에게 접근 권한을 요청하세요.',
+    insufficient_balance: min =>
+      min === null
+        ? '잔액이 부족하여 기기를 시작할 수 없습니다. Nous Portal에서 크레딧을 충전한 뒤 다시 시도하세요.'
+        : `기기를 시작하려면 최소 ${usd('ko', min)}의 잔액이 필요합니다. Nous Portal에서 크레딧을 충전한 뒤 다시 시도하세요.`,
+    insufficient_scope:
+      '현재 로그인으로는 기기를 시작할 수 없습니다. 제공업체 설정 또는 `hermes auth add nous` 명령어로 Nous에 다시 로그인한 뒤 다시 시도하세요.',
+    internal_error: 'Hermes Cloud에 오류가 발생했습니다. 다시 시도하세요.',
+    invalid_agent_id: 'Hermes Cloud에서 이 기기를 찾을 수 없습니다. 목록을 새로고침하세요.',
+    migration_in_progress: '이 기기를 이전하는 중입니다. 몇 분 후 다시 시도하세요.',
+    not_connectable: '이 기기는 아직 연결할 준비가 되지 않았습니다. 시작이 완료되면 목록을 새로고침하세요.',
+    not_startable: '이 기기는 현재 상태에서 시작할 수 없습니다. 목록을 새로고침하여 상태를 확인하세요.',
+    org_access_denied: '더 이상 이 팀에 접근할 수 없습니다. 해당 팀에 속한 계정으로 Nous에 다시 로그인하세요.',
+    org_not_found: '이 팀은 Hermes Cloud에 더 이상 존재하지 않습니다.',
+    org_selection_required: '현재 로그인에는 선택된 팀이 없습니다. Nous에 다시 로그인하고 팀을 선택하세요.',
+    owner_left_team: '이 기기의 소유자가 팀을 떠나 기기를 시작할 수 없습니다. 팀 관리자에게 문의하세요.',
+    portal_error: 'Nous Portal에서 기기를 시작하는 중 오류가 발생했습니다. 다시 시도하세요.',
+    portal_signin_required:
+      'Nous 로그인이 만료되었습니다. 제공업체 설정 또는 `hermes auth add nous` 명령어로 다시 로그인하세요.',
+    portal_unreachable: 'Nous Portal에 연결하지 못했습니다. 연결 상태를 확인한 뒤 다시 시도하세요.',
+    rate_limited: 'Hermes Cloud에 너무 많은 요청을 보냈습니다. 잠시 후 다시 시도하세요.',
+    temporarily_unavailable: 'Hermes Cloud를 일시적으로 사용할 수 없습니다. 잠시 후 다시 시도하세요.',
+    unknown: '문제가 발생했습니다. 다시 시도하세요.',
+    unknown_account: '이 기기는 Hermes에 더 이상 로그인되어 있지 않은 Nous 계정에 속합니다. 목록을 새로고침하세요.'
+  }
+}
+
+const COPY: Record<BundledLocale | 'ko', CloudMachinesCopy> = { en, ko, de, es, fr, ja, zh, 'zh-hant': zhHant, ru, ar }
 
 export function cloudMachinesCopy(locale: string): CloudMachinesCopy {
-  return COPY[isBundledLocale(locale) ? locale : 'en']
+  return COPY[locale === 'ko' || isBundledLocale(locale) ? locale : 'en']
 }
 
 export function useCloudMachinesCopy(): CloudMachinesCopy {

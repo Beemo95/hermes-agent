@@ -1255,19 +1255,33 @@ def _resolve_continue_arg(args, *, use_tui: bool) -> None:
                 if new_sid:
                     args.resume = new_sid
                 else:
+                    from agent.i18n import get_language
+
                     print(
-                        f"No session found matching '{continue_val}' and "
-                        "a new titled session could not be created.",
+                        f"'{continue_val}' 세션을 찾지 못했고 같은 제목의 새 세션도 만들지 못했어요."
+                        if get_language() == "ko"
+                        else f"No session found matching '{continue_val}' and "
+                             "a new titled session could not be created.",
                         file=sys.stderr,
                     )
                     sys.exit(1)
             else:
-                print(f"No session found matching '{continue_val}'.", file=sys.stderr)
-                print(
-                    "Use 'hermes sessions list' to see available sessions, or "
-                    "pass --create-if-missing to start a new session with that title.",
-                    file=sys.stderr,
-                )
+                from agent.i18n import get_language
+
+                if get_language() == "ko":
+                    print(f"'{continue_val}'에 해당하는 세션을 찾지 못했어요.", file=sys.stderr)
+                    print(
+                        "'hermes sessions list'로 세션 목록을 확인하거나 "
+                        "--create-if-missing으로 같은 제목의 새 세션을 시작하세요.",
+                        file=sys.stderr,
+                    )
+                else:
+                    print(f"No session found matching '{continue_val}'.", file=sys.stderr)
+                    print(
+                        "Use 'hermes sessions list' to see available sessions, or "
+                        "pass --create-if-missing to start a new session with that title.",
+                        file=sys.stderr,
+                    )
                 sys.exit(1)
         else:
             # Bare -c: this terminal's breadcrumb (so side-by-side terminals
@@ -1324,8 +1338,14 @@ def _resolve_chat_session_args(args, use_tui: bool) -> None:
             args.resume = _last_id
         else:
             kind = "TUI" if use_tui else "CLI"
-            print(f"No previous {kind} session found to resume.")
-            print("Use 'hermes sessions list' to see available sessions.")
+            from agent.i18n import get_language
+
+            if get_language() == "ko":
+                print(f"이어서 열 수 있는 이전 {kind} 세션이 없어요.")
+                print("'hermes sessions list'로 세션 목록을 확인하세요.")
+            else:
+                print(f"No previous {kind} session found to resume.")
+                print("Use 'hermes sessions list' to see available sessions.")
             sys.exit(1)
 
     _resolve_continue_arg(args, use_tui=use_tui)

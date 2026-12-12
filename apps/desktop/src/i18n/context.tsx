@@ -103,7 +103,9 @@ export function I18nProvider({
   scopeKey
 }: I18nProviderProps) {
   const [locale, setLocaleState] = useState<Locale>(() => normalizeLocale(initialLocale))
-  const [isLoadingConfig, setIsLoadingConfig] = useState(false)
+  const [isLoadingConfig, setIsLoadingConfig] = useState(
+    () => configClient !== null && !isSupportedLocaleValue(initialLocale)
+  )
   const [isSavingLocale, setIsSavingLocale] = useState(false)
   const [configLoadError, setConfigLoadError] = useState<Error | null>(null)
   const [saveError, setSaveError] = useState<Error | null>(null)

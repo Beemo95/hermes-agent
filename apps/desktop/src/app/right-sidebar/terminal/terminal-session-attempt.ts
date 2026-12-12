@@ -4,6 +4,7 @@ import type { RefObject } from 'react'
 import type { HermesTerminalSession } from '@/global'
 import { translateNow } from '@/i18n'
 import { hostHas } from '@/lib/host-capabilities'
+import { koreanCopy } from '@/lib/shell-copy'
 
 import { defaultTerminalGateway, runsOverSsh, terminalGatewayOf } from './terminal-gateway'
 import { $terminals, adoptTerminalGateway, markTerminalPersistent, removeExitedTerminal } from './terminals'
@@ -20,6 +21,22 @@ const TERMINAL_EXIT_MESSAGES: Record<string, string> = {
   denied: 'Terminal access denied. Check your sign-in and profile, then press Enter to retry.',
   capacity: 'Terminal capacity reached. Close another terminal, then press Enter to retry.',
   'signed-out': 'Signed out of Hermes. Sign this browser in again, then press Enter to reconnect.'
+}
+
+const KOREAN_TERMINAL_EXIT_MESSAGES: Record<string, string> = {
+  disconnected: '터미널 연결이 끊겼습니다. Enter 키를 눌러 같은 셸에 다시 연결하세요.',
+  expired: '터미널이 만료되었거나 종료되었습니다. Enter 키를 눌러 새 셸을 시작하세요.',
+  superseded: '이 터미널은 다른 창에 연결되어 있습니다. Enter 키를 눌러 이 창에서 다시 연결하세요.',
+  denied: '터미널 접근이 거부되었습니다. 로그인 상태와 프로필을 확인한 뒤 Enter 키를 눌러 다시 시도하세요.',
+  capacity: '동시에 열 수 있는 터미널 수를 초과했습니다. 다른 터미널을 닫은 뒤 Enter 키를 눌러 다시 시도하세요.',
+  'signed-out': 'Hermes에서 로그아웃되었습니다. 이 브라우저에서 다시 로그인한 뒤 Enter 키를 눌러 다시 연결하세요.'
+}
+
+function terminalExitMessage(signal: string): string {
+  return koreanCopy(
+    TERMINAL_EXIT_MESSAGES[signal] || 'Terminal disconnected. Press Enter to reconnect.',
+    KOREAN_TERMINAL_EXIT_MESSAGES[signal] || '터미널 연결이 끊겼습니다. Enter 키를 눌러 다시 연결하세요.'
+  )
 }
 
 const TERMINAL_UNAVAILABLE_KEYS = {
@@ -222,7 +239,7 @@ export function createSessionAttemptController(
             if (persistent && exit.signal) {
               resumeOnly = exit.signal !== 'expired'
               armRetry(
-                `\r\n${TERMINAL_EXIT_MESSAGES[exit.signal] || 'Terminal disconnected. Press Enter to reconnect.'}`
+                `\r\n${terminalExitMessage(exit.signal)}`
               )
 
               return
@@ -249,7 +266,7 @@ export function createSessionAttemptController(
               setStatus(state === 'disconnected' ? 'closed' : state)
 
               if (state === 'reconnecting') {
-                term.write('\r\nTerminal disconnected. Reconnecting to the same shell…\r\n')
+                term.write(koreanCopy('\r\nTerminal disconnected. Reconnecting to the same shell…\r\n', '\r\n터미널 연결이 끊겼습니다. 같은 셸에 다시 연결하는 중…\r\n'))
               }
             })
           )
@@ -296,16 +313,16 @@ export function createSessionAttemptController(
           removeExitedTerminal(id)
         } else if (signal === 'expired') {
           resumeOnly = false
-          armRetry(TERMINAL_EXIT_MESSAGES.expired)
+          armRetry(terminalExitMessage('expired'))
         } else if (hostHas('retryTerminalSpawn') || runsOverSsh(gateway)) {
           // A browser host or an SSH gateway can come back (host offline,
           // tunnel still connecting): Enter tries again.
-          armRetry(`Terminal failed to start: ${message}. Press Enter to retry.`)
+          armRetry(koreanCopy(`Terminal failed to start: ${message}. Press Enter to retry.`, `터미널을 시작하지 못했습니다: ${message}. Enter 키를 눌러 다시 시도하세요.`))
         } else {
           // A local shell on native Desktop: a failed spawn shows its error
           // and the tab stays closed, as on main. Retrying it fails the same way.
           setStatus('closed')
-          term.write(`Terminal failed to start: ${message}\r\n`)
+          term.write(koreanCopy(`Terminal failed to start: ${message}\r\n`, `터미널을 시작하지 못했습니다: ${message}\r\n`))
         }
       })
   }

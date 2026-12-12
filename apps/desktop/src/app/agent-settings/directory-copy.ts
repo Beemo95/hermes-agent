@@ -13,7 +13,18 @@ interface AgentDirectoryCopy {
   }
 }
 
-const COPY: Record<BundledLocale, AgentDirectoryCopy> = {
+const COPY: Record<BundledLocale | 'ko', AgentDirectoryCopy> = {
+  ko: {
+    addSection: '섹션 추가',
+    importAgent: '파일에서 에이전트 가져오기…',
+    createAgent: '에이전트 생성',
+    sectionDialog: {
+      title: '섹션 추가',
+      name: '섹션 이름',
+      create: '섹션 생성',
+      helper: '‘고객’처럼 섹션 이름을 정해 에이전트를 분류하세요. 섹션을 만든 뒤 각 에이전트의 메뉴에서 이 섹션으로 옮길 수 있습니다.'
+    }
+  },
   en: {
     addSection: 'Add section',
     importAgent: 'Import agent from file…',
@@ -121,7 +132,7 @@ const COPY: Record<BundledLocale, AgentDirectoryCopy> = {
   }
 }
 
-export const agentDirectoryCopy = (locale: string) => (isBundledLocale(locale) ? COPY[locale] : COPY.en)
+export const agentDirectoryCopy = (locale: string) => (locale === 'ko' || isBundledLocale(locale) ? COPY[locale] : COPY.en)
 
 export function useAgentDirectoryCopy() {
   const { locale } = useI18n()

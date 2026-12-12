@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Check, ExternalLink, Loader2, Terminal, X } from "lucide-react";
+import { useI18n } from "@/i18n";
 import { api } from "@/lib/api";
 import type {
   ToolsetConfig,
@@ -35,6 +36,7 @@ interface Props {
  * post-setup install hook (npm/pip/binary) with a live log tail.
  */
 export function ToolsetConfigDrawer({ toolset, profile, onClose, onChanged }: Props) {
+  const ko = useI18n().locale === "ko";
   const { toast, showToast } = useToast();
   const [config, setConfig] = useState<ToolsetConfig | null>(null);
   const [loading, setLoading] = useState(true);
@@ -147,7 +149,7 @@ export function ToolsetConfigDrawer({ toolset, profile, onClose, onChanged }: Pr
       onChanged();
     } catch (e) {
       showToast(
-        e instanceof Error ? e.message : "Failed to select provider",
+        e instanceof Error ? e.message : (ko ? "제공업체를 선택하지 못했어요." : "Failed to select provider"),
         "error",
       );
     } finally {
@@ -184,7 +186,7 @@ export function ToolsetConfigDrawer({ toolset, profile, onClose, onChanged }: Pr
       onChanged();
     } catch (e) {
       showToast(
-        e instanceof Error ? e.message : "Failed to save keys",
+        e instanceof Error ? e.message : (ko ? "키를 저장하지 못했어요." : "Failed to save keys"),
         "error",
       );
     } finally {
@@ -204,7 +206,7 @@ export function ToolsetConfigDrawer({ toolset, profile, onClose, onChanged }: Pr
     } catch (e) {
       setPostSetupRunning(false);
       showToast(
-        e instanceof Error ? e.message : "Failed to start post-setup",
+        e instanceof Error ? e.message : (ko ? "추가 설치를 시작하지 못했어요." : "Failed to start post-setup"),
         "error",
       );
     }
@@ -231,7 +233,7 @@ export function ToolsetConfigDrawer({ toolset, profile, onClose, onChanged }: Pr
           size="xs"
           className="absolute right-2 top-2 text-muted-foreground hover:text-foreground"
           onClick={onClose}
-          aria-label="Close"
+          aria-label={ko ? "닫기" : "Close"}
         >
           <X />
         </Button>
@@ -277,7 +279,7 @@ export function ToolsetConfigDrawer({ toolset, profile, onClose, onChanged }: Pr
             </p>
           ) : config.providers.length === 0 ? (
             <p className="text-sm text-muted-foreground py-6 text-center">
-              No providers are available for this toolset in this install.
+              {ko ? "이 Hermes 환경에서는 이 도구 모음에 사용할 수 있는 제공업체가 없어요." : "No providers are available for this toolset in this install."}
             </p>
           ) : (
             config.providers.map((provider) => {
@@ -345,7 +347,7 @@ export function ToolsetConfigDrawer({ toolset, profile, onClose, onChanged }: Pr
                             </Label>
                             {isSet[ev.key] && (
                               <Badge tone="success" className="text-xs">
-                                Saved
+                                {ko ? "저장됨" : "Saved"}
                               </Badge>
                             )}
                           </div>
@@ -396,7 +398,7 @@ export function ToolsetConfigDrawer({ toolset, profile, onClose, onChanged }: Pr
                   {provider.post_setup && (
                     <div className="mt-3 border-t border-border pt-3">
                       <p className="text-xs text-muted-foreground mb-1.5">
-                        This backend needs a one-time install
+                        {ko ? "이 백엔드를 사용하려면 처음 한 번만 설치하면 돼요." : "This backend needs a one-time install"}
                         {" "}
                         <span className="font-mono">
                           ({provider.post_setup})

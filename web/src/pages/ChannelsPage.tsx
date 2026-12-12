@@ -25,6 +25,7 @@ import { Spinner } from "@nous-research/ui/ui/components/spinner";
 import { Switch } from "@nous-research/ui/ui/components/switch";
 import { Toast } from "@nous-research/ui/ui/components/toast";
 import { useToast } from "@nous-research/ui/hooks/use-toast";
+import { useI18n } from "@/i18n";
 import { api } from "@/lib/api";
 import type {
   CatalogMessagingPlatform,
@@ -60,14 +61,21 @@ const STATE_BADGE: Record<
   fatal: { tone: "destructive", label: "Error" },
 };
 
-function stateBadge(state: string) {
-  return STATE_BADGE[state] ?? { tone: "outline" as const, label: state };
+function stateBadge(state: string, ko: boolean) {
+  const badge = STATE_BADGE[state];
+  if (!badge) return { tone: "outline" as const, label: state };
+  const koLabels: Record<string, string> = {
+    connected: "연결됨", pending_restart: "재시작 필요", gateway_stopped: "게이트웨이 중지됨",
+    startup_failed: "시작 실패", disconnected: "연결 끊김", not_configured: "미설정",
+    disabled: "비활성화됨", fatal: "오류",
+  };
+  return ko ? { ...badge, label: koLabels[state] ?? badge.label } : badge;
 }
 
-function platformBadge(platform: MessagingPlatform) {
-  if (platform.relay_exclusive) return { tone: "secondary" as const, label: "Via Team Gateway" };
-  if (platform.disabled_by_relay) return { tone: "secondary" as const, label: "Managed by Team Gateway" };
-  return stateBadge(platform.state);
+function platformBadge(platform: MessagingPlatform, ko: boolean) {
+  if (platform.relay_exclusive) return { tone: "secondary" as const, label: (ko ? "팀 게이트웨이 경유" : "Via Team Gateway") };
+  if (platform.disabled_by_relay) return { tone: "secondary" as const, label: (ko ? "팀 게이트웨이에서 관리" : "Managed by Team Gateway") };
+  return stateBadge(platform.state, ko);
 }
 
 // The relay-exclusive rule turns this platform off on every gateway start (#141175):
@@ -159,6 +167,7 @@ function normalizeWhatsAppMode(mode: unknown): "bot" | "self-chat" | null {
 }
 
 export default function ChannelsPage() {
+  const ko = useI18n().locale === "ko";
   const [platforms, setPlatforms] = useState<MessagingPlatform[]>([]);
   const [available, setAvailable] = useState<CatalogMessagingPlatform[]>([]);
   const [listSignature, setListSignature] = useState<string | null>(null);
@@ -217,10 +226,10 @@ export default function ChannelsPage() {
         return res.platforms;
       })
       .catch((e) => {
-        showToast(`Could not load channels: ${errorMessage(e)}`, "error");
+        showToast(ko ? `채널을 불러오지 못했어요: ${errorMessage(e)}` : `Could not load channels: ${errorMessage(e)}`, "error");
         return undefined;
       });
-  }, [showToast]);
+  }, [ko, showToast]);
 
   useEffect(() => {
     load().finally(() => setLoading(false));
@@ -264,7 +273,7 @@ export default function ChannelsPage() {
       }
     });
     if (Object.keys(env).length === 0 && clearEnv.length === 0) {
-      showToast("Nothing to save — fill in at least one field.", "error");
+      showToast((ko ? "저장할 내용이 없어요. 항목을 하나 이상 입력하세요." : "Nothing to save — fill in at least one field."), "error");
       return;
     }
     const missing = editing.env_vars.filter(
@@ -281,7 +290,7 @@ export default function ChannelsPage() {
     });
     if (Object.keys(nextFieldErrors).length > 0) {
       setFieldErrors(nextFieldErrors);
-      showToast("Fix the highlighted fields before saving.", "error");
+      showToast((ko ? "강조 표시된 항목을 수정한 뒤 저장하세요." : "Fix the highlighted fields before saving."), "error");
       return;
     }
     setSaving(true);
@@ -309,7 +318,7 @@ export default function ChannelsPage() {
       await load();
       if (live) setTimeout(() => void load(), 4000);
     } catch (e) {
-      showToast(`Failed to save: ${errorMessage(e)}`, "error");
+      showToast(ko ? `저장하지 못했어요: ${errorMessage(e)}` : `Failed to save: ${errorMessage(e)}`, "error");
     } finally {
       setSaving(false);
     }
@@ -341,7 +350,7 @@ export default function ChannelsPage() {
       settleRestart(platform.id, live);
       if (live) setTimeout(() => void load(), 4000);
     } catch (e) {
-      showToast(`Could not update the channel: ${errorMessage(e)}`, "error");
+      showToast(ko ? `채널을 변경하지 못했어요: ${errorMessage(e)}` : `Could not update the channel: ${errorMessage(e)}`, "error");
     } finally {
       setTogglingId(null);
     }
@@ -353,7 +362,7 @@ export default function ChannelsPage() {
       const res = await api.testMessagingPlatform(platform.id);
       showToast(`${platform.name}: ${res.message}`, res.ok ? "success" : "error");
     } catch (e) {
-      showToast(`Could not test the channel: ${errorMessage(e)}`, "error");
+      showToast(ko ? `채널을 테스트하지 못했어요: ${errorMessage(e)}` : `Could not test the channel: ${errorMessage(e)}`, "error");
     } finally {
       setTestingId(null);
     }
@@ -363,13 +372,13 @@ export default function ChannelsPage() {
     setRestarting(true);
     try {
       await api.restartGateway();
-      showToast("Gateway restarting…", "success");
+      showToast((ko ? "게이트웨이를 다시 시작하는 중…" : "Gateway restarting…"), "success");
       setRestartNeeded(false);
       setRestartFor(new Set());
       // Give the gateway a moment to come up, then refresh status.
       setTimeout(() => void load(), 4000);
     } catch (e) {
-      showToast(`Failed to restart: ${errorMessage(e)}`, "error");
+      showToast(ko ? `다시 시작하지 못했어요: ${errorMessage(e)}` : `Failed to restart: ${errorMessage(e)}`, "error");
     } finally {
       setRestarting(false);
     }
@@ -384,12 +393,12 @@ export default function ChannelsPage() {
         disabled={restarting}
         prefix={restarting ? <Spinner /> : <RotateCw className="h-4 w-4" />}
       >
-        {restarting ? "Restarting…" : "Restart gateway"}
+        {restarting ? (ko ? "재시작 중…" : "Restarting…") : (ko ? "게이트웨이 재시작" : "Restart gateway")}
       </Button>,
     );
     return () => setEnd(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [setEnd, restarting]);
+  }, [setEnd, restarting, ko]);
 
   const configured = useMemo(
     () => platforms.filter((p) => p.configured).length,
@@ -415,7 +424,7 @@ export default function ChannelsPage() {
             <div className="flex items-center gap-2 text-sm">
               <AlertTriangle className="h-4 w-4 shrink-0 text-warning" />
               <span>
-                Changes are saved. Restart the gateway for them to take effect.
+                {ko ? "변경 사항을 저장했어요. 적용하려면 게이트웨이를 다시 시작하세요." : "Changes are saved. Restart the gateway for them to take effect."}
               </span>
             </div>
             <Button
@@ -425,7 +434,7 @@ export default function ChannelsPage() {
               disabled={restarting}
               prefix={restarting ? <Spinner /> : <RotateCw className="h-4 w-4" />}
             >
-              {restarting ? "Restarting…" : "Restart now"}
+              {restarting ? (ko ? "재시작 중…" : "Restarting…") : (ko ? "지금 재시작" : "Restart now")}
             </Button>
           </CardContent>
         </Card>
@@ -436,18 +445,22 @@ export default function ChannelsPage() {
           <CardContent className="flex items-center gap-2 p-4 text-sm text-muted-foreground">
             <WifiOff className="h-4 w-4 shrink-0" />
             <span>
+              {ko ? <>게이트웨이가 실행 중이 아니에요. 채널을 설정한 뒤 <code className="font-courier">{gatewayStartCommand}</code> 또는 위의 ‘게이트웨이 재시작’ 버튼으로 시작하세요.</> : <>
               The gateway is not running. Configure channels here, then start the
               gateway with <code className="font-courier">{gatewayStartCommand}</code>{" "}
               (or the Restart button above).
+              </>}
             </span>
           </CardContent>
         </Card>
       )}
 
       <p className="text-xs text-muted-foreground">
+        {ko ? <>채널 {platforms.length}개 중 {configured}개가 설정됐어요. 인증 정보는 <code className="font-courier">{envPath}</code>에 저장돼요. 게이트웨이가 실행 중이면 저장하는 즉시 활성화된 채널에 연결해요.</> : <>
         {configured} of {platforms.length} channels configured. Credentials are
         written to <code className="font-courier">{envPath}</code>; a running
         gateway connects each enabled channel as soon as it is saved.
+        </>}
       </p>
 
       {/* Config modal */}
@@ -475,7 +488,7 @@ export default function ChannelsPage() {
               size="icon"
               onClick={() => setEditing(null)}
               className="absolute right-2 top-2 text-muted-foreground hover:text-foreground"
-              aria-label="Close"
+              aria-label={ko ? "닫기" : "Close"}
             >
               <X />
             </Button>
@@ -486,7 +499,7 @@ export default function ChannelsPage() {
                 className="font-mondwest text-display text-base tracking-wider"
               >
                 {editing.id === "telegram"
-                  ? "Use your own Telegram bot"
+                  ? (ko ? "내 Telegram 봇 사용" : "Use your own Telegram bot")
                   : `Configure ${editing.name}`}
               </h2>
               {editing.docs_url && (
@@ -496,7 +509,7 @@ export default function ChannelsPage() {
                   rel="noopener noreferrer"
                   className="mt-1 inline-flex items-center gap-1 text-xs text-primary hover:underline"
                 >
-                  {editing.id === "telegram" ? "BotFather guide" : "Setup guide"}
+                  {editing.id === "telegram" ? (ko ? "BotFather 안내" : "BotFather guide") : (ko ? "설정 안내" : "Setup guide")}
                   <ExternalLink className="h-3 w-3" />
                 </a>
               )}
@@ -506,8 +519,7 @@ export default function ChannelsPage() {
               {editing.id === "telegram" && (
                 <div className="grid gap-3 text-sm text-muted-foreground">
                   <p>
-                    Connect a bot you already own, or create one in Telegram before
-                    filling in this form.
+                    {ko ? "이미 보유한 봇을 연결하거나 Telegram에서 봇을 만든 다음 아래 양식을 작성하세요." : "Connect a bot you already own, or create one in Telegram before filling in this form."}
                   </p>
                   <ol className="grid list-decimal gap-1.5 pl-5">
                     <li>
@@ -515,7 +527,7 @@ export default function ChannelsPage() {
                       <code className="mx-1 font-courier text-xs">/newbot</code>, and
                       follow its prompts.
                     </li>
-                    <li>Copy the complete bot token BotFather gives you.</li>
+                    <li>{ko ? "BotFather가 발급한 봇 토큰 전체를 복사하세요." : "Copy the complete bot token BotFather gives you."}</li>
                     <li>
                       Message <span className="text-foreground">@userinfobot</span> to
                       find your numeric Telegram user ID, then add it below for
@@ -529,7 +541,7 @@ export default function ChannelsPage() {
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 text-primary hover:underline"
                     >
-                      Open @BotFather <ExternalLink className="h-3 w-3" />
+                      {ko ? "@BotFather 열기" : "Open @BotFather"} <ExternalLink className="h-3 w-3" />
                     </a>
                     <a
                       href="https://t.me/userinfobot"
@@ -537,12 +549,11 @@ export default function ChannelsPage() {
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 text-primary hover:underline"
                     >
-                      Find my user ID <ExternalLink className="h-3 w-3" />
+                      {ko ? "내 사용자 ID 찾기" : "Find my user ID"} <ExternalLink className="h-3 w-3" />
                     </a>
                   </div>
                   <p className="text-xs">
-                    You can leave allowed users blank. Hermes will then send new DM
-                    users a code that you approve from the Pairing page.
+                    {ko ? "허용할 사용자를 지정하지 않아도 돼요. 이 경우 새 사용자가 DM을 보내면 Hermes가 페어링 코드를 보내요. 페어링 페이지에서 해당 사용자를 승인하세요." : "You can leave allowed users blank. Hermes will then send new DM users a code that you approve from the Pairing page."}
                   </p>
                 </div>
               )}
@@ -627,7 +638,7 @@ export default function ChannelsPage() {
                   className="w-full sm:w-auto"
                   onClick={() => setEditing(null)}
                 >
-                  Cancel
+                  {ko ? "취소" : "Cancel"}
                 </Button>
                 <Button
                   className="w-full uppercase sm:w-auto"
@@ -636,7 +647,7 @@ export default function ChannelsPage() {
                   disabled={saving}
                   prefix={saving ? <Spinner /> : undefined}
                 >
-                  {saving ? "Saving…" : "Save & enable"}
+                  {saving ? (ko ? "저장 중…" : "Saving…") : (ko ? "저장하고 활성화" : "Save & enable")}
                 </Button>
               </div>
             </div>
@@ -649,7 +660,7 @@ export default function ChannelsPage() {
         {platforms.map((platform) => {
           // Under an exclusive relay the direct bot never runs: setup is the shared-bot link below.
           const viaRelay = Boolean(platform.relay_exclusive);
-          const badge = platformBadge(platform);
+          const badge = platformBadge(platform, ko);
           const busy = togglingId === platform.id;
           const StateIcon =
             platform.state === "connected"
@@ -707,7 +718,7 @@ export default function ChannelsPage() {
                         <Switch
                           checked={platform.enabled}
                           onCheckedChange={() => void handleToggle(platform)}
-                          aria-label={`Enable ${platform.name}`}
+                          aria-label={ko ? `${platform.name} 활성화` : `Enable ${platform.name}`}
                           disabled={platform.disabled_by_relay}
                           aria-describedby={
                             platform.disabled_by_relay ? `relay-note-${platform.id}` : undefined
@@ -728,7 +739,7 @@ export default function ChannelsPage() {
                         )
                       }
                     >
-                      Test
+                      {ko ? "테스트" : "Test"}
                     </Button>
                     {platform.id !== "telegram" && (
                       <Button
@@ -737,7 +748,7 @@ export default function ChannelsPage() {
                         onClick={() => openConfig(platform)}
                         prefix={<Settings2 className="h-4 w-4" />}
                       >
-                        Configure
+                        {ko ? "설정" : "Configure"}
                       </Button>
                     )}
                   </div>
@@ -793,6 +804,7 @@ export function WhatsAppOnboardingPanel({
   setRestartNeeded: (needed: boolean) => void;
   showToast: (message: string, type: "success" | "error") => void;
 }) {
+  const ko = useI18n().locale === "ko";
   const configuredMode = useMemo(
     () => normalizeWhatsAppMode(platform.whatsapp_setup?.mode),
     [platform.whatsapp_setup?.mode],
@@ -994,35 +1006,35 @@ export function WhatsAppOnboardingPanel({
         : "waiting";
   const setupHelp =
     phase === "connected" || phase === "applying"
-      ? "WhatsApp is linked but Hermes is not listening yet. Save and restart the gateway to finish setup."
+      ? (ko ? "WhatsApp이 연결됐지만 Hermes가 아직 메시지를 받고 있지 않아요. 저장한 뒤 게이트웨이를 다시 시작하세요." : "WhatsApp is linked but Hermes is not listening yet. Save and restart the gateway to finish setup.")
       : setup?.status === "installing"
-        ? "Preparing the WhatsApp bridge. The QR code will appear here when it is ready."
+        ? (ko ? "WhatsApp 연결을 준비하는 중이에요. 준비되면 여기에 QR 코드가 표시돼요." : "Preparing the WhatsApp bridge. The QR code will appear here when it is ready.")
         : setup?.status === "starting"
-          ? "Starting the WhatsApp pairing bridge. The QR code will appear here when it is ready."
-          : "Open WhatsApp on your phone, then go to Linked Devices and scan from there. This QR is not a browser URL.";
+          ? (ko ? "WhatsApp 연결 서비스를 시작하는 중이에요. 준비되면 여기에 QR 코드가 표시돼요." : "Starting the WhatsApp pairing bridge. The QR code will appear here when it is ready.")
+          : (ko ? "휴대폰의 WhatsApp에서 연결된 기기 메뉴를 열고 스캔하세요. 이 QR 코드로는 브라우저에서 페이지를 열 수 없어요." : "Open WhatsApp on your phone, then go to Linked Devices and scan from there. This QR is not a browser URL.");
   const linkedAccountLabel = setup?.account_phone
     ? `+${setup.account_phone}`
     : setup?.account_name || setup?.account_id || "";
   const linkedAccountDetail =
     setup?.account_phone || setup?.account_id
-      ? "This is the WhatsApp account Hermes is now logged into."
-      : "Hermes is logged into the WhatsApp account that scanned the QR code.";
+      ? (ko ? "Hermes가 현재 로그인한 WhatsApp 계정이에요." : "This is the WhatsApp account Hermes is now logged into.")
+      : (ko ? "Hermes는 QR 코드를 스캔한 WhatsApp 계정에 로그인했어요." : "Hermes is logged into the WhatsApp account that scanned the QR code.");
   const linkedAccountChatUrl = setup?.account_phone
     ? `https://wa.me/${setup.account_phone}`
     : "";
   const messageInstruction =
     mode === "self-chat"
-      ? "After the restart, open Message Yourself on the linked account and send Hermes a message."
-      : "After the restart, start a chat from another WhatsApp account with the linked account and send Hermes a message.";
+      ? (ko ? "다시 시작한 다음 연결된 계정에서 나와의 채팅을 열고 Hermes에 메시지를 보내세요." : "After the restart, open Message Yourself on the linked account and send Hermes a message.")
+      : (ko ? "다시 시작한 다음 다른 WhatsApp 계정에서 연결된 계정으로 채팅을 열고 Hermes에 메시지를 보내세요." : "After the restart, start a chat from another WhatsApp account with the linked account and send Hermes a message.");
   const hasSavedAllowedUsers = Boolean(platform.whatsapp_setup?.allowed_users_set);
   const pairingInstruction =
     mode === "self-chat" && !allowedUsers.trim()
       ? hasSavedAllowedUsers
-        ? "Hermes will keep the saved WhatsApp allowlist."
-        : "Self-chat mode will allow the linked account automatically when you save."
+        ? (ko ? "Hermes는 저장된 WhatsApp 허용 목록을 유지해요." : "Hermes will keep the saved WhatsApp allowlist.")
+        : (ko ? "나와의 채팅 모드에서는 저장할 때 연결된 계정을 자동으로 허용해요." : "Self-chat mode will allow the linked account automatically when you save.")
       : !allowedUsers.trim() && hasSavedAllowedUsers
-        ? "Hermes will keep the saved WhatsApp allowlist."
-        : "If no allowed numbers were entered, Hermes replies with a pairing code. Approve it from the dashboard Pairing page.";
+        ? (ko ? "Hermes는 저장된 WhatsApp 허용 목록을 유지해요." : "Hermes will keep the saved WhatsApp allowlist.")
+        : (ko ? "허용할 번호를 입력하지 않으면 Hermes가 페어링 코드로 응답해요. 대시보드의 ‘페어링’ 페이지에서 연결을 승인하세요." : "If no allowed numbers were entered, Hermes replies with a pairing code. Approve it from the dashboard Pairing page.");
   const pairingBusy = ["starting", "waiting", "applying"].includes(phase);
 
   return (
@@ -1036,7 +1048,7 @@ export function WhatsAppOnboardingPanel({
             disabled={pairingBusy}
             prefix={phase === "starting" ? <Spinner /> : <QrCode className="h-4 w-4" />}
           >
-            {phase === "starting" ? "Starting…" : "Pair with QR"}
+            {phase === "starting" ? (ko ? "시작하는 중…" : "Starting…") : (ko ? "QR로 연결" : "Pair with QR")}
           </Button>
           <Button
             size="sm"
@@ -1044,20 +1056,20 @@ export function WhatsAppOnboardingPanel({
             onClick={() => setConfirmRepair(true)}
             disabled={pairingBusy}
           >
-            Re-pair with QR
+            {ko ? "QR로 다시 연결" : "Re-pair with QR"}
           </Button>
           {platform.configured && (
             <span className="text-xs text-muted-foreground">
-              Existing WhatsApp settings are configured.
+              {ko ? "WhatsApp 설정이 이미 저장되어 있어요." : "Existing WhatsApp settings are configured."}
             </span>
           )}
         </div>
 
         <ConfirmDialog
           open={confirmRepair}
-          title="Replace the saved WhatsApp link?"
-          description="Use this if WhatsApp logged out or removed this linked device. Disable WhatsApp and restart the gateway first. The old session will be kept in a private backup. Scan the new QR from Linked Devices on your phone, then Save and restart to enable WhatsApp again."
-          confirmLabel="Back up and re-pair"
+          title={ko ? "저장된 WhatsApp 연결을 바꿀까요?" : "Replace the saved WhatsApp link?"}
+          description={ko ? "WhatsApp에서 로그아웃했거나 연결된 기기를 제거한 경우에 사용하세요. 먼저 WhatsApp을 끄고 게이트웨이를 다시 시작하세요. 기존 세션은 비공개 백업으로 보관돼요. 휴대폰의 연결된 기기 메뉴에서 새 QR 코드를 스캔한 뒤 저장하고 다시 시작하면 WhatsApp을 다시 사용할 수 있어요." : "Use this if WhatsApp logged out or removed this linked device. Disable WhatsApp and restart the gateway first. The old session will be kept in a private backup. Scan the new QR from Linked Devices on your phone, then Save and restart to enable WhatsApp again."}
+          confirmLabel={ko ? "백업하고 다시 연결" : "Back up and re-pair"}
           destructive
           onCancel={() => setConfirmRepair(false)}
           onConfirm={() => void start(true)}
@@ -1066,7 +1078,7 @@ export function WhatsAppOnboardingPanel({
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
           <div className="grid gap-1.5">
             <span className="text-xs uppercase tracking-[0.12em] text-muted-foreground">
-              Mode
+              {ko ? "모드" : "Mode"}
             </span>
             <div className="flex flex-wrap gap-2">
               <Button
@@ -1083,12 +1095,12 @@ export function WhatsAppOnboardingPanel({
                 onClick={() => setMode("self-chat")}
                 disabled={phase === "waiting" || phase === "applying"}
               >
-                Self-chat
+                {ko ? "나와의 채팅" : "Self-chat"}
               </Button>
             </div>
           </div>
           <div className="grid min-w-0 flex-1 gap-1.5">
-            <Label htmlFor="whatsapp-allowed-users">Allowed WhatsApp numbers</Label>
+            <Label htmlFor="whatsapp-allowed-users">{ko ? "허용할 WhatsApp 전화번호" : "Allowed WhatsApp numbers"}</Label>
             <Input
               id="whatsapp-allowed-users"
               value={allowedUsers}
@@ -1110,12 +1122,12 @@ export function WhatsAppOnboardingPanel({
             <div className="grid gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 {phase === "connected" || phase === "applying" ? (
-                  <Badge tone="success">Connected</Badge>
+                  <Badge tone="success">{ko ? "연결됨" : "Connected"}</Badge>
                 ) : (
                   <Badge tone="warning">{setupStatusLabel}</Badge>
                 )}
                 <Badge tone={expiresIn === "expired" ? "destructive" : "outline"}>
-                  {expiresIn}
+                  {ko && expiresIn === "expired" ? "만료됨" : expiresIn}
                 </Badge>
               </div>
 
@@ -1123,8 +1135,7 @@ export function WhatsAppOnboardingPanel({
 
               {phase === "waiting" && (
                 <div className="text-xs text-muted-foreground">
-                  After saving, unknown DMs use Hermes pairing codes unless their
-                  number is already allowed.
+                  {ko ? "저장한 뒤 허용 목록에 없는 번호에서 DM이 오면 Hermes가 페어링 코드를 보내요." : "After saving, unknown DMs use Hermes pairing codes unless their number is already allowed."}
                 </div>
               )}
 
@@ -1134,11 +1145,11 @@ export function WhatsAppOnboardingPanel({
                     <div className="font-medium">
                       {linkedAccountLabel
                         ? `Linked as ${linkedAccountLabel}`
-                        : "WhatsApp device linked"}
+                        : (ko ? "WhatsApp 기기가 연결됐어요." : "WhatsApp device linked")}
                     </div>
                     <div className="mt-1 text-muted-foreground">{linkedAccountDetail}</div>
                     <ol className="mt-3 list-decimal space-y-1 pl-5 text-muted-foreground">
-                      <li>Save and restart the gateway.</li>
+                      <li>{ko ? "저장하고 게이트웨이를 다시 시작하세요." : "Save and restart the gateway."}</li>
                       <li>{messageInstruction}</li>
                       <li>{pairingInstruction}</li>
                     </ol>
@@ -1149,7 +1160,7 @@ export function WhatsAppOnboardingPanel({
                         target="_blank"
                         rel="noreferrer"
                       >
-                        Open chat link
+                        {ko ? "채팅 링크 열기" : "Open chat link"}
                         <ExternalLink className="h-3.5 w-3.5" />
                       </a>
                     )}
@@ -1165,7 +1176,7 @@ export function WhatsAppOnboardingPanel({
                       {phase === "applying" ? "Saving…" : "Save and restart"}
                     </Button>
                     <Button size="sm" ghost onClick={() => void cancel()}>
-                      Cancel
+                      {ko ? "취소" : "Cancel"}
                     </Button>
                   </div>
                 </div>
@@ -1176,31 +1187,31 @@ export function WhatsAppOnboardingPanel({
               {qrDataUrl ? (
                 <img
                   src={qrDataUrl}
-                  alt="WhatsApp setup QR code"
+                  alt={ko ? "WhatsApp 설정 QR 코드" : "WhatsApp setup QR code"}
                   className="h-60 w-60 bg-white p-2"
                 />
               ) : phase === "connected" || phase === "applying" ? (
                 <div className="flex h-60 w-60 flex-col items-center justify-center gap-2 border border-border bg-background/50 p-4 text-center">
-                  <Badge tone="success">Linked</Badge>
+                  <Badge tone="success">{ko ? "연결됨" : "Linked"}</Badge>
                   <div className="text-sm text-muted-foreground">
-                    {linkedAccountLabel || "Existing WhatsApp session found"}
+                    {linkedAccountLabel || (ko ? "기존 WhatsApp 세션을 찾았어요." : "Existing WhatsApp session found")}
                   </div>
                 </div>
               ) : (
                 <div className="flex h-60 w-60 flex-col items-center justify-center gap-3 border border-border bg-background/50 p-4 text-center">
                   <Spinner className="text-2xl" />
                   <div className="text-xs text-muted-foreground">
-                    Waiting for WhatsApp to provide a QR code…
+                    {ko ? "WhatsApp에서 QR 코드를 받는 중…" : "Waiting for WhatsApp to provide a QR code…"}
                   </div>
                 </div>
               )}
               {phase === "waiting" && (
                 <span className="text-center text-xs text-muted-foreground">
-                  Scan with WhatsApp Linked Devices, not the camera app.
+                  {ko ? "카메라 앱이 아니라 WhatsApp의 연결된 기기 메뉴에서 스캔하세요." : "Scan with WhatsApp Linked Devices, not the camera app."}
                 </span>
               )}
               <Button size="sm" ghost onClick={() => void cancel()}>
-                Cancel
+                {ko ? "취소" : "Cancel"}
               </Button>
             </div>
           </div>
@@ -1225,6 +1236,7 @@ function TelegramOnboardingPanel({
   setRestartNeeded: (needed: boolean) => void;
   showToast: (message: string, type: "success" | "error") => void;
 }) {
+  const ko = useI18n().locale === "ko";
   const [setup, setSetup] = useState<TelegramOnboardingStartResponse | null>(
     null,
   );
@@ -1428,11 +1440,10 @@ function TelegramOnboardingPanel({
     <div className="rounded-sm border border-border bg-background/35 p-4">
       <div className="grid gap-1">
         <span className="font-mondwest text-sm text-foreground">
-          Choose how to connect your Telegram bot
+          {ko ? "Telegram 봇 연결 방법 선택" : "Choose how to connect your Telegram bot"}
         </span>
         <span className="text-xs text-muted-foreground">
-          Both options connect a bot you control and save its credentials only to
-          this Hermes installation.
+          {ko ? "두 방법 모두 직접 관리하는 봇을 연결해요. 인증 정보는 현재 Hermes 환경에만 저장돼요." : "Both options connect a bot you control and save its credentials only to this Hermes installation."}
         </span>
       </div>
 
@@ -1440,13 +1451,12 @@ function TelegramOnboardingPanel({
         <div className="grid content-start gap-3 sm:pr-4">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-medium uppercase text-foreground">
-              Quick setup
+              {ko ? "빠른 설정" : "Quick setup"}
             </span>
-            <Badge tone="success">recommended</Badge>
+            <Badge tone="success">{ko ? "추천" : "recommended"}</Badge>
           </div>
           <p className="text-xs text-muted-foreground">
-            Scan a QR code and confirm in Telegram. Hermes creates the bot and
-            detects your Telegram user ID automatically.
+            {ko ? "QR 코드를 스캔하고 Telegram에서 확인하세요. Hermes가 봇을 만들고 Telegram 사용자 ID를 자동으로 확인해요." : "Scan a QR code and confirm in Telegram. Hermes creates the bot and detects your Telegram user ID automatically."}
           </p>
           <Button
             size="sm"
@@ -1455,17 +1465,16 @@ function TelegramOnboardingPanel({
             disabled={phase !== "idle"}
             prefix={phase === "starting" ? <Spinner /> : <QrCode className="h-4 w-4" />}
           >
-            {phase === "starting" ? "Starting…" : "Create with QR"}
+            {phase === "starting" ? (ko ? "시작하는 중…" : "Starting…") : (ko ? "QR로 만들기" : "Create with QR")}
           </Button>
         </div>
 
         <div className="grid content-start gap-3 border-t border-border pt-4 sm:border-t-0 sm:pl-4 sm:pt-0">
           <span className="text-xs font-medium uppercase text-foreground">
-            Use your own bot
+            {ko ? "내 봇 사용" : "Use your own bot"}
           </span>
           <p className="text-xs text-muted-foreground">
-            Create a bot with @BotFather, or connect one you already have, by
-            entering its token and choosing who can use it.
+            {ko ? "@BotFather에서 봇을 만들거나 이미 가진 봇을 연결하세요. 토큰을 입력하고 사용자를 지정하면 돼요." : "Create a bot with @BotFather, or connect one you already have, by entering its token and choosing who can use it."}
           </p>
           <Button
             size="sm"
@@ -1475,7 +1484,7 @@ function TelegramOnboardingPanel({
             disabled={phase !== "idle"}
             prefix={<Bot className="h-4 w-4" />}
           >
-            Manual setup
+            {ko ? "직접 설정" : "Manual setup"}
           </Button>
         </div>
       </div>
@@ -1490,7 +1499,7 @@ function TelegramOnboardingPanel({
       {phase !== "idle" && (
         <div className="mt-4 border-t border-border pt-4">
           <span className="text-xs text-muted-foreground">
-            Finish or cancel the current QR setup before switching methods.
+            {ko ? "다른 방법을 선택하려면 현재 QR 설정을 완료하거나 취소하세요." : "Finish or cancel the current QR setup before switching methods."}
           </span>
         </div>
       )}
@@ -1507,7 +1516,7 @@ function TelegramOnboardingPanel({
             {(phase === "ready" || phase === "applying") && (
               <div className="grid gap-3">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge tone="success">Ready</Badge>
+                  <Badge tone="success">{ko ? "준비됨" : "Ready"}</Badge>
                   {botUsername && (
                     <span className="font-courier text-sm text-muted-foreground">
                       @{botUsername}
@@ -1518,10 +1527,10 @@ function TelegramOnboardingPanel({
                 <div className="grid gap-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs uppercase tracking-[0.12em] text-muted-foreground">
-                      Allowed users
+                      {ko ? "허용된 사용자" : "Allowed users"}
                     </span>
                     {detectedOwnerId && allowedIds.includes(detectedOwnerId) && (
-                      <Badge tone="success">owner detected</Badge>
+                      <Badge tone="success">{ko ? "소유자 확인됨" : "owner detected"}</Badge>
                     )}
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -1542,7 +1551,7 @@ function TelegramOnboardingPanel({
                     ))}
                     {allowedIds.length === 0 && (
                       <span className="text-sm text-muted-foreground">
-                        Add at least one Telegram user ID.
+                        {ko ? "Telegram 사용자 ID를 하나 이상 추가하세요." : "Add at least one Telegram user ID."}
                       </span>
                     )}
                   </div>
@@ -1552,11 +1561,11 @@ function TelegramOnboardingPanel({
                   <Input
                     value={newAllowedId}
                     onChange={(event) => setNewAllowedId(event.target.value)}
-                    placeholder="Telegram user ID"
+                    placeholder={ko ? "Telegram 사용자 ID" : "Telegram user ID"}
                     className="font-courier"
                   />
                   <Button size="sm" outlined onClick={addAllowedId} prefix={<Check />}>
-                    Add
+                    {ko ? "추가" : "Add"}
                   </Button>
                 </div>
 
@@ -1568,10 +1577,10 @@ function TelegramOnboardingPanel({
                     disabled={phase === "applying"}
                     prefix={phase === "applying" ? <Spinner /> : <Save className="h-4 w-4" />}
                   >
-                    {phase === "applying" ? "Saving…" : "Save and restart"}
+                    {phase === "applying" ? (ko ? "저장 중…" : "Saving…") : (ko ? "저장 후 다시 시작" : "Save and restart")}
                   </Button>
                   <Button size="sm" ghost onClick={() => void cancel()}>
-                    Cancel
+                    {ko ? "취소" : "Cancel"}
                   </Button>
                 </div>
               </div>
@@ -1581,14 +1590,14 @@ function TelegramOnboardingPanel({
           <div className="flex flex-col items-center justify-center gap-3">
             <img
               src={qrDataUrl}
-              alt="Telegram setup QR code"
+              alt={ko ? "Telegram 설정 QR 코드" : "Telegram setup QR code"}
               className="h-56 w-56 bg-white p-2"
             />
             <div className="flex flex-wrap items-center justify-center gap-2 text-sm">
               <Badge tone={expiresIn === "expired" ? "destructive" : "outline"}>
-                {expiresIn}
+                {ko && expiresIn === "expired" ? "만료됨" : expiresIn}
               </Badge>
-              {phase === "waiting" && <Badge tone="warning">waiting</Badge>}
+              {phase === "waiting" && <Badge tone="warning">{ko ? "대기 중" : "waiting"}</Badge>}
             </div>
             <div className="flex flex-wrap justify-center gap-2">
               <a
@@ -1598,10 +1607,10 @@ function TelegramOnboardingPanel({
                 className="inline-flex h-8 items-center gap-1 border border-border px-3 text-xs uppercase text-foreground hover:border-foreground/40"
               >
                 <ExternalLink className="h-4 w-4" />
-                Open Telegram
+                {ko ? "Telegram 열기" : "Open Telegram"}
               </a>
               <Button size="sm" ghost onClick={() => void cancel()}>
-                Cancel
+                {ko ? "취소" : "Cancel"}
               </Button>
             </div>
           </div>

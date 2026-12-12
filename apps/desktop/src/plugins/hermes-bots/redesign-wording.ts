@@ -1800,8 +1800,249 @@ const es: BotsWording = {
   }
 }
 
+const ko: BotsWording = {
+  avatar: {
+    blobFromName: '에이전트 이름을 바탕으로 그린 얼굴',
+    pickPet: '이 에이전트의 프로필 이미지로 사용할 펫을 선택하세요.',
+    tabBot: '에이전트',
+    unlockFollowsName: '잠금 해제 — 얼굴이 다시 에이전트의 이름에 따라 바뀝니다'
+  },
+  bot: {
+    attentionBlocked: '에이전트가 차단되었습니다 — 마지막 메시지를 확인하세요',
+    attentionProviderAuth: '이 에이전트에 다시 로그인하세요',
+    createFailed: '아직 에이전트를 생성하지 못했습니다',
+    createFirstHint: '에이전트 창을 열고 새 에이전트를 선택하세요.',
+    deleteTitle: '에이전트를 삭제할까요?',
+    descriptionHint: '비워 두면 에이전트의 이름과 설명을 바탕으로 생성합니다.',
+    editTitle: '에이전트 편집',
+    groupsLoadFailed: '에이전트의 그룹을 불러오지 못했습니다',
+    helpPromptPlaceholder: '이 에이전트에게 어떤 작업을 맡기시겠어요?',
+    hiddenToast: name => `${name} 숨김 — 에이전트 헤더의 눈 아이콘으로 숨겨진 에이전트를 확인할 수 있습니다`,
+    loadFailed: '에이전트를 불러오지 못했습니다',
+    metadataLoadFailed: '에이전트 메타데이터를 불러오지 못했습니다',
+    newChatWith: '이 에이전트와 새 채팅',
+    newTitle: '새 에이전트',
+    openAnotherChatUnsupported: '다른 에이전트 채팅을 열려면 Hermes Desktop을 업데이트하세요.',
+    openBotChat: '에이전트 채팅 열기',
+    openBotChatInNewTab: '새 탭에서 에이전트 채팅 열기',
+    openGateways: '기기 열기',
+    openNeedsUpdateTitle: '이 에이전트는 이전 버전의 Hermes에서 실행 중입니다',
+    openUnreachableTitle: '에이전트가 실행되는 컴퓨터에 연결하지 못했습니다',
+    remoteConnectionsUnsupported: '다른 연결의 에이전트와 채팅하려면 Hermes Desktop을 업데이트하세요.'
+  },
+  canonical: {
+    roomDisbanded: '그룹 채팅 삭제됨',
+    disbandUnconfirmed:
+      '그룹 채팅이 삭제되었는지 확인하지 못했습니다. 에이전트의 컴퓨터가 절전 또는 오프라인 상태일 수 있습니다. 다시 연결되면 시도하세요.',
+    disbandPeerUnreachable:
+      '작업은 중지되었습니다. 멤버의 컴퓨터가 응답하지 않습니다. 해당 컴퓨터를 다시 연결한 뒤 그룹 채팅을 다시 삭제하세요.',
+    disbandStopPending:
+      '그룹 채팅의 모든 에이전트가 중지를 확인하지는 않았습니다. 모두 확인한 뒤 그룹 채팅을 다시 삭제하세요. 대기 중인 턴은 그룹 채팅에서 제공되는 경우 다시 시도 또는 폐기를 사용하세요.',
+    disbandMemberHomeUnknown:
+      '그룹 채팅이 아직 작업 중일 수 있지만, 그룹 채팅을 실행하는 컴퓨터에 에이전트 중 하나가 더 이상 설정되어 있지 않습니다. 중지를 확인할 수 있도록 해당 에이전트를 hosted_rooms.profiles에 다시 추가한 뒤 그룹 채팅을 삭제하세요.',
+    disbandInProgress:
+      '아직 그룹 채팅을 삭제하지 못했습니다. 잠시 후 그룹 채팅을 확인하고 필요한 경우 다시 삭제하세요.',
+    disbandRevokeUnsupported:
+      '작업은 중지되었습니다. 멤버가 이 그룹 채팅의 접근 권한을 제거하지 못합니다. 해당 멤버의 컴퓨터에서 Hermes를 업데이트한 뒤 그룹 채팅을 다시 삭제하세요.',
+    disbandServiceRequired:
+      '에이전트를 중지하고 접근 권한을 제거하려면 그룹 채팅을 실행하는 컴퓨터에서 Hermes가 실행 중이어야 합니다. 해당 컴퓨터에서 Hermes를 시작하거나 다시 연결한 뒤 그룹 채팅을 삭제하세요.',
+    peerStartWithoutKept:
+      '새 그룹 채팅을 생성했으며 기존 그룹 채팅은 유지했습니다. {reason} 준비되면 기존 그룹 채팅을 삭제하세요.',
+    createDuplicateMember:
+      '이 기기에서 실행되는 그룹 채팅에는 고유한 핸들을 가진 서로 다른 에이전트가 필요합니다. @all 및 @everyone은 예약되어 있습니다.',
+    createEnded:
+      'Hermes가 이 그룹 채팅을 거부했습니다. 다른 곳에서 변경되거나 제거되었을 수 있습니다. 다시 시도하여 새 그룹을 시작하세요.',
+    createGroupSize: '이 기기에서 실행되는 그룹 채팅에는 에이전트가 2~6개 필요합니다.',
+    createOtherConnection: '이 기기에서 실행되는 그룹 채팅에는 이 연결의 에이전트만 참여할 수 있습니다.',
+    createRefused: 'Hermes가 이 그룹 채팅을 생성하지 못했습니다.',
+    createUncertain:
+      'Hermes가 응답하지 않아 그룹 채팅이 이미 생성되었을 수 있습니다. 다시 시도하여 열 수 있으며 중복 생성되지 않습니다.',
+    discardWarning:
+      '부수 효과가 이미 발생했을 수 있습니다. 폐기해도 이를 되돌릴 수 없습니다. 다른 컴퓨터의 에이전트는 해당 컴퓨터에서 턴이 중지되었거나 시작되지 않았음을 확인할 때까지 기다립니다.',
+    driverUnavailable:
+      '이 그룹 채팅을 사용할 수 없습니다. 그룹 채팅이 실행되는 기기의 Hermes를 업데이트하거나 해당 기기에 다시 연결하세요.',
+    groupDriverStopped:
+      '이 연결의 기기에서 그룹 채팅 기능이 실행되지 않아 지금은 열 수 없습니다. 해당 기기에서 Hermes를 재시작하거나 업데이트한 뒤 다시 시도하세요. 이전 메시지는 그대로 유지됩니다.',
+    groupsUnreachable:
+      '그룹 채팅을 열기 위해 이 연결의 기기에 접근하지 못했습니다. 해당 기기에서 Hermes가 실행 중이며 연결되어 있는지 확인한 뒤 다시 시도하세요. 이전 메시지는 그대로 유지됩니다.',
+    legacyRoom:
+      '이 그룹 채팅은 Desktop에서 직접 실행했으므로 이 기기에서 이어갈 수 없습니다. 같은 에이전트로 새 그룹을 시작하면 Desktop을 닫아도 계속 작업합니다. 이전 메시지는 복사되지 않습니다.',
+    legacyRoomBlocked:
+      '이 그룹 채팅은 Desktop에서 직접 실행했으므로 이 기기에서 이어갈 수 없으며, 현재 에이전트 구성으로는 이 기기에서 그룹 채팅을 실행할 수 없습니다(아래 사유 참조). 새 그룹 채팅을 시작하고 에이전트를 선택하세요. 이전 메시지는 복사되지 않습니다.',
+    legacyRoomElsewhere:
+      '이 그룹 채팅을 여기에서 이어갈 수 없습니다. 다른 컴퓨터의 에이전트가 포함되어 있고 이 기기에서 실행되는 그룹 채팅은 한 연결의 에이전트만 참여할 수 있습니다. 해당 에이전트가 실행되는 연결로 전환해 그룹을 시작하거나 이 연결의 에이전트로 새 그룹 채팅을 시작하세요. 이전 메시지는 새 그룹에 복사되지 않습니다.',
+    otherConnections: '다른 연결의 에이전트: {connections}',
+    peerJoinChanged:
+      '{name}이(가) 이 그룹 채팅에 참여할 수 없습니다. 그룹 채팅을 생성한 뒤 해당 컴퓨터의 에이전트 설정이 변경되었습니다. 이 에이전트를 포함하려면 새 그룹 채팅을 시작하세요.',
+    peerStartWithoutConfirm:
+      '다른 에이전트로 새 그룹 채팅을 시작합니다. 모든 에이전트가 참여하고 기존 그룹의 모든 멤버가 중지 및 접근 권한 해제를 확인한 뒤에만 기존 그룹이 종료됩니다. 어느 단계든 실패하면 두 그룹 채팅이 모두 유지됩니다. 이전 메시지는 복사되지 않습니다. 생성 후 이 작업을 다시 사용하면 또 다른 그룹 채팅이 생성됩니다.',
+    peerStartWithoutRetry: '새 그룹 채팅에서 이 에이전트들의 다시 시도를 사용하세요.',
+    peerTargetSetup: '{connection}은(는) 아직 다른 컴퓨터의 그룹 채팅에 참여할 에이전트를 실행할 수 없습니다. {reason}',
+    readTimedOut:
+      'Hermes가 제때 응답하지 않았습니다. 에이전트의 컴퓨터를 기다리고 있을 수 있습니다. 새로고침을 선택하여 다시 시도하세요.',
+    reasonAgentBlocked: '에이전트가 차단되었습니다',
+    reasonGatewayRestarted: '에이전트가 실행되는 기기의 Hermes가 재시작되었습니다',
+    reasonMemberUnavailable: '에이전트를 사용할 수 없습니다',
+    reasonPrepareFailed: '에이전트를 시작하지 못했습니다',
+    reasonRuntimeOffline: '에이전트가 오프라인 상태입니다',
+    reasonSlotWait: '실행 중인 에이전트가 너무 많습니다',
+    reasonTargetBusy: '에이전트가 작업 중입니다',
+    reasonTargetScope: '에이전트가 인증 정보에 접근하지 못했습니다',
+    sendRefused: 'Hermes가 이 메시지를 거부했습니다. 수정한 뒤 다시 보내세요.',
+    turnNoAnswer: '에이전트가 제때 응답하지 않았습니다'
+  },
+  cron: {
+    botChatTarget: bot => `${bot}의 채팅(에이전트가 응답)`,
+    detailDescription: '이 예약 작업의 실행 내용과 다음 실행 시점입니다.',
+    filterHint:
+      '이 에이전트에 예약 작업이 있지만 해당 에이전트의 태그가 지정된 작업이 없습니다. 예약 작업 이름을 "[bot:<name>] …" 형식으로 지정하여 여기에 표시하거나 아래 예약 작업에서 확인하세요.',
+    instructionNul: '예약 작업 지침에는 NUL(U+0000)을 포함할 수 없습니다.',
+    legacyUnsafe: '보안을 위해 일시 중지되었습니다. 이전 방식의 예약 작업을 삭제하고 다시 생성한 뒤 실행하세요.',
+    nameNul: '예약 작업 이름에는 NUL(U+0000)을 포함할 수 없습니다.',
+    needsRosterFirst: '이 에이전트가 먼저 목록에 표시되어야 합니다.',
+    staleNotice: '예약 작업을 새로고침하지 못했습니다. 마지막으로 확인한 목록을 표시합니다.',
+    untitled: '제목 없는 예약 작업'
+  },
+  crossGateway: {
+    gatewayPeer: (owner, local = false) =>
+      `${local ? '이 기기' : owner}에서 실행되며 이 Desktop을 닫아도 계속 작동합니다. 다른 컴퓨터의 에이전트에게는 텍스트만 전송합니다.`,
+    ownerCannotSeatPeers: place =>
+      `${place}의 Hermes는 아직 다른 컴퓨터의 에이전트를 참여시킬 수 없습니다. 해당 컴퓨터에서 Hermes를 업데이트하고 게이트웨이를 실행(hermes gateway run)한 뒤 다시 시도하세요.`,
+    peerGatewayChanged: place =>
+      `${place}에서 이 에이전트가 사용하던 것과 다른 Hermes가 실행 중입니다. 다시 연결한 뒤 시도하세요.`,
+    peerRouteMissing: '선택한 에이전트의 컴퓨터가 연결되어 있지 않습니다. 다시 연결한 뒤 시도하세요.',
+    pickBots: max => `에이전트를 2~${max}개 선택하세요.`,
+    selectionElsewhere: connection =>
+      `이 에이전트는 모두 ${connection}에 있습니다. 현재 연결의 에이전트를 추가하거나 ${connection}(으)로 전환하여 해당 에이전트들로 그룹을 시작하세요.`
+  },
+  editor: {
+    cloneFrom: '복제할 에이전트',
+    cloneFromOn: target => `복제할 에이전트(${target})`,
+    createBot: '에이전트 생성',
+    created: name => `“${name}” 추가 완료`,
+    createdOn: (name, target) => `${target}에 “${name}” 추가 완료`,
+    freshProfile: '새 에이전트(기본 제공 스킬 포함)',
+    fullConfigHint: '전체 설정을 사용하려면 최신 Hermes가 필요합니다. Hermes를 업데이트한 뒤 재시작하세요.',
+    gatewayDefault: '기기 기본값',
+    inheritLaunch: '상속(실행 에이전트)',
+    inheritedModel: '실행 에이전트에서 상속됨',
+    mcpHint:
+      '설정된 서버는 메인 에이전트에서 복사합니다. 연결 화면 또는 `hermes mcp add` 명령어로 서버를 추가하세요.',
+    nameFirstHint: '먼저 에이전트의 이름을 입력하세요. 이 탭을 열면 임시 에이전트를 생성하며 취소하면 폐기합니다.',
+    newerGateway: '기능 카탈로그를 사용하려면 최신 Hermes가 필요합니다. Hermes를 업데이트한 뒤 재시작하세요.',
+    noImageModel:
+      '사용할 수 있는 이미지 모델이 없습니다. 방금 활성화했거나 Hermes를 업데이트했다면 Hermes를 재시작하세요(Ctrl+K → Hermes 재시작).',
+    remoteHint: target =>
+      `에이전트는 ${target}에 생성되며 연결된 에이전트로 목록에 표시됩니다. 채팅은 해당 기기로 전달됩니다.`,
+    shareKeys: '메인 에이전트와 키 및 계정 공유',
+    shareKeysHint:
+      '로그인 정보는 메인 에이전트와 공유되며 복사되지 않으므로 토큰 갱신이 서로를 무효화하지 않습니다. 자체 로그인 정보가 있는 다른 에이전트에서 새 에이전트를 시작하면(복제 원본 또는 새 에이전트를 생성하는 이름 있는 에이전트) 해당 정보를 복사합니다. API 키는 어느 경우든 복사됩니다. 독립적으로 복사하려면 선택을 해제하세요. 복사할 수 없는 구독 로그인 정보는 메인 에이전트에서 읽습니다.',
+    shareKeysOn: target => `${target}의 기본 에이전트와 키 및 계정 공유`
+  },
+  group: {
+    disbandTitle: '그룹 채팅을 삭제할까요?',
+    disbandHint: group => `그룹 채팅 “${group}” 삭제`,
+    disbandLabel: group => `그룹 채팅 “${group}” 삭제`,
+    disbandAction: '그룹 채팅 삭제',
+    disbanding: '삭제 중…',
+    disbandDone: '그룹 채팅 삭제됨',
+    disbanded: group => `그룹 채팅 “${group}” 삭제 완료`,
+    disbandDescPrefix: '“',
+    disbandDescSuffix: () => '” 및 공유 채팅 기록을 삭제합니다. 에이전트와 개별 채팅은 유지됩니다.',
+    activityBot: '에이전트',
+    activitySlotWait: '시작하지 못함 — 실행 중인 에이전트가 너무 많습니다',
+    allHeldStatus: count => (count === 1 ? '에이전트가 일시 중지되었습니다' : `에이전트 ${count}개 모두 일시 중지되었습니다`),
+    attachHint: '파일 첨부 — 응답하는 모든 에이전트가 볼 수 있습니다',
+    composerPlaceholder: '메시지를 입력하세요 — 이 그룹 채팅의 모든 에이전트가 메시지를 볼 수 있습니다.',
+    createBotFirst: '아직 에이전트가 없습니다 — 먼저 에이전트를 생성하세요.',
+    noSeatableBots: '아직 여기에서 그룹 채팅에 참여할 수 있는 에이전트가 없습니다:',
+    cannotJoinHere: '다음 에이전트는 여기에서 그룹 채팅에 참여할 수 없습니다:',
+    nonePicked: '아직 선택한 에이전트가 없습니다',
+    unseatableHere:
+      '이 기기의 Hermes에서는 그룹 채팅에 참여할 수 없습니다 — 여기에서 제공되지 않거나 지원 종료 중입니다',
+    createDesc: max =>
+      `에이전트를 2~${max}개 선택하세요. 로컬 멤버 구성은 각 에이전트를 통해 동기화되며, 다른 컴퓨터의 에이전트는 이 그룹 채팅에만 멤버 구성이 저장됩니다.`,
+    created: (group, count) => `에이전트 ${count}개로 “${group}” 생성 완료`,
+    deleteDesc: group =>
+      `에이전트에서 “${group}”을(를) 제거하고 공유 그룹 채팅 기록을 삭제합니다. 에이전트와 개별 채팅은 유지됩니다.`,
+    dropToRoom: '여기에 놓아 첨부 · 응답하는 모든 에이전트가 볼 수 있습니다',
+    everyoneMeta: '그룹 채팅의 모든 에이전트',
+    holdReleaseHint: '일시 중지된 에이전트를 멘션하거나 @all resume을 보내 재개하세요.',
+    manageDesc: '에이전트는 여러 그룹 채팅에 참여할 수 있습니다. 멤버 구성은 모든 기기에 동기화됩니다.',
+    manageMembersDesc: (max, group) =>
+      `“${group}”의 에이전트를 2~${max}개 선택하세요. 그룹 채팅, 기록 및 멤버 세션은 그대로 유지됩니다.`,
+    memberCount: count => `에이전트 ${count}개`,
+    memberSizeError: max => `그룹 채팅에는 에이전트가 2~${max}개 필요합니다`,
+    mentionBot: '이 그룹 채팅의 에이전트',
+    needsYourInput: '이 그룹 채팅의 에이전트가 사용자 입력을 기다립니다',
+    noBots: '이 그룹 채팅에 에이전트가 없습니다',
+    noBotsMatch: query => `“${query}”에 일치하는 에이전트가 없습니다`,
+    noMembersToSend: group =>
+      `${group}에 메시지를 받을 멤버가 없습니다 — 에이전트를 추가하거나 멤버를 불러오는 중이라면 그룹 채팅을 다시 여세요.`,
+    searchToAdd: '추가할 에이전트 검색',
+    searchToAddPlaceholder: '추가할 에이전트 검색…',
+    sendRouteRequired: '이 그룹 채팅에 전송하려면 연결, 에이전트 및 그룹 채팅 ID가 필요합니다',
+    slashCommandsUnsupported:
+      '그룹 채팅에서는 슬래시 명령어를 지원하지 않습니다. 사용하려면 개별 에이전트 채팅을 여세요.'
+  },
+  roster: {
+    allGateways: '모든 기기',
+    allHidden: '모든 에이전트가 숨겨져 있습니다',
+    botsAndGroups: '에이전트 및 그룹 채팅',
+    botsOnly: '에이전트만',
+    currentGateway: '현재 기기',
+    emptyDesc: '첫 번째 에이전트를 생성하세요.',
+    emptyTitle: '아직 에이전트가 없습니다',
+    gatewayRemoved: '기기 제거됨',
+    newBotOrGroup: '새 에이전트 또는 그룹 채팅',
+    noHiddenMatch: '이 필터에 일치하는 숨겨진 에이전트가 없습니다.',
+    noMatchFilters: '이 필터에 일치하는 에이전트나 그룹 채팅이 없습니다.',
+    noMatchFiltersOn: gateway => `${gateway}에서 이 필터에 일치하는 에이전트나 그룹 채팅이 없습니다`,
+    noMatchQuery: query => `“${query}”에 일치하는 에이전트나 그룹 채팅이 없습니다`,
+    noMatchQueryOn: (query, gateway) => `${gateway}에서 “${query}”에 일치하는 에이전트나 그룹 채팅이 없습니다`,
+    rosterUnavailable: reason =>
+      `목록을 사용할 수 없습니다: ${reason}. Hermes가 profiles.list를 지원하지 않는 이전 버전이면 Hermes를 업데이트하고 재시작하세요.`,
+    search: '에이전트 및 그룹 채팅 검색',
+    searchPlaceholder: '에이전트 및 그룹 채팅 검색…',
+    showHidden: '숨겨진 에이전트 표시',
+    title: '에이전트',
+    waitingForGateway:
+      '기기 연결 대기 중… (원격 기기는 몇 초 걸릴 수 있으며 자동으로 다시 시도합니다)'
+  },
+  screen: {
+    holderAgent: '에이전트',
+    agentControls: '에이전트가 제어 중',
+    autoOpenMenu: '화면 자동으로 열기',
+    imageSwitchBody: (current, target) =>
+      `샌드박스는 아직 데스크톱이 없는 ${current} 이미지로 실행 중입니다. ${target}(으)로 전환하면 에이전트가 다음에 터미널을 사용할 때 컨테이너를 다시 생성합니다. /root와 /workspace의 파일은 이 기기에 유지되며 컨테이너 내부에 설치한 패키지는 필요할 때 다시 설치됩니다.`,
+    installHint: 'Hermes가 실행되는 사용자 계정으로 해당 기기에서 실행합니다. Hermes를 통해 sudo 비밀번호를 한 번 요청합니다.',
+    managedNotIncludedBody:
+      'Hermes Cloud는 메모리가 8GB 이상인 에이전트에 화면 기능을 제공합니다. 메모리가 더 적은 에이전트에는 설치할 수 없습니다.',
+    managedNotIncludedTitle: '이 에이전트에는 화면 기능이 포함되어 있지 않습니다',
+    needsHttps:
+      '에이전트 화면에는 보안 연결이 필요합니다. HTTPS 또는 127.0.0.1로 연결하는 SSH 터널을 통해 Webapp을 열어 화면을 확인하세요.',
+    noPackageManager: '해당 기기에서 지원하는 패키지 관리자(apt, dnf, pacman)를 찾지 못했습니다.',
+    notInstalledBody: '이 에이전트에 화면을 제공하려면 해당 기기에 TigerVNC 및 Xfce 핵심 패키지가 필요합니다. 해당 기기에서 실행하세요:',
+    openNeedsUpdate: '에이전트 화면을 열려면 Hermes Desktop을 업데이트하세요.',
+    portalUnavailable: '화면을 사용하려면 에이전트의 Hermes를 업데이트하세요',
+    portalWatching: '실시간 · 에이전트 제어 중',
+    stoppedBody: '이 에이전트의 데스크톱을 시작하여 작업을 지켜보고 필요한 경우 제어권을 가져오세요.',
+    unsupportedBody: '에이전트 화면은 Linux 기기에서 실행됩니다. 이 에이전트는 기기 자체의 화면을 사용합니다.',
+    unsupportedTitle: '이 호스트에서는 에이전트 화면을 사용할 수 없습니다'
+  },
+  sections: {
+    deleted: (name, count) =>
+      count === 0
+        ? `“${name}” 삭제 완료`
+        : `“${name}” 삭제 완료 — 에이전트 ${count}개를 미분류로 이동했습니다`,
+    emptyHint: '에이전트를 여기에 끌어 놓으세요',
+    headingTip: '에이전트를 여기에 놓기 · 두 번 클릭하여 이름 변경'
+  }
+}
+
 export const BOTS_REDESIGN_WORDING: PluginLocaleBundles = {
   en,
+  ko,
   ja,
   zh,
   'zh-hant': zhHant,

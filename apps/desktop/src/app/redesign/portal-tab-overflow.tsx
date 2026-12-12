@@ -1,6 +1,7 @@
 import { useStore } from '@nanostores/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
+import { useKoreanUi } from '@/i18n/use-korean-ui'
 import { toggleTerminalPane } from '@/app/right-sidebar/terminal/reveal-focus'
 import { toggleLayoutEditMode } from '@/components/pane-shell/edit-mode'
 import { $paneVisible, activateTreePane, closeTabPane, revealTreePane } from '@/components/pane-shell/tree/store'
@@ -50,6 +51,7 @@ export function PortalTabOverflowChip({
   searchable = false,
   tabs
 }: PortalTabOverflowChipProps) {
+  const ko = useKoreanUi()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [highlight, setHighlight] = useState(0)
@@ -126,10 +128,10 @@ export function PortalTabOverflowChip({
           <div className="portal-tab-overflow-search">
             <Codicon name="search" size="0.75rem" />
             <input
-              aria-label={`Search ${tabs.length} tabs`}
+              aria-label={ko ? `탭 ${tabs.length}개 검색` : `Search ${tabs.length} tabs`}
               onChange={event => setQuery(event.target.value)}
               onKeyDown={event => event.stopPropagation()}
-              placeholder={`Search ${tabs.length} tabs`}
+              placeholder={ko ? `탭 ${tabs.length}개 검색` : `Search ${tabs.length} tabs`}
               ref={inputRef}
               type="text"
               value={query}
@@ -160,7 +162,7 @@ export function PortalTabOverflowChip({
                 </span>
                 {entry.closeable && entry.onClose && (
                   <button
-                    aria-label={`Close ${entry.label}`}
+                    aria-label={ko ? `${entry.label} 닫기` : `Close ${entry.label}`}
                     className="portal-tab-overflow-close"
                     onClick={event => {
                       event.stopPropagation()
@@ -186,7 +188,7 @@ export function PortalTabOverflowChip({
               }}
               type="button"
             >
-              Close all
+              {ko ? '모두 닫기' : 'Close all'}
             </button>
           </>
         )}
@@ -259,7 +261,8 @@ export function PortalPanelNewTabButton({ floating = false }: { floating?: boole
 /** Engineer-mode `+` button at the far right of the side panel tab row (Figma J4: "Open in this panel").
  *  `shownPanes` are the panel's tabs: whether one is a Browser decides what "Browser" means here. */
 export function PortalPanelAddToolMenu({ groupId, shownPanes }: { groupId: string; shownPanes: readonly string[] }) {
-  const { t } = useI18n()
+  const { locale, t } = useI18n()
+  const openInPanel = locale === 'ko' ? '이 패널에서 열기' : 'Open in this panel'
   const filesOpen = useStore($paneVisible('files'))
   const reviewOpen = useStore($paneVisible('review'))
   const terminalOpen = useStore($paneVisible('terminal'))
@@ -296,7 +299,7 @@ export function PortalPanelAddToolMenu({ groupId, shownPanes }: { groupId: strin
     {
       icon: 'globe',
       id: 'browser',
-      label: 'Browser',
+      label: locale === 'ko' ? '브라우저' : 'Browser',
       open: browserOpen,
       // With a Browser already a tab in this panel, in front or behind
       // Overview, this is the panel's way to a SECOND page (fronting the one
@@ -321,10 +324,10 @@ export function PortalPanelAddToolMenu({ groupId, shownPanes }: { groupId: strin
 
   return (
     <DropdownMenu>
-      <Tip label="Open in this panel" placement="toolbar">
+      <Tip label={openInPanel} placement="toolbar">
         <DropdownMenuTrigger asChild>
           <Button
-            aria-label="Open in this panel"
+            aria-label={openInPanel}
             className="portal-panel-add-tool [-webkit-app-region:no-drag]"
             data-slot="portal-panel-add-tool"
             onPointerDown={event => event.stopPropagation()}
@@ -337,7 +340,7 @@ export function PortalPanelAddToolMenu({ groupId, shownPanes }: { groupId: strin
         </DropdownMenuTrigger>
       </Tip>
       <DropdownMenuContent align="end" className="portal-panel-add-menu" sideOffset={6}>
-        <DropdownMenuLabel className="normal-case tracking-normal">Open in this panel</DropdownMenuLabel>
+        <DropdownMenuLabel className="normal-case tracking-normal">{openInPanel}</DropdownMenuLabel>
         {tools.map(tool => (
           <DropdownMenuItem key={tool.id} onSelect={tool.onSelect}>
             <Codicon name={tool.icon} size="0.875rem" />
@@ -352,16 +355,17 @@ export function PortalPanelAddToolMenu({ groupId, shownPanes }: { groupId: strin
 
 /** Engineer-mode `⋮` More menu right next to `+` in the side panel tab row (Figma 2366:20758). */
 export function PortalPanelMoreMenu({ shownPanes }: { shownPanes: readonly string[] }) {
-  const { t } = useI18n()
+  const { locale, t } = useI18n()
+  const morePanelActions = locale === 'ko' ? '패널 추가 옵션' : 'More panel actions'
   const compact = useStore($widthClass) === 'compact'
   const closeable = shownPanes.filter(id => id !== OVERVIEW_PANE_ID)
 
   return (
     <DropdownMenu>
-      <Tip label="More panel actions" placement="toolbar">
+      <Tip label={morePanelActions} placement="toolbar">
         <DropdownMenuTrigger asChild>
           <Button
-            aria-label="More panel actions"
+            aria-label={morePanelActions}
             className="portal-panel-more-tool [-webkit-app-region:no-drag]"
             data-slot="portal-panel-more-tool"
             onPointerDown={event => event.stopPropagation()}
@@ -381,7 +385,7 @@ export function PortalPanelMoreMenu({ shownPanes }: { shownPanes: readonly strin
         {closeable.length > 0 && (
           <DropdownMenuItem onSelect={() => closeable.forEach(id => closeTabPane(id))}>
             <Codicon name="close-all" size="0.875rem" />
-            <span>Close tool tabs</span>
+            <span>{locale === 'ko' ? '도구 탭 닫기' : 'Close tool tabs'}</span>
           </DropdownMenuItem>
         )}
         {!compact && (

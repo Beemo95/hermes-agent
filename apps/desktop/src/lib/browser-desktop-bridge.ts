@@ -290,6 +290,9 @@ export function installBrowserDesktopBridge(): boolean {
             error: shellCopy({
               classic: 'A chat on another gateway opens in this tab, not in a new window.',
               redesign: 'A chat on another machine opens in this tab, not in a new window.'
+            }, {
+              classic: '다른 게이트웨이의 채팅은 새 창이 아닌 현재 탭에서 열립니다.',
+              redesign: '다른 기기의 채팅은 새 창이 아닌 현재 탭에서 열립니다.'
             }),
             ok: false
           }

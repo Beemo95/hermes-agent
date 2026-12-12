@@ -23,6 +23,7 @@ import {
 } from 'react'
 import { defaultRemarkPlugins } from 'streamdown'
 
+import { useKoreanUi } from '@/i18n/use-korean-ui'
 import { ExpandableBlock } from '@/components/chat/expandable-block'
 import {
   MediaPlaybackAttachment,
@@ -425,6 +426,7 @@ function MarkdownImageContent({
   style,
   ...props
 }: ComponentProps<'img'>) {
+  const ko = useKoreanUi()
   const rawSrc = typeof src === 'string' ? src : ''
   const image = useMediaImage(rawSrc, COLD_IMAGE_RATIO, validImageDimensions(width, height))
   const { open, openFailed } = useOpenMediaFile(rawSrc)
@@ -439,9 +441,9 @@ function MarkdownImageContent({
   if (image.failed) {
     return (
       <span className="my-2 block text-sm text-muted-foreground" data-slot="aui_markdown-image">
-        Couldn&apos;t load {name}.{' '}
+        {ko ? `이미지를 불러오지 못했어요: ${name}` : `Couldn't load ${name}.`}{' '}
         <button className="ref font-medium text-foreground" onClick={open} type="button">
-          Open image
+          {ko ? '이미지 열기' : 'Open image'}
         </button>
         {openFailed && <OpenMediaFailedNote name={name} />}
       </span>

@@ -20,6 +20,7 @@ import { atom, computed } from 'nanostores'
 import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react'
 
+import { koreanCopy } from '@/lib/shell-copy'
 import { useGatewayRequest } from '@/app/gateway/hooks/use-gateway-request'
 import { useModelControls } from '@/app/session/hooks/use-model-controls'
 import { blobToDataUrl } from '@/app/session/hooks/use-prompt-actions/utils'
@@ -120,10 +121,10 @@ export function sessionTileResumeFailure(
   }
 
   if (durableSessionFound) {
-    return 'Session is still available — retry resuming it.'
+    return koreanCopy('Session is still available — retry resuming it.', '세션은 아직 남아 있습니다. 다시 열어 이어서 작업하세요.')
   }
 
-  return 'Session unavailable — you can retry resuming it.'
+  return koreanCopy('Session unavailable — you can retry resuming it.', '현재 세션을 사용할 수 없습니다. 잠시 후 다시 시도하세요.')
 }
 
 /** True when a persisted tile's owner is a different backend than the one that

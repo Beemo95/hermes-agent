@@ -258,7 +258,10 @@ export function buildGatewayLogItems(lines: readonly string[]): readonly Statusb
         className: 'text-muted-foreground',
         disabled: true,
         id: 'gateway-log-empty',
-        label: shellCopy({ classic: 'No recent gateway log lines', redesign: 'No recent Hermes service log lines' })
+        label: shellCopy(
+          { classic: 'No recent gateway log lines', redesign: 'No recent Hermes service log lines' },
+          { classic: '최근 게이트웨이 로그가 없습니다', redesign: '최근 Hermes 서비스 로그가 없습니다' }
+        )
       }
     ]
   }

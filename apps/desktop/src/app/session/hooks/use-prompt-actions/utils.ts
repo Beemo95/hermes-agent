@@ -7,7 +7,7 @@ import { isReadFileErrorResult } from '@/lib/desktop-fs'
 import { type CommandsCatalogLike, filterDesktopCommandsCatalog } from '@/lib/desktop-slash-commands'
 import type { ErrorSurface } from '@/lib/error-surface'
 import { isProviderSetupErrorMessage } from '@/lib/provider-setup-errors'
-import { shellCopy } from '@/lib/shell-copy'
+import { koreanCopy, shellCopy } from '@/lib/shell-copy'
 import type { ComposerAttachment } from '@/store/composer'
 
 import { registerRecoveredRuntime, singleFlightSessionResume, takeRecoveredRuntime } from './single-flight-resume'
@@ -573,12 +573,17 @@ export function friendlyRemoteAttachError(err: unknown, label: string): Error {
   }
 
   const limitBytes = Number(message.match(/limit (\d+) bytes/)?.[1])
-  const cap = Number.isFinite(limitBytes) && limitBytes > 0 ? ` (max ${Math.floor(limitBytes / (1024 * 1024))} MB)` : ''
+  const cap = Number.isFinite(limitBytes) && limitBytes > 0
+    ? koreanCopy(` (max ${Math.floor(limitBytes / (1024 * 1024))} MB)`, ` (최대 ${Math.floor(limitBytes / (1024 * 1024))}MB)`)
+    : ''
 
   return new Error(
     shellCopy({
       classic: `${label} is too large to upload to the remote gateway${cap}.`,
       redesign: `${label} is too large to upload to the remote machine${cap}.`
+    }, {
+      classic: `${label} 파일이 너무 커서 원격 게이트웨이에 업로드할 수 없습니다${cap}.`,
+      redesign: `${label} 파일이 너무 커서 원격 기기에 업로드할 수 없습니다${cap}.`
     })
   )
 }

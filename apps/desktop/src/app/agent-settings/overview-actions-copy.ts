@@ -2,6 +2,15 @@ import { isBundledLocale, useI18n } from '@/i18n'
 import type { BundledLocale } from '@/i18n/types'
 
 const copy = {
+  ko: {
+    disconnectedTitle: '{name}: 연결 끊김',
+    disconnectedHelp: '다시 연결할 때까지 이곳에서 보낸 메시지는 해당 에이전트에 전달되지 않습니다.',
+    duplicate: '에이전트 복제',
+    setDefault: '기본 에이전트로 설정',
+    openInNewWindow: '새 창에서 에이전트 열기',
+    copyPath: '에이전트 폴더 경로 복사',
+    defaultUnavailable: '이 앱에서는 해당 기기의 기본 에이전트를 설정할 수 없습니다.'
+  },
   en: {
     disconnectedTitle: '{name} is disconnected',
     disconnectedHelp: 'Messages sent there won’t reach this agent until you reconnect.',
@@ -85,10 +94,10 @@ const copy = {
     copyPath: 'نسخ مسار مجلد الوكيل',
     defaultUnavailable: 'تعيين وكيل افتراضي غير متاح لهذا الجهاز في هذا التطبيق.'
   }
-} satisfies Record<BundledLocale, Record<string, string>>
+} satisfies Record<BundledLocale | 'ko', Record<string, string>>
 
 export function useOverviewActionsCopy() {
   const { locale } = useI18n()
 
-  return isBundledLocale(locale) ? copy[locale] : copy.en
+  return locale === 'ko' || isBundledLocale(locale) ? copy[locale] : copy.en
 }

@@ -6,6 +6,7 @@ import {
   OVERVIEW_STATUS_LABELS,
   OVERVIEW_STATUS_PRIORITY,
   overviewStatus,
+  overviewStatusLabel,
   type OverviewStatusInputs,
   useDebouncedOverviewStatus
 } from './overview-status'
@@ -20,6 +21,13 @@ const quiet: OverviewStatusInputs = {
 }
 
 describe('overviewStatus', () => {
+  it('localizes all seven statuses without changing the state identifiers', () => {
+    expect(Object.keys(OVERVIEW_STATUS_LABELS).map(status =>
+      overviewStatusLabel(status as keyof typeof OVERVIEW_STATUS_LABELS, 'ko')
+    )).toEqual(['백그라운드에서 실행 중', '사용자 확인 필요', '오프라인', '준비됨', '계속 작업 중', '생각 중', '작업 중'])
+    expect(overviewStatusLabel('ready', 'en')).toBe('Ready')
+  })
+
   it('shows Ready when nothing is running', () => {
     expect(overviewStatus(quiet)).toBe('ready')
     expect(OVERVIEW_STATUS_LABELS.ready).toBe('Ready')
