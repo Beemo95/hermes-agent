@@ -40,6 +40,7 @@ import {
   viewerHash
 } from './screen-connection'
 import { ScreenNotInstalled } from './screen-install'
+import { ScreenKeyboard } from './screen-keyboard'
 import {
   $screenState,
   beginScreenStatusRequest,
@@ -61,6 +62,7 @@ type RfbLike = {
   addEventListener: (type: string, handler: (event: { detail?: { clean?: boolean; reason?: string } }) => void) => void
   disconnect: () => void
   focus: () => void
+  sendKey: (keysym: number) => void
   clipboardPasteFrom: (text: string) => void
 }
 
@@ -586,10 +588,32 @@ export function BotScreenPane({ bot }: { bot: RosterRow }) {
   }
 
   const humanOther = lease?.holder === 'human' && !iHold
+  const touchBrowser =
+    document.documentElement.dataset.hermesDesktopHost === 'browser' &&
+    (navigator.maxTouchPoints > 0 || window.matchMedia?.('(pointer: coarse)').matches)
+  const showKeyboard = touchBrowser && iHold && viewer !== null
+  // Recheck the store before every input, even before React commits a lease loss or viewer change.
+  const keyboardClient = () => {
+    const current = screenStateFor($screenState.get(), bot)
+    const client = rfb.current
+
+    return !busy &&
+      conn === 'live' &&
+      client &&
+      !client.viewOnly &&
+      current?.status?.running &&
+      current.viewer?.id === viewer?.id &&
+      leaseHeldBy(current.lease ?? current.status.lease, current.viewer)
+      ? client
+      : null
+  }
 
   return (
     <div className="flex h-full min-h-0 flex-col" data-slot="bot-screen-pane">
-      <div className="flex items-center gap-2 border-b px-3 py-1.5 text-xs" data-slot="bot-screen-header">
+      <div
+        className={`flex items-center gap-2 border-b px-3 py-1.5 text-xs${showKeyboard ? ' flex-wrap' : ''}`}
+        data-slot="bot-screen-header"
+      >
         <Codicon name="device-desktop" />
         <span className="font-medium" data-slot="bot-screen-title">
           {t.screen.title}
@@ -644,6 +668,19 @@ export function BotScreenPane({ bot }: { bot: RosterRow }) {
             </Button>
           </>
         )}
+        {showKeyboard ? (
+          <ScreenKeyboard
+            disabled={busy || conn !== 'live'}
+            key={viewer.id}
+            label={t.screen.openKeyboard}
+            paste={text => {
+              if (text && text.length <= MAX_PASTE_CUT_TEXT) {
+                keyboardClient()?.clipboardPasteFrom(text)
+              }
+            }}
+            send={keysym => keyboardClient()?.sendKey(keysym)}
+          />
+        ) : null}
         <Tip label={t.screen.reconnect}>
           <Button
             aria-label={t.screen.reconnect}

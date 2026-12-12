@@ -5,7 +5,7 @@
  * a watch-only stream, and never via polling.
  */
 
-import { fireEvent, render, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
@@ -14,7 +14,14 @@ import type * as ScreenConnection from './screen-connection'
 import type { RosterRow } from './types'
 
 const rfbs = vi.hoisted(
-  () => [] as Array<{ target: HTMLElement; viewOnly: boolean; clipboardPasteFrom: (text: string) => void }>
+  () =>
+    [] as Array<{
+      target: HTMLElement
+      viewOnly: boolean
+      sendKey: ReturnType<typeof vi.fn>
+      loseConnection: () => void
+      clipboardPasteFrom: (text: string) => void
+    }>
 )
 
 vi.mock('@hermes/plugin-sdk', async () => {
@@ -48,6 +55,7 @@ vi.mock('./i18n', () => ({
       handBack: 'Hand back',
       takeOver: 'Take over',
       reconnect: 'Reconnect',
+      openKeyboard: '키보드 열기',
       streamLost: 'Stream lost'
     }
   })
@@ -61,6 +69,8 @@ vi.mock('./screen-connection', async importActual => ({
 vi.mock('@novnc/novnc', () => ({
   default: class {
     viewOnly = true
+    loseConnection: () => void = () => {}
+    sendKey = vi.fn()
     clipboardPasteFrom = vi.fn()
     constructor(target: HTMLElement) {
       rfbs.push(this as never)
@@ -69,6 +79,8 @@ vi.mock('@novnc/novnc', () => ({
     addEventListener(type: string, callback: (event: { detail?: unknown }) => void) {
       if (type === 'connect') {
         queueMicrotask(() => callback({}))
+      } else if (type === 'disconnect') {
+        this.loseConnection = () => callback({ detail: { clean: false } })
       }
     }
     disconnect() {}
@@ -78,7 +90,7 @@ vi.mock('@novnc/novnc', () => ({
 
 import { displayRequest } from './screen-connection'
 import { BotScreenPane } from './screen-pane'
-import { $screenState } from './screen-state'
+import { $screenState, setScreenLease } from './screen-state'
 
 const bot: RosterRow = { name: 'default' }
 
@@ -155,5 +167,97 @@ it("drops a paste over the bridge's 256 KiB cut-text cap instead of forwarding i
   fireEvent.paste(rfbs[0].target, { clipboardData: { getData: () => oversized } })
 
   expect(rfbs[0].clipboardPasteFrom).not.toHaveBeenCalled()
+  view.unmount()
+})
+
+function enableTouchWebapp() {
+  document.documentElement.dataset.hermesDesktopHost = 'browser'
+  vi.stubGlobal('matchMedia', () => ({ matches: true }))
+}
+
+afterEach(() => {
+  delete document.documentElement.dataset.hermesDesktopHost
+})
+
+it('focuses the touch keyboard synchronously and forwards only committed text and editing keys', async () => {
+  enableTouchWebapp()
+  const view = render(<BotScreenPane bot={bot} />)
+  const button = await view.findByRole('button', { name: '키보드 열기' })
+
+  await waitFor(() => expect(button.hasAttribute('disabled')).toBe(false))
+  fireEvent.click(button)
+  const field = view.getByRole('textbox', { name: '키보드 열기' })
+
+  expect(document.activeElement).toBe(field)
+  fireEvent.paste(field, { clipboardData: { getData: () => 'touch-paste' } })
+  expect(rfbs[0].clipboardPasteFrom).toHaveBeenCalledWith('touch-paste')
+  fireEvent.compositionStart(field)
+  fireEvent.input(field, { data: 'ㅎ', inputType: 'insertCompositionText', isComposing: true })
+  fireEvent.input(field, { data: '한', inputType: 'insertCompositionText' })
+  fireEvent.keyDown(field, { key: 'Enter', isComposing: true })
+  expect(rfbs[0].sendKey).not.toHaveBeenCalled()
+  fireEvent.compositionEnd(field, { data: '한' })
+  fireEvent.input(field, { data: '한', inputType: 'insertText' })
+  fireEvent.input(field, { data: 'a😀', inputType: 'insertText' })
+  fireEvent.input(field, { inputType: 'deleteContentBackward' })
+  fireEvent.input(field, { inputType: 'insertLineBreak' })
+  fireEvent.keyDown(field, { key: 'Backspace' })
+  fireEvent.keyDown(field, { key: 'Enter' })
+  expect(rfbs[0].sendKey.mock.calls.flat()).toEqual([0x0100d55c, 97, 0x0101f600, 0xff08, 0xff0d, 0xff08, 0xff0d])
+
+  fireEvent.compositionStart(field)
+  act(() => {
+    setScreenLease(bot, { ...status.lease!, viewer_hash: 'someone-else', epoch: 2 })
+    fireEvent.compositionEnd(field, { data: '가' })
+  })
+  expect(rfbs[0].sendKey).toHaveBeenCalledTimes(7)
+  expect(view.queryByRole('button', { name: '키보드 열기' })).toBeNull()
+  expect(field.isConnected).toBe(false)
+  view.unmount()
+})
+
+it('does not offer the touch keyboard to a watch-only viewer', async () => {
+  enableTouchWebapp()
+  vi.mocked(displayRequest).mockResolvedValue({
+    ...status,
+    lease: { ...status.lease, viewer_hash: 'someone-else' },
+    ticket: 'test-ticket',
+    viewer_id: 'this-viewer'
+  })
+  const view = render(<BotScreenPane bot={bot} />)
+
+  await waitFor(() => expect(rfbs).toHaveLength(1))
+  expect(view.queryByRole('button', { name: '키보드 열기' })).toBeNull()
+  expect(view.queryByRole('textbox')).toBeNull()
+  view.unmount()
+})
+
+it('drops an unfinished composition on disconnect and disables the keyboard', async () => {
+  enableTouchWebapp()
+  const view = render(<BotScreenPane bot={bot} />)
+  const button = await view.findByRole('button', { name: '키보드 열기' })
+
+  await waitFor(() => expect(button.hasAttribute('disabled')).toBe(false))
+  fireEvent.click(button)
+  const field = view.getByRole('textbox', { name: '키보드 열기' })
+
+  fireEvent.compositionStart(field)
+  act(() => {
+    rfbs[0].loseConnection()
+    fireEvent.compositionEnd(field, { data: '한' })
+  })
+  expect(button.hasAttribute('disabled')).toBe(true)
+  expect(rfbs[0].sendKey).not.toHaveBeenCalled()
+  view.unmount()
+})
+
+it('keeps the original desktop controls even on touch-capable Electron', async () => {
+  enableTouchWebapp()
+  document.documentElement.dataset.hermesDesktopHost = 'electron'
+  const view = render(<BotScreenPane bot={bot} />)
+
+  await waitFor(() => expect(rfbs[0].viewOnly).toBe(false))
+  expect(view.queryByRole('button', { name: '키보드 열기' })).toBeNull()
+  expect(view.queryByRole('textbox')).toBeNull()
   view.unmount()
 })
