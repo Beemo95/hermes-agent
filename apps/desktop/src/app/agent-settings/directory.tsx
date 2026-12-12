@@ -30,6 +30,7 @@ import { AgentSectionSubmenu, CONTEXT_AGENT_MENU_KIT } from '../chat/sidebar/por
 import { useBotModeLoaded } from '../chat/sidebar/simplified-bot-chat-row'
 import { useFleetRoster } from '../chat/sidebar/use-fleet-roster'
 import { type SimplifiedAgent, useSimplifiedAgents, useSimplifiedOwner } from '../chat/sidebar/use-simplified-agents'
+import { OverlayInlineNavActions } from '../overlays/overlay-view'
 import { usePageFrameCopy } from '../overlays/page-frame-copy'
 import { AgentsFrameFallback } from '../overlays/page-frame-fallback'
 import { PageSidebarCaption, PageSidebarList, PageSidebarPanel, PageSidebarRow } from '../overlays/page-sidebar'
@@ -383,7 +384,9 @@ export function AgentDirectory({ onClose }: { onClose: () => void }) {
 
   const headerActions = (
     <div className="flex flex-wrap items-center gap-3">
-      <NewSectionButton />
+      <OverlayInlineNavActions>
+        <NewSectionButton />
+      </OverlayInlineNavActions>
       <Button
         onClick={() => void import('@/store/profile-share').then(mod => mod.runImportProfileFlow())}
         variant="secondary"
@@ -397,7 +400,7 @@ export function AgentDirectory({ onClose }: { onClose: () => void }) {
 
   if (failed) {
     return (
-      <Panel contentClassName="agent-directory page-stage" hideClose onClose={onClose}>
+      <Panel contentClassName="agent-directory page-stage" hideClose inlineNav onClose={onClose}>
         <PageHeader
           actions={headerActions}
           className="agent-directory-header"
@@ -419,7 +422,7 @@ export function AgentDirectory({ onClose }: { onClose: () => void }) {
   const visible = agents.filter(agent => `${agent.label} ${agent.gateway}`.toLocaleLowerCase().includes(needle))
 
   return (
-    <Panel contentClassName="agent-directory page-stage" hideClose onClose={onClose}>
+    <Panel contentClassName="agent-directory page-stage" hideClose inlineNav onClose={onClose}>
       <div className="agent-directory-scroll" data-scrolls="">
         <PageHeader
           actions={headerActions}

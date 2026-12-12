@@ -1,5 +1,13 @@
 import { useStore } from '@nanostores/react'
-import { createContext, type CSSProperties, type ReactNode, useContext, useEffect, useLayoutEffect, useRef } from 'react'
+import {
+  createContext,
+  type CSSProperties,
+  type ReactNode,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef
+} from 'react'
 
 import { useNativeWindowControlsReserve } from '@/app/shell/hooks/use-window-controls-overlay-width'
 import { $openSheet, toggleShellSheet } from '@/app/shell/shell-sheet'
@@ -18,6 +26,7 @@ import { $pageHasSidebar } from './page-sidebar'
 /** True when an OverlayView-backed page (Routines, Agents, Settings) is mounted inside a split
  *  route tile rather than covering the full viewport. */
 export const RouteTileContext = createContext(false)
+const OverlayInlineNavContext = createContext(false)
 
 // Shared top clearance for overlay content that sits *beside* the floating
 // close button (which is absolute at `0.1875rem + titlebar/2`, -translate-y-1/2,
@@ -86,6 +95,8 @@ interface OverlayViewProps {
   headerContent?: ReactNode
   /** Top-level rail pages (e.g. Routines) omit the floating top-right close button in Portal shell. */
   hideClose?: boolean
+  /** The page supplies the compact menu beside one of its own actions. */
+  inlineNav?: boolean
   rootClassName?: string
   /** Controls rendered on the close button's row, to its left. They ride the
    *  titlebar strip, so keep them titlebar-sized and quiet. */
@@ -129,19 +140,7 @@ function ClassicOverlayTitlebar({
   )
 }
 
-function PortalOverlayChrome({
-  closeLabel,
-  edgeBadge,
-  hideClose = false,
-  onClose,
-  titlebarActions
-}: {
-  closeLabel: string
-  edgeBadge?: ReactNode
-  hideClose?: boolean
-  onClose: () => void
-  titlebarActions?: ReactNode
-}) {
+function PortalOverlayNavButton() {
   const { t } = useI18n()
   const hasSidebar = useStore($pageHasSidebar)
   const openSheet = useStore($openSheet)
@@ -149,22 +148,60 @@ function PortalOverlayChrome({
   const sheetOpen = openSheet === targetSheet
 
   return (
+    <Button
+      aria-expanded={sheetOpen}
+      aria-label={sheetOpen ? t.titlebar.hideSidebar : t.titlebar.showSidebar}
+      className="portal-chrome-button shrink-0 sm:hidden [-webkit-app-region:no-drag]"
+      data-slot="overlay-nav-toggle"
+      onClick={() => toggleShellSheet(targetSheet)}
+      size="icon-titlebar"
+      type="button"
+      variant="ghost"
+    >
+      <TitlebarIcon name={sheetOpen ? 'layout-sidebar-left' : 'layout-sidebar-left-off'} />
+    </Button>
+  )
+}
+
+/** Keep the compact menu and its adjacent action together when the action bar wraps. */
+export function OverlayInlineNavActions({ children }: { children: ReactNode }) {
+  const inline = useContext(OverlayInlineNavContext)
+
+  if (!inline) {
+    return children
+  }
+
+  return (
+    <div className="inline-flex items-center gap-2 sm:contents" data-slot="overlay-inline-nav-actions">
+      <PortalOverlayNavButton />
+      {children}
+    </div>
+  )
+}
+
+function PortalOverlayChrome({
+  closeLabel,
+  edgeBadge,
+  hideClose = false,
+  inlineNav,
+  onClose,
+  titlebarActions
+}: {
+  closeLabel: string
+  edgeBadge?: ReactNode
+  hideClose?: boolean
+  inlineNav: boolean
+  onClose: () => void
+  titlebarActions?: ReactNode
+}) {
+  return (
     <>
       <ShellSheetScrim />
-      <div className="pointer-events-auto absolute start-[var(--portal-space-tight)] top-[var(--portal-space-tight)] z-20 flex items-center sm:hidden [-webkit-app-region:no-drag] rtl:start-[max(var(--portal-space-tight),var(--window-controls-right,0px))]">
-        <Button
-          aria-expanded={sheetOpen}
-          aria-label={sheetOpen ? t.titlebar.hideSidebar : t.titlebar.showSidebar}
-          className="portal-chrome-button"
-          data-slot="overlay-nav-toggle"
-          onClick={() => toggleShellSheet(targetSheet)}
-          size="icon-titlebar"
-          type="button"
-          variant="ghost"
-        >
-          <TitlebarIcon name={sheetOpen ? 'layout-sidebar-left' : 'layout-sidebar-left-off'} />
-        </Button>
-      </div>
+      {!inlineNav && (
+        <div className="pointer-events-auto absolute start-[var(--portal-space-tight)] top-[var(--portal-space-tight)] z-20 flex items-center sm:hidden [-webkit-app-region:no-drag] rtl:start-[max(var(--portal-space-tight),var(--window-controls-right,0px))]">
+          <PortalOverlayNavButton />
+        </div>
+      )}
       {(titlebarActions || !hideClose) && (
         // The close rides the window's end edge, where Windows/Linux paint their native caption
         // buttons: clear their real footprint (--window-controls-right) rather than sitting on the
@@ -203,6 +240,7 @@ export function OverlayView({
   edgeBadge,
   headerContent,
   hideClose = false,
+  inlineNav = false,
   rootClassName,
   titlebarActions
 }: OverlayViewProps) {
@@ -323,7 +361,11 @@ export function OverlayView({
           {/* No top padding here: the split-layout columns own their own
               titlebar clearance so their backgrounds run flush to the card top
               (otherwise the card surface shows as a gap above the sidebar). */}
-          <div className={cn('min-h-0 flex flex-1 flex-col', contentClassName)}>{children}</div>
+          <div className={cn('min-h-0 flex flex-1 flex-col', contentClassName)}>
+            <OverlayInlineNavContext.Provider value={page && !inTile && inlineNav}>
+              {children}
+            </OverlayInlineNavContext.Provider>
+          </div>
         </div>
 
         {/* Sibling of the card, not a child: the card clips its own overflow
@@ -343,6 +385,7 @@ export function OverlayView({
             closeLabel={closeLabel}
             edgeBadge={edgeBadge}
             hideClose={hideClose}
+            inlineNav={inlineNav}
             onClose={closeOverlay}
             titlebarActions={titlebarActions}
           />

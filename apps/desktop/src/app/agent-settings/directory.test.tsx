@@ -16,6 +16,7 @@ import { $botSections } from '@/plugins/hermes-bots/user-sections'
 import { $sidebarAgentExpanded } from '@/store/agent-sidebar-preferences'
 import { $connectionsRegistry } from '@/store/connection-registry-state'
 import { $defaultProfileRoute } from '@/store/default-profile'
+import { $shellChoice } from '@/store/shell-variant'
 import type * as FleetRosterStore from '@/store/fleet-roster'
 import { refreshFleetRoster } from '@/store/fleet-roster'
 import type * as ProfileStore from '@/store/profile'
@@ -71,6 +72,7 @@ afterEach(() => {
   $defaultProfileRoute.set(null)
   $connectionsRegistry.set(null)
   $lastViewedAgent.set(null)
+  $shellChoice.set(null)
 })
 
 const withQueries: RenderOptions['wrapper'] = ({ children }: { children: ReactNode }) => (
@@ -673,6 +675,7 @@ it('uses the Agents directory’s own wording for its three actions', () => {
 })
 
 it('makes an empty section from the Agents page with Add section', async () => {
+  $shellChoice.set(true)
   botMode = true
   render(
     <MemoryRouter>
@@ -681,7 +684,11 @@ it('makes an empty section from the Agents page with Add section', async () => {
     { wrapper: withQueries }
   )
 
-  fireEvent.click(screen.getByRole('button', { name: directoryCopy.addSection }))
+  const addSection = screen.getByRole('button', { name: directoryCopy.addSection })
+  const overlay = addSection.closest('[data-overlay-surface]')!
+  expect(overlay.querySelectorAll('[data-slot="overlay-nav-toggle"]')).toHaveLength(1)
+  expect(addSection.previousElementSibling?.getAttribute('data-slot')).toBe('overlay-nav-toggle')
+  fireEvent.click(addSection)
   const dialog = await screen.findByRole('dialog', { name: directoryCopy.sectionDialog.title })
   const input = within(dialog).getByLabelText(directoryCopy.sectionDialog.name)
   const label = within(dialog).getByText(directoryCopy.sectionDialog.name, { selector: 'label' })

@@ -827,6 +827,7 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged, statu
       closeLabel={t.settings.closeSettings}
       edgeBadge={simplified ? undefined : <SettingsSearchPill />}
       hideClose={simplified}
+      inlineNav={showsHome}
       onClose={onClose}
     >
       <OverlaySplitLayout>

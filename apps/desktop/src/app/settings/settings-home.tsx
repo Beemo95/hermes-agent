@@ -34,6 +34,7 @@ import { $activeGatewayProfile } from '@/store/profile'
 
 import { useAgentSettingsEditorCopy } from '../agent-settings/settings-copy'
 import { agentSettingsHref } from '../agent-settings/settings-routes'
+import { OverlayInlineNavActions } from '../overlays/overlay-view'
 import { PageHeader } from '../redesign/page-header'
 import { PageCard } from '../redesign/page-section'
 import { PROFILES_ROUTE, SETTINGS_ROUTE } from '../routes'
@@ -328,7 +329,11 @@ export function SettingsHome() {
   return (
     <>
       <PageHeader
-        actions={<SettingsHomeSearch />}
+        actions={
+          <OverlayInlineNavActions>
+            <SettingsHomeSearch />
+          </OverlayInlineNavActions>
+        }
         data-slot="settings-home-heading"
         description={description}
         title={t.commandCenter.settings}

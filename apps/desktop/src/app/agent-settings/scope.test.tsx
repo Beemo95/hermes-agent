@@ -10,6 +10,7 @@ import { $defaultProfileRoute } from '@/store/default-profile'
 import { $fleetRoster } from '@/store/fleet-roster'
 import { $activeGatewayProfile, $profiles } from '@/store/profile'
 import { $settingsScopeOverride } from '@/store/settings-scope'
+import { $shellChoice } from '@/store/shell-variant'
 import type { ProfileInfo } from '@/types/hermes'
 
 import { AgentSettingsView } from './index'
@@ -38,11 +39,13 @@ afterEach(() => {
   $fleetRoster.set(null)
   $profiles.set([])
   $settingsScopeOverride.set(null)
+  $shellChoice.set(null)
   queryData.messaging = undefined
   vi.clearAllMocks()
 })
 
 it('opens the canonical chat on its owner, lists no chats, and drops the page when the owner changes', async () => {
+  $shellChoice.set(true)
   $activeGatewayProfile.set('research')
   $apiRequestScope.set({ profile: 'research', connectionId: 'alpha' })
   $fleetRoster.set({
@@ -72,7 +75,11 @@ it('opens the canonical chat on its owner, lists no chats, and drops the page wh
       <AgentSettingsView onClose={onClose} owner={{ connectionId: 'alpha', profile: 'research' }} />
     </MemoryRouter>
   )
-  await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Chat with agent' })))
+  const chat = screen.getByRole('button', { name: 'Chat with agent' })
+  const overlay = chat.closest('[data-overlay-surface]')!
+  expect(overlay.querySelectorAll('[data-slot="overlay-nav-toggle"]')).toHaveLength(1)
+  expect(chat.previousElementSibling?.getAttribute('data-slot')).toBe('overlay-nav-toggle')
+  await act(async () => fireEvent.click(chat))
   expect(openRosterBot).toHaveBeenCalledWith(
     expect.objectContaining({
       name: 'research',
@@ -87,7 +94,8 @@ it('opens the canonical chat on its owner, lists no chats, and drops the page wh
   expect(screen.queryByRole('button', { name: 'Research notes' })).toBeNull()
   expect(screen.queryByRole('heading', { name: 'Chats' })).toBeNull()
   act(() => $apiRequestScope.setKey('connectionId', 'beta'))
-  expect(screen.getByRole('button', { name: 'Open agent' })).toBeTruthy()
+  const open = screen.getByRole('button', { name: 'Open agent' })
+  expect(open.previousElementSibling?.getAttribute('data-slot')).toBe('overlay-nav-toggle')
 })
 
 it.each(['fatal', 'startup_failed', 'retrying', 'gateway_stopped', 'stopped', 'disconnected', 'error', 'failed'])(

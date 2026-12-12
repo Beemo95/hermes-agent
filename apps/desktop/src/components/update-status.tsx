@@ -10,7 +10,7 @@ import { type Translations, useI18n } from '@/i18n'
 import { AlertTriangle, CheckCircle2, ExternalLink, Loader2, RefreshCw } from '@/lib/icons'
 import { rollbackRelease } from '@/lib/update-copy'
 import { cn } from '@/lib/utils'
-import { shortVersion } from '@/lib/version-label'
+import { KOREAN_CLIENT_VERSION } from '@/lib/version-label'
 import {
   $backendUpdateApply,
   $backendUpdateChecking,
@@ -327,7 +327,7 @@ export function VersionHero({
           <h2 className="text-lg font-semibold tracking-tight">{u.appName}</h2>
         )}
         <p className="mt-1 text-xs text-muted-foreground">
-          {version?.appVersion ? u.version(shortVersion(version.appVersion)) : u.versionUnavailable}
+          {u.version(KOREAN_CLIENT_VERSION)}
           {version?.channel ? ` · ${channelDisplayLabel(version.channel, u)}` : ''}
         </p>
       </div>

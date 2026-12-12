@@ -36,7 +36,7 @@ test('compact Engineer header puts Menu on the left and /kanban exposes navigati
     })
 
     await context.addInitScript(() => {
-      localStorage.setItem('hermes.desktop.pluginDecisions.v2', JSON.stringify({ kanban: true }))
+      localStorage.setItem('hermes.desktop.pluginDecisions.v2', JSON.stringify({ 'hermes-bots': true, kanban: true }))
       localStorage.setItem('hermes:update-toast-snooze-until', String(Date.now() + 86_400_000))
     })
 
@@ -77,7 +77,9 @@ test('compact Engineer header puts Menu on the left and /kanban exposes navigati
       expect(headerLayout.menuWidth, `${width}px touch target width`).toBeGreaterThanOrEqual(44)
       expect(headerLayout.menuHeight, `${width}px touch target height`).toBeGreaterThanOrEqual(44)
       expect(headerLayout.menuRight, `${width}px Menu left of tabstrip`).toBeLessThanOrEqual(headerLayout.stripLeft + 2)
-      expect(headerLayout.stripRight, `${width}px tabstrip left of tools`).toBeLessThanOrEqual(headerLayout.toolsLeft + 2)
+      expect(headerLayout.stripRight, `${width}px tabstrip left of tools`).toBeLessThanOrEqual(
+        headerLayout.toolsLeft + 2
+      )
 
       // View menu omits desktop-only Layout editor on compact.
       await page.getByRole('button', { name: 'View' }).click()
@@ -109,6 +111,52 @@ test('compact Engineer header puts Menu on the left and /kanban exposes navigati
       })
       await expect(page.locator('[data-slot="page-nav-toggle"]')).toBeVisible({ timeout: 30_000 })
       await expect(page.locator('[data-slot="portal-workspace-page-nav-toggle"]')).toHaveCount(0)
+    }
+
+    // Overlay landing pages anchor their Menu to the existing action, not to a separate row.
+    for (const [route, label] of [
+      ['/profiles', 'Add section'],
+      ['/settings?agentProfile=default', 'Chat with agent'],
+      ['/cron', 'New routine'],
+      ['/settings', 'Search settings']
+    ]) {
+      await page.evaluate(path => {
+        window.location.hash = `#${path}`
+      }, route)
+      const overlay = page.locator('[data-overlay-surface][data-page-surface]:not([data-in-tile])')
+      const group = overlay.locator('[data-slot="overlay-inline-nav-actions"]')
+      const menu = group.locator('[data-slot="overlay-nav-toggle"]')
+      const action = group.getByRole('button', { name: label, exact: true })
+
+      await expect(action).toBeVisible({ timeout: 30_000 })
+      await expect(group.locator('[data-slot="overlay-nav-toggle"] + button')).toHaveText(label)
+
+      for (const width of [360, 390, 412, 639]) {
+        await page.setViewportSize({ height: 844, width })
+        await expect(overlay.locator('[data-slot="overlay-nav-toggle"]')).toHaveCount(1)
+        await expect(menu).toBeVisible()
+        const menuBox = (await menu.boundingBox())!
+        const actionBox = (await action.boundingBox())!
+
+        expect(menuBox.x + menuBox.width, `${route} at ${width}px: Menu is left of ${label}`).toBeLessThanOrEqual(
+          actionBox.x
+        )
+        expect(
+          Math.abs(menuBox.y + menuBox.height / 2 - actionBox.y - actionBox.height / 2),
+          `${route} at ${width}px: same row`
+        ).toBeLessThanOrEqual(1)
+        expect(menuBox.height).toBeGreaterThanOrEqual(44)
+      }
+
+      await menu.tap()
+      await expect(page.locator('html')).toHaveAttribute('data-portal-sheet', /^(nav|page)$/)
+      await page.keyboard.press('Escape')
+      await expect(page.locator('html')).not.toHaveAttribute('data-portal-sheet', /.+/)
+
+      await page.setViewportSize({ height: 844, width: 640 })
+      await expect(menu).toBeHidden()
+      await expect(action).toBeVisible()
+      await page.setViewportSize({ height: 844, width: 360 })
     }
 
     // Breakpoint transitions: 639 -> 640 (medium) and 1024 (wide) keep desktop chrome intact.

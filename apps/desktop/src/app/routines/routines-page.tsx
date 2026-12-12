@@ -12,6 +12,7 @@ import { isCronAuthError } from '@/store/cron'
 import { $sessionListProfileScope, sidebarProfileForScope } from '@/store/profile'
 
 import { useJobFocus } from '../cron/use-job-focus'
+import { OverlayInlineNavActions } from '../overlays/overlay-view'
 import { Panel } from '../overlays/panel'
 import { PageHeader } from '../redesign/page-header'
 
@@ -93,7 +94,7 @@ export function RoutinesPage({ onClose, onOpenSession }: RoutinesPageProps) {
   }
 
   return (
-    <Panel closeLabel={t.cron.close} contentClassName="routines-page" hideClose onClose={onClose}>
+    <Panel closeLabel={t.cron.close} contentClassName="routines-page" hideClose inlineNav={!shown} onClose={onClose}>
       {/* Keyed by what it shows, so opening a routine starts at its top, not the last one's scroll. */}
       <div className="routines-stage page-stage" data-scrolls="" key={shown ? routineKey(shown) : 'list'}>
         <DeletedBanner held={held} />
@@ -126,10 +127,12 @@ function RoutinesStage({ actions, onCreate, onOpenSession, shown, source }: Rout
   const { retry: retryLoad, retrying: retryingHere } = useRoutinesLoadRetry(scopeKey, source.refresh)
 
   const newRoutine = (
-    <Button onClick={onCreate}>
-      <Codicon name="add" />
-      {t.cron.newCron}
-    </Button>
+    <OverlayInlineNavActions>
+      <Button onClick={onCreate}>
+        <Codicon name="add" />
+        {t.cron.newCron}
+      </Button>
+    </OverlayInlineNavActions>
   )
 
   if (shown) {
@@ -152,9 +155,11 @@ function RoutinesStage({ actions, onCreate, onOpenSession, shown, source }: Rout
         <PageHeader title={t.cron.title} />
         <EmptyState
           action={
-            <Button disabled={retryingHere !== null} onClick={() => void retryLoad(authFailed)}>
-              {authFailed ? t.prompts.reconnect : t.common.retry}
-            </Button>
+            <OverlayInlineNavActions>
+              <Button disabled={retryingHere !== null} onClick={() => void retryLoad(authFailed)}>
+                {authFailed ? t.prompts.reconnect : t.common.retry}
+              </Button>
+            </OverlayInlineNavActions>
           }
           description={authFailed ? t.boot.failure.remoteDescription : undefined}
           title={authFailed ? t.boot.failure.remoteTitle : t.cron.failedLoad}

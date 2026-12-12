@@ -40,6 +40,7 @@ import { useToolsetsQuery } from '../capabilities/toolsets/toolsets-data'
 import { gatewayLabel } from '../chat/sidebar/gateway-group-model'
 import { useSimplifiedAgents } from '../chat/sidebar/use-simplified-agents'
 import { useHermesConfigRecord } from '../hooks/use-config-record'
+import { OverlayInlineNavActions } from '../overlays/overlay-view'
 import { PageBreadcrumb } from '../redesign/page-breadcrumb'
 import { PageHeader, PageHeaderSentinel } from '../redesign/page-header'
 import { PageHero } from '../redesign/page-hero'
@@ -220,11 +221,13 @@ export function AgentOverview({ onClose, onOpenChat, owner, profile }: AgentOver
       <PageHeader
         actions={
           <>
-            {!machineOffline && (
-              <button className="agent-open-chat" onClick={onOpenChat} type="button">
-                {c.openChat}
-              </button>
-            )}
+            <OverlayInlineNavActions>
+              {!machineOffline && (
+                <button className="agent-open-chat" onClick={onOpenChat} type="button">
+                  {c.openChat}
+                </button>
+              )}
+            </OverlayInlineNavActions>
             <AgentOverviewActions owner={owner} profile={profile} />
           </>
         }

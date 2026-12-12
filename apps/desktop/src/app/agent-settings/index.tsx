@@ -22,6 +22,7 @@ import { $activeGatewayProfile, $profiles, defaultAgentDisplayName, ensureGatewa
 
 import { gatewayLabel } from '../chat/sidebar/gateway-group-model'
 import { useSimplifiedAgents } from '../chat/sidebar/use-simplified-agents'
+import { OverlayInlineNavActions } from '../overlays/overlay-view'
 import { Panel } from '../overlays/panel'
 import { PageBreadcrumb } from '../redesign/page-breadcrumb'
 import { PageHeader } from '../redesign/page-header'
@@ -114,16 +115,18 @@ export function AgentSettingsView(props: AgentSettingsViewProps) {
     // Opening another agent swaps this window's gateway profile, so it waits for a click; the page
     // keeps its frame (the Agents panel, the agent's name) around that one action.
     return (
-      <Panel contentClassName="agent-management page-stage" hideClose onClose={props.onClose}>
+      <Panel contentClassName="agent-management page-stage" hideClose inlineNav onClose={props.onClose}>
         <PageBreadcrumb
           items={[{ label: t.simplifiedAgents.agents, onClick: () => navigate(PROFILES_ROUTE) }, { label }]}
           label={t.simplifiedAgents.agents}
         />
         <EmptyState
           action={
-            <Button disabled={opening} onClick={() => void activate()}>
-              {c.openAgent}
-            </Button>
+            <OverlayInlineNavActions>
+              <Button disabled={opening} onClick={() => void activate()}>
+                {c.openAgent}
+              </Button>
+            </OverlayInlineNavActions>
           }
           className="mt-6"
           description={error ? <span role="alert">{error}</span> : c.openAgentDescription}
@@ -308,7 +311,12 @@ function AgentSettingsContent({
   const closeSheet = () => navigate(agentPageHref(owner, { kind: 'overview', choice: null }))
 
   return (
-    <Panel contentClassName="agent-management page-stage" hideClose onClose={props.onClose}>
+    <Panel
+      contentClassName="agent-management page-stage"
+      hideClose
+      inlineNav={route.kind === 'overview'}
+      onClose={props.onClose}
+    >
       <div className="agent-page-scroll" data-slot="page-scroll" ref={pageScroll}>
         {route.kind === 'overview' ? (
           <>
