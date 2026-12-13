@@ -1,6 +1,8 @@
 import { useEffect, useReducer, useRef } from 'react'
 
+import { useKoreanUi } from '@/i18n/use-korean-ui'
 import { isSubmitEnter } from '@/lib/ime'
+import { koreanCopy } from '@/lib/shell-copy'
 import {
   initialQuickComposerState,
   QUICK_TARGET_CURRENT,
@@ -36,6 +38,7 @@ const QUICK_TARGET_OPTION_STYLE = {
  * the primary renderer's normal prompt-submit path.
  */
 export function QuickEntryApp() {
+  const ko = useKoreanUi()
   const inputRef = useRef<HTMLInputElement>(null)
   const submitIdRef = useRef(0)
 
@@ -83,7 +86,7 @@ export function QuickEntryApp() {
 
     const offLateResult = api?.onLateResult(payload => {
       dispatch({
-        message: payload?.result?.message ?? 'Hermes could not deliver the prompt.',
+        message: payload?.result?.message ?? koreanCopy('Hermes could not deliver the prompt.', '요청을 보내지 못했습니다.'),
         ok: payload?.result?.ok === true,
         type: 'late-result'
       })
@@ -141,7 +144,7 @@ export function QuickEntryApp() {
             ›
           </span>
           <input
-            aria-label="Quick Entry"
+            aria-label={ko ? '빠른 입력' : 'Quick Entry'}
             autoCapitalize="off"
             autoComplete="off"
             autoCorrect="off"
@@ -162,7 +165,7 @@ export function QuickEntryApp() {
                 dispatch({ type: 'dismiss' })
               }
             }}
-            placeholder={state.connected ? 'Ask Hermes…' : 'Not connected — open Hermes to reconnect'}
+            placeholder={state.connected ? (ko ? 'Hermes에게 물어보세요…' : 'Ask Hermes…') : (ko ? '연결이 끊겼습니다. Hermes를 열어 다시 연결하세요.' : 'Not connected — open Hermes to reconnect')}
             ref={inputRef}
             spellCheck={false}
             style={{
@@ -188,10 +191,10 @@ export function QuickEntryApp() {
               userSelect: 'none'
             }}
           >
-            Send to
+            {ko ? '보낼 곳' : 'Send to'}
           </label>
           <select
-            aria-label="Target session"
+            aria-label={ko ? '대상 세션' : 'Target session'}
             disabled={!state.connected}
             id="quick-entry-target"
             onChange={event => dispatch({ target: event.target.value, type: 'target' })}
@@ -213,10 +216,10 @@ export function QuickEntryApp() {
             value={state.target}
           >
             <option style={QUICK_TARGET_OPTION_STYLE} value={QUICK_TARGET_CURRENT}>
-              Current chat
+              {ko ? '현재 채팅' : 'Current chat'}
             </option>
             <option style={QUICK_TARGET_OPTION_STYLE} value={QUICK_TARGET_NEW}>
-              New session
+              {ko ? '새 세션' : 'New session'}
             </option>
             {state.sessions.map(session => (
               <option key={session.id} style={QUICK_TARGET_OPTION_STYLE} value={session.id}>

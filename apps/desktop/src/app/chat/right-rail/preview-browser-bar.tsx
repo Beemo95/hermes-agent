@@ -32,6 +32,7 @@ import { Input } from '@/components/ui/input'
 import { PaneStripGlyph } from '@/components/ui/pane-tab'
 import { Tip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
+import { koreanCopy } from '@/lib/shell-copy'
 import { openExternalLink } from '@/lib/external-link'
 import { hostHas } from '@/lib/host-capabilities'
 import { isSubmitEnter } from '@/lib/ime'
@@ -548,7 +549,7 @@ function BrowserMoreMenu({
   | 'onToggleDevTools'
   | 'url'
 >) {
-  const { t } = useI18n()
+  const { locale, t } = useI18n()
   const copy = t.preview.web
   const advanced = useStore($showsAdvancedChrome)
   const canOpenExternal = Boolean(url) && !NON_EXTERNAL_ADDRESS.test(url)
@@ -557,7 +558,7 @@ function BrowserMoreMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <PortalBarButton aria-label="More actions">
+        <PortalBarButton aria-label={koreanCopy('More actions', '추가 작업')}>
           <Codicon name="ellipsis" size="0.8125rem" />
         </PortalBarButton>
       </DropdownMenuTrigger>
@@ -581,7 +582,7 @@ function BrowserMoreMenu({
         {advanced ? (
           <>
             <DropdownMenuSeparator />
-            <DropdownMenuLabel data-slot="preview-browser-developer">Developer</DropdownMenuLabel>
+            <DropdownMenuLabel data-slot="preview-browser-developer">{locale === 'ko' ? '개발자 도구' : 'Developer'}</DropdownMenuLabel>
             <DropdownMenuItem onSelect={onToggleConsole}>
               <Codicon name="terminal" size="0.8125rem" />
               <span>{consoleOpen ? copy.hideConsole : copy.showConsole}</span>

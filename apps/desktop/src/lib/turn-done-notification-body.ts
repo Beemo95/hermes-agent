@@ -8,15 +8,17 @@
 // the empty body when the reply was missing and the fallback shipped blank.
 // The title guard test below keeps the title from ever re-entering the chain.
 
+import { $runtimeLocale } from '@/i18n/runtime-locale'
+
 export const TURN_DONE_BODY_MAX = 140
 export const TURN_DONE_BODY_FALLBACK = 'Message complete.'
 
 export function turnDoneNotificationBody(
   content: string | null | undefined,
-  fallback: string = TURN_DONE_BODY_FALLBACK
+  fallback: string = ''
 ): string {
   const reply = (content ?? '').trim()
-  const source = reply || fallback.trim() || TURN_DONE_BODY_FALLBACK
+  const source = reply || fallback.trim() || ($runtimeLocale.get() === 'ko' ? '응답을 마쳤습니다.' : TURN_DONE_BODY_FALLBACK)
 
   return source.length <= TURN_DONE_BODY_MAX ? source : source.slice(0, TURN_DONE_BODY_MAX)
 }

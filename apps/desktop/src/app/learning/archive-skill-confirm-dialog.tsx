@@ -1,3 +1,4 @@
+import { useKoreanUi } from '@/i18n/use-korean-ui'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { deleteLearningNode, type ProfileScope } from '@/hermes'
 import { type Translations, useI18n } from '@/i18n'
@@ -50,12 +51,13 @@ export function ArchiveSkillConfirmDialog({
   skillId,
   skillName
 }: ArchiveSkillConfirmDialogProps) {
+  const ko = useKoreanUi()
   const { t } = useI18n()
 
   return (
     <ConfirmDialog
-      confirmLabel="Archive"
-      description={ARCHIVE_SKILL_DESCRIPTION}
+      confirmLabel={ko ? '보관' : 'Archive'}
+      description={ko ? '스킬을 보관해요. `hermes curator restore`로 복원할 수 있어요.' : ARCHIVE_SKILL_DESCRIPTION}
       destructive
       dismissOnConfirm
       onClose={onClose}
@@ -72,7 +74,7 @@ export function ArchiveSkillConfirmDialog({
         )
       }}
       open={open}
-      title={`Archive ${skillName}?`}
+      title={ko ? `${skillName} 스킬을 보관할까요?` : `Archive ${skillName}?`}
     />
   )
 }

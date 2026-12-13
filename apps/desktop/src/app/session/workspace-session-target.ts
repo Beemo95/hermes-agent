@@ -1,5 +1,6 @@
 import type { MutableRefObject } from 'react'
 
+import { shellCopy } from '@/lib/shell-copy'
 import { noteCommittedDraftOwner } from '@/store/draft-url-sync'
 import { activeGatewayConnectionId, requestGatewayForAgent } from '@/store/gateway'
 import { notifyError } from '@/store/notifications'
@@ -158,7 +159,13 @@ function activateWorkspaceDraftOwner(route: AgentProfileRoute): void {
     })
     .catch((error: unknown) => {
       if (!activation.signal.aborted && currentNewChatIntent() === intent) {
-        notifyError(error, `Failed to open profile "${route.profile}"`)
+        notifyError(
+          error,
+          shellCopy(
+            { classic: `Failed to open profile "${route.profile}"`, redesign: `Failed to open profile "${route.profile}"` },
+            { classic: `“${route.profile}” 프로필을 열지 못했습니다`, redesign: `“${route.profile}” 에이전트를 열지 못했습니다` }
+          )
+        )
       }
     })
     .finally(() => {

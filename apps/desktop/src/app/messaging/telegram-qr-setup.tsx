@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 
+import { useKoreanUi } from '@/i18n/use-korean-ui'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ErrorBanner } from '@/components/ui/error-state'
@@ -415,12 +416,13 @@ interface TelegramQrPanelProps {
 
 /** The scan code, its expiry and the deep link into Telegram. */
 function TelegramQrPanel({ deepLink, expiresIn, onCancel, phase, qrDataUrl }: TelegramQrPanelProps) {
+  const ko = useKoreanUi()
   const { t } = useI18n()
   const q = t.messaging.telegramQr
 
   return (
     <div className="flex flex-col items-center gap-2">
-      <img alt="Telegram setup QR code" className="size-56 rounded-md bg-white p-2" src={qrDataUrl} />
+      <img alt={ko ? 'Telegram 설정 QR 코드' : 'Telegram setup QR code'} className="size-56 rounded-md bg-white p-2" src={qrDataUrl} />
       <Badge variant={expiresIn ? 'outline' : 'destructive'}>
         {expiresIn ? q.expiresIn(expiresIn) : q.expired}
       </Badge>

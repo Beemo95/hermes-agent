@@ -7,6 +7,7 @@
  * `prefers-reduced-motion`.
  */
 
+import { useKoreanUi } from '@/i18n/use-korean-ui'
 import { PixelEggSprite } from '@/components/pet/pixel-egg-sprite'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
@@ -23,12 +24,13 @@ interface PetEggHatchProps {
  * return together, so a count would just snap 0→100).
  */
 export function PetProgress({ done, total }: { done?: number; total?: number }) {
+  const ko = useKoreanUi()
   const determinate = typeof done === 'number' && typeof total === 'number' && total > 0
 
   return (
     <Progress
       animated
-      aria-label="Hatching progress"
+      aria-label={ko ? '부화 진행률' : 'Hatching progress'}
       className="bg-[color-mix(in_srgb,var(--ui-accent)_15%,transparent)]"
       fillClassName="bg-(--ui-accent)"
       indeterminate={!determinate}
