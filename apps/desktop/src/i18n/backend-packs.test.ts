@@ -32,6 +32,49 @@ const backend =
   }
 
 describe('syncBackendLocalePacks', () => {
+  it.each(['classic', 'redesign'] as const)('repairs the old Korean Agents tab in %s without renaming other profiles', async shell => {
+    const messages = {
+      'profiles.title': '프로필',
+      'profiles.count': '프로필 {0}개',
+      'profiles.newProfile': '새 프로필',
+      'sidebar.filter.profile': '프로필',
+      'keybinds.actions.nav.profiles': '프로필 열기',
+      'keybinds.categories.profiles': '프로필',
+      'keybinds.actions.agents.new': '새 프로필(프로필 페이지)',
+      'sidebar.profileRail': '사용자 프로필 표시줄'
+    }
+    const sync = (pack: Record<string, string>) => syncBackendLocalePacks(backend([{ id: 'ko' }], { ko: pack }), 'ko')
+
+    await sync(messages)
+    const ko = resolveTranslations('ko', shell)
+
+    expect(ko.profiles.title).toBe('에이전트')
+    expect(ko.profiles.count(3)).toBe('에이전트 3개')
+    expect(ko.profiles.newProfile).toBe('새 에이전트')
+    expect(ko.sidebar.filter.profile).toBe('에이전트')
+    expect(ko.keybinds.actions['nav.profiles']).toBe('에이전트 열기')
+    expect(ko.keybinds.categories.profiles).toBe('에이전트')
+    expect(ko.keybinds.actions['agents.new']).toBe('새 에이전트(에이전트 페이지)')
+    expect(ko.sidebar.profileRail).toBe('사용자 프로필 표시줄')
+    expect(messages['profiles.title']).toBe('프로필')
+
+    await sync({ 'profiles.title': '나의 프로필' })
+    expect(resolveTranslations('ko', shell).profiles.title).toBe('나의 프로필')
+  })
+
+  it('preserves custom Korean consent text and the independent diagnostics notice', async () => {
+    const consent = '우리 팀 전용: Nous에 전체 로그를 전송할까요?'
+    const notice = '진단 창의 별도 동의 안내입니다.'
+    await syncBackendLocalePacks(backend([{ id: 'ko' }], { ko: {
+      'commandCenter.maintenance.debugShareConfirmDesc': consent,
+      'sendDiagnostics.privacyNotice': notice
+    } }), 'ko')
+
+    const ko = resolveTranslations('ko')
+    expect(ko.commandCenter.maintenance.debugShareConfirmDesc).toBe(consent)
+    expect(ko.sendDiagnostics.privacyNotice).toBe(notice)
+  })
+
   it('registers the backend language list and the desktop pack for the requested language', async () => {
     const calls: Call[] = []
 

@@ -10,6 +10,7 @@ import { Loader } from '@/components/ui/loader'
 import { LogView } from '@/components/ui/log-view'
 import type { DesktopConnectionConfig, DesktopOauthLoginResult } from '@/global'
 import { useI18n } from '@/i18n'
+import { isLightDesktop } from '@/i18n/light-locale'
 import { WEBAPP_LAUNCH_REQUIRED } from '@/lib/browser-launch-session'
 import { reestablishCloudAgentSession } from '@/lib/cloud-agent-session'
 import { DESKTOP_DOCS_URL } from '@/lib/docs'
@@ -23,6 +24,7 @@ import { clearAllSidebarSnapshots } from '@/store/sidebar-snapshot'
 
 import { classifyLocalBootFailure, type LocalBootFailureCopy, localBootFailureCopy } from './boot-failure-cause'
 import { BootFailureModal } from './boot-failure-modal'
+import { LanguageSwitcher } from './language-switcher'
 import type { RemoteReauth } from './boot-failure-reauth'
 import {
   deriveProviderShape,
@@ -597,6 +599,7 @@ export function BootFailureOverlay() {
 
           <div className="grid gap-2">
             <div className="flex flex-wrap gap-2">
+              {isLightDesktop() && <LanguageSwitcher />}
               {actions.map(action => (
                 <Button disabled={Boolean(busy)} key={action.key} onClick={action.onClick} variant={action.variant}>
                   {action.busy && busy === action.busy ? <Loader2 className="animate-spin" /> : action.icon}
