@@ -36,7 +36,10 @@ const tuiInputs = [
 
 // The browser renderer compiles Desktop and its shared package in a prepared
 // workspace. Release metadata (pyproject.toml, uv.lock, icons) is not its input.
+// The shared renderer imports the existing YAML before the first paint, including offline launches.
+const desktopKoreanCatalog = 'locales/ko.desktop.yaml'
 const webappInputs = [
+  desktopKoreanCatalog,
   'apps/desktop', 'apps/shared', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', '.npmrc', 'pm/lock.json',
   'scripts/build/webapp.mjs', 'scripts/build/node-deps.mjs', 'scripts/build/node-deps-lock.mjs',
   'scripts/build/node-deps-heartbeat.mjs', 'scripts/build/node-deps-watcher.mjs', 'scripts/build/node-deps-relay.mjs',
@@ -50,6 +53,7 @@ function productInputs(product) {
   if (!workspace) throw new Error(`Unknown frontend product: ${product}`)
   return [
     workspace, 'apps/shared', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', '.npmrc', 'pm/lock.json',
+    ...(product === 'desktop' ? [desktopKoreanCatalog] : []),
     'scripts/build',
     'scripts/generate-icons.mjs', 'scripts/generate_icons.py',
     // The root install-stamp.json is runtime identity rewritten after every install; desktop's
