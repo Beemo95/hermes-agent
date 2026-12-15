@@ -24,6 +24,7 @@ import {
   normalizeLocale,
   resolveInitialLocale
 } from './languages'
+import { isLightDesktop, lightLocaleConfigClient, LIGHT_LOCALE_KEY } from './light-locale'
 import { $appLocaleVersion, normalizeLocaleId, resolveTranslations, shellWordingFor } from './registry'
 import { $requestedLocale, setRuntimeI18nLocale } from './runtime'
 import type { Locale, Translations } from './types'
@@ -133,9 +134,9 @@ function useLocaleRegistryVersion(): number {
 }
 
 export function I18nProvider({
-  bootLocaleKey,
+  bootLocaleKey = isLightDesktop() ? LIGHT_LOCALE_KEY : undefined,
   children,
-  configClient = defaultConfigClient,
+  configClient = isLightDesktop() ? lightLocaleConfigClient : defaultConfigClient,
   initialLocale,
   scopeKey
 }: I18nProviderProps) {

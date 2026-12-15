@@ -1,6 +1,8 @@
 import { JsonRpcGatewayError } from '@hermes/shared'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { fieldCopyForSchemaKey } from '@/app/settings/field-copy'
+
 import { type BackendLocaleRequest, syncBackendLocalePacks } from './backend-packs'
 import { TRANSLATIONS } from './catalog'
 import { isSupportedLocaleValue, languageOptions } from './languages'
@@ -32,6 +34,68 @@ const backend =
   }
 
 describe('syncBackendLocalePacks', () => {
+  it.each(['classic', 'redesign'] as const)('repairs the old Korean Agents tab in %s without renaming other profiles', async shell => {
+    const messages = {
+      'profiles.title': '프로필',
+      'profiles.count': '프로필 {0}개',
+      'profiles.newProfile': '새 프로필',
+      'sidebar.filter.profile': '프로필',
+      'keybinds.actions.nav.profiles': '프로필 열기',
+      'keybinds.categories.profiles': '프로필',
+      'keybinds.actions.agents.new': '새 프로필(프로필 페이지)',
+      'sidebar.profileRail': '사용자 프로필 표시줄'
+    }
+    const sync = (pack: Record<string, string>) => syncBackendLocalePacks(backend([{ id: 'ko' }], { ko: pack }), 'ko')
+
+    await sync(messages)
+    const ko = resolveTranslations('ko', shell)
+
+    expect(ko.profiles.title).toBe('에이전트')
+    expect(ko.profiles.count(3)).toBe('에이전트 3개')
+    expect(ko.profiles.newProfile).toBe('새 에이전트')
+    expect(ko.sidebar.filter.profile).toBe('에이전트')
+    expect(ko.keybinds.actions['nav.profiles']).toBe('에이전트 열기')
+    expect(ko.keybinds.categories.profiles).toBe('에이전트')
+    expect(ko.keybinds.actions['agents.new']).toBe('새 에이전트(에이전트 페이지)')
+    expect(ko.sidebar.profileRail).toBe('사용자 프로필 표시줄')
+    expect(messages['profiles.title']).toBe('프로필')
+
+    await sync({ 'profiles.title': '나의 프로필' })
+    expect(resolveTranslations('ko', shell).profiles.title).toBe('나의 프로필')
+  })
+
+  it('updates only known pre-1.0.4 GPT-Live notices to include paid Nous access', async () => {
+    const sync = (pack: Record<string, string>) => syncBackendLocalePacks(backend([{ id: 'ko' }], { ko: pack }), 'ko')
+    await sync({
+      'settings.fieldDescriptions.voice.voiceChatMode': '자동 모드에서는 GPT-Live, Grok Voice, Gemini Live 순으로 사용 가능한 첫 번째 서비스를 선택합니다. 모두 사용할 수 없으면 연쇄 방식으로 음성을 텍스트로 바꿔 Hermes에 보내고 응답을 읽어 줍니다. 실시간 음성 모델은 대화를 맡고 실제 작업은 Hermes에 위임합니다. GPT-Live는 ChatGPT 로그인 또는 OpenAI API 키(음성 서비스 분당 $0.05), Grok Voice는 SuperGrok 또는 X Premium+ 로그인이나 xAI API 키, Gemini Live는 Gemini API 키를 사용합니다. 아래에서 서비스별 계정을 선택하세요. ElevenLabs Realtime은 직접 선택해야 하며 ElevenLabs API 키와 요금제 크레딧을 사용합니다(분당 $0.08에 모델 토큰 비용 별도).',
+      'settings.fieldLabels.voice.voiceChatMode': '음성 채팅 모드',
+      'composer.voiceEngineLiveNeedsKey': 'GPT-Live: 로그인하거나 OpenAI API 키를 추가하세요',
+      'composer.voiceEngineNotInNous': '실시간 음성은 Nous 구독이 아닌 본인의 OpenAI, xAI, Google 또는 ElevenLabs 계정으로 실행됩니다. Nous 구독으로는 음성 인식 + Hermes 음성을 사용할 수 있습니다.',
+      'composer.voiceAccessDescription': '실시간 음성은 로그인한 구독 계정이나 본인의 API 키로 이용할 수 있습니다. 둘 다 설정하면 구독 계정을 먼저 사용하고, 요금제의 음성 사용량을 모두 소진하면 API 키로 전환합니다.'
+    })
+    const ko = resolveTranslations('ko')
+    expect(fieldCopyForSchemaKey(ko.settings.fieldDescriptions, 'voice.voice_chat_mode')).toMatch(/유료 Nous.*초당 요금/)
+    expect(fieldCopyForSchemaKey(ko.settings.fieldLabels, 'voice.voice_chat_mode')).toBe('통화 유형')
+    expect(ko.composer.voiceEngineLiveNeedsKey).toContain('Nous 또는 ChatGPT')
+    expect(ko.composer.voiceEngineNotInNous).toContain('유료 Nous')
+    expect(ko.composer.voiceAccessDescription).toContain('구독 계정, API 키, Nous 크레딧 순')
+    await sync({ 'composer.voiceEngineLiveNeedsKey': '사용자 지정 안내' })
+    expect(resolveTranslations('ko').composer.voiceEngineLiveNeedsKey).toBe('사용자 지정 안내')
+  })
+
+  it('preserves custom Korean consent text and the independent diagnostics notice', async () => {
+    const consent = '우리 팀 전용: Nous에 전체 로그를 전송할까요?'
+    const notice = '진단 창의 별도 동의 안내입니다.'
+    await syncBackendLocalePacks(backend([{ id: 'ko' }], { ko: {
+      'commandCenter.maintenance.debugShareConfirmDesc': consent,
+      'sendDiagnostics.privacyNotice': notice
+    } }), 'ko')
+
+    const ko = resolveTranslations('ko')
+    expect(ko.commandCenter.maintenance.debugShareConfirmDesc).toBe(consent)
+    expect(ko.sendDiagnostics.privacyNotice).toBe(notice)
+  })
+
   it('registers the backend language list and the desktop pack for the requested language', async () => {
     const calls: Call[] = []
 
