@@ -66,7 +66,7 @@ async function loadI18nModule(source, entry) {
     alias,
     // Stylesheets and assets some transitive app modules import are irrelevant
     // to the catalog's shape.
-    loader: { '.css': 'empty', '.svg': 'empty', '.png': 'empty', '.woff2': 'empty' },
+    loader: { '.yaml': 'text', '.css': 'empty', '.svg': 'empty', '.png': 'empty', '.woff2': 'empty' },
     logLevel: 'silent',
     outfile
   })
