@@ -18,7 +18,7 @@ export function turnDoneNotificationBody(
   fallback: string = ''
 ): string {
   const reply = (content ?? '').trim()
-  const source = reply || fallback.trim() || ($runtimeLocale.get() === 'ko' ? '응답을 마쳤습니다.' : TURN_DONE_BODY_FALLBACK)
+  const source = reply || fallback.trim() || ($runtimeLocale.get() === 'ko' ? '메시지 작성 완료.' : TURN_DONE_BODY_FALLBACK)
 
   return source.length <= TURN_DONE_BODY_MAX ? source : source.slice(0, TURN_DONE_BODY_MAX)
 }

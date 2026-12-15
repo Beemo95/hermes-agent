@@ -2003,6 +2003,7 @@ const ko: BotsWording = {
     emptyDesc: '첫 번째 에이전트를 생성하세요.',
     emptyTitle: '아직 에이전트가 없습니다',
     gatewayRemoved: '기기 제거됨',
+    loadingGatewayBots: '기기의 에이전트를 불러오는 중',
     newBotOrGroup: '새 에이전트 또는 그룹 채팅',
     noHiddenMatch: '이 필터에 일치하는 숨겨진 에이전트가 없습니다.',
     noMatchFilters: '이 필터에 일치하는 에이전트나 그룹 채팅이 없습니다.',

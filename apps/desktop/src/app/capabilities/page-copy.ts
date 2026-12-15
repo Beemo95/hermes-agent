@@ -6,9 +6,9 @@ import { redesignCopy } from '@/i18n/redesign-copy'
 // inline "Agent settings" link, so each locale supplies what surrounds it.
 const DESCRIPTION: Record<BundledLocale | 'ko', readonly [what: string, before: string, after: string]> = {
   ko: [
-    'Hermes가 사용할 수 있는 모든 기능과 허용 여부, 로그인 상태를 확인합니다.',
-    ' 개별 에이전트에서 기능을 켜거나 끄려면 ',
-    '을(를) 여세요.'
+    'Hermes의 기능 목록과 사용 허용 여부, 로그인 상태를 확인하세요.',
+    ' 에이전트별 기능은 ',
+    '에서 켜거나 끌 수 있습니다.'
   ],
   en: [
     'Everything Hermes can use: what exists, what’s allowed, and what’s signed in.',
