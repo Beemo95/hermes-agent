@@ -2,6 +2,7 @@ import { useStore } from '@nanostores/react'
 import { atom } from 'nanostores'
 import { lazy, Suspense } from 'react'
 
+import { useKoreanUi } from '@/i18n/use-korean-ui'
 import { Codicon } from '@/components/ui/codicon'
 import {
   ContextMenuCheckboxItem,
@@ -139,6 +140,7 @@ export function AgentSectionSubmenu({
 /** Bot Mode actions inside the Redesign agent kebab & right-click menu. Mounted only while the
  *  hermes-bots plugin is loaded; keeps every verb functional and styled in the design system. */
 export function PortalBotAgentItems({ agent, kit }: { agent: SimplifiedAgent; kit: AgentMenuKit }) {
+  const ko = useKoreanUi()
   const b = useBots()
   const meta = useStore($botMeta)
   const activityToasts = useStore($activityToasts)
@@ -169,11 +171,11 @@ export function PortalBotAgentItems({ agent, kit }: { agent: SimplifiedAgent; ki
       <kit.Separator />
       <kit.Item onSelect={() => void openRosterBot(bot, { intent: 'tab', label: agent.label })}>
         <Codicon aria-hidden name="go-to-file" size="1rem" />
-        <span>Open in new tab</span>
+        <span>{ko ? '새 탭에서 열기' : 'Open in new tab'}</span>
       </kit.Item>
       <kit.Item disabled={!hasRecent} onSelect={() => void openBotRecentSession(bot)}>
         <Codicon aria-hidden name="history" size="1rem" />
-        <span>Open recent session</span>
+        <span>{ko ? '최근 세션 열기' : 'Open recent session'}</span>
       </kit.Item>
       <kit.Item onSelect={togglePin}>
         <Codicon aria-hidden name="pin" size="1rem" />
@@ -217,7 +219,7 @@ export function PortalBotAgentItems({ agent, kit }: { agent: SimplifiedAgent; ki
         className="portal-agent-menu-setting"
         onSelect={() => setActivityToasts(!activityToasts)}
       >
-        Activity notifications
+        {ko ? '활동 알림' : 'Activity notifications'}
       </kit.CheckboxItem>
     </>
   )

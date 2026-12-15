@@ -327,8 +327,10 @@ function EnumControl({
   optionHints,
   onChange
 }: EnumControlProps) {
-  const { t } = useI18n()
+  const { locale, t } = useI18n()
   const c = t.settings.config
+  const localChangeLabels: Record<string, string> | undefined =
+    locale === 'ko' && schemaKey === 'updates.non_interactive_local_changes' ? { stash: '보관', discard: '삭제' } : undefined
   const selected = String(value ?? '') || EMPTY_SELECT_VALUE
   const change = (next: string) => onChange(next === EMPTY_SELECT_VALUE ? '' : next)
 
@@ -338,7 +340,7 @@ function EnumControl({
 
   const label = (option: string) =>
     option
-      ? (optionLabels?.[option] ?? (BUILTIN_CHOICE[schemaKey] === option ? c.builtinEngine : prettyName(option)))
+      ? (optionLabels?.[option] ?? localChangeLabels?.[option] ?? (BUILTIN_CHOICE[schemaKey] === option ? c.builtinEngine : prettyName(option)))
       : emptyLabel()
 
   return (

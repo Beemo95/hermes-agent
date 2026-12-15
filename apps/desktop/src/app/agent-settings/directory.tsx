@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 
+import { useKoreanUi } from '@/i18n/use-korean-ui'
 import { AgentOrb } from '@/components/ui/agent-orb'
 import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
@@ -371,6 +372,7 @@ function NewSectionButton() {
 /** The Agents destination (HADESK-265 §6 / Figma 2663:15013): lands directly on the full-page
  *  2-column Agents surface; selecting an agent opens its full-page view with an Agents / breadcrumb. */
 export function AgentDirectory({ onClose }: { onClose: () => void }) {
+  const ko = useKoreanUi()
   const { t } = useI18n()
   const copy = useAgentDirectoryCopy()
   const frame = usePageFrameCopy()
@@ -438,7 +440,7 @@ export function AgentDirectory({ onClose }: { onClose: () => void }) {
           />
         )}
         <div className="agent-directory-sections">
-          <PageSection meta={visible.length} title="Your agents">
+          <PageSection meta={visible.length} title={ko ? '내 에이전트' : 'Your agents'}>
             {visible.length === 0 ? (
               <PanelEmpty title={t.commandCenter.noResults} />
             ) : sectionsOf ? (
@@ -447,19 +449,19 @@ export function AgentDirectory({ onClose }: { onClose: () => void }) {
               <AgentDirectoryGrid agents={visible} isDefault={isDefault} />
             )}
           </PageSection>
-          <PageSection title="All agents">
+          <PageSection title={ko ? '전체 에이전트' : 'All agents'}>
             <PageCard>
               <div className="agent-directory-shared-row">
                 <div className="agent-directory-card-copy">
-                  <span className="agent-directory-card-name">AI accounts &amp; keys</span>
-                  <span className="agent-directory-card-meta">Shared by all your agents. Managed in Settings.</span>
+                  <span className="agent-directory-card-name">{ko ? 'AI 계정 및 키' : 'AI accounts & keys'}</span>
+                  <span className="agent-directory-card-meta">{ko ? '모든 에이전트가 공유합니다. 설정에서 관리할 수 있습니다.' : 'Shared by all your agents. Managed in Settings.'}</span>
                 </div>
                 <button
                   className="agent-directory-settings-link"
                   onClick={() => navigate(`${SETTINGS_ROUTE}?tab=billing`)}
                   type="button"
                 >
-                  Open in Settings
+                  {ko ? '설정에서 열기' : 'Open in Settings'}
                 </button>
               </div>
             </PageCard>

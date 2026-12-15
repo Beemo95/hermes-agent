@@ -24,6 +24,9 @@ export class UnservedProfileError extends Error {
       shellCopy({
         classic: `This gateway does not serve profile "${profile}", so this tab cannot open it.`,
         redesign: `This machine does not serve agent "${profile}", so this tab cannot open it.`
+      }, {
+        classic: `이 게이트웨이는 “${profile}” 프로필을 제공하지 않으므로 현재 탭에서 열 수 없습니다.`,
+        redesign: `이 기기는 “${profile}” 에이전트를 제공하지 않으므로 현재 탭에서 열 수 없습니다.`
       })
     )
     this.name = 'UnservedProfileError'

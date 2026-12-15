@@ -2775,6 +2775,7 @@ async function waitForUpdateToFinish() {
   // failed: consumed once, here, where boot passes the update gate.
   parkedRun.report({
     hermesHome: HERMES_HOME,
+    locale: app.getLocale?.(),
     log: rememberLog,
     dialog,
     shell,
@@ -6266,7 +6267,7 @@ function buildApplicationMenu() {
       { role: 'togglefullscreen' }
     ]
   })
-  template.push(windowMenuTemplate(IS_MAC))
+  template.push(windowMenuTemplate(IS_MAC, app.getLocale?.()))
   template.push({
     label: 'Help',
     role: 'help',

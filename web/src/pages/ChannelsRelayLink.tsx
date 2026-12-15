@@ -4,6 +4,7 @@ import * as QRCode from "qrcode";
 import { Badge } from "@nous-research/ui/ui/components/badge";
 import { Button } from "@nous-research/ui/ui/components/button";
 import { Spinner } from "@nous-research/ui/ui/components/spinner";
+import { useI18n } from "@/i18n";
 import { api } from "@/lib/api";
 import type { MessagingPlatform, RelayLinkCode, RelayLinkedAccount } from "@/lib/api";
 import { errorMessage } from "@/lib/api-error";
@@ -38,6 +39,7 @@ export function RelayLinkPanel({
   platform: MessagingPlatform;
   showToast: (message: string, type: "success" | "error") => void;
 }) {
+  const ko = useI18n().locale === "ko";
   const [accounts, setAccounts] = useState<RelayLinkedAccount[] | null>(null);
   const [botUrl, setBotUrl] = useState<string | null>(null);
   const [link, setLink] = useState<RelayLinkCode | null>(null);
@@ -170,7 +172,7 @@ export function RelayLinkPanel({
   return (
     <div className="flex flex-col gap-3 border-t border-border pt-3" data-testid={`relay-link-${platform.id}`}>
       <div className="flex items-center gap-2 flex-wrap">
-        <Badge tone="secondary">Team Gateway</Badge>
+        <Badge tone="secondary">{ko ? "팀 게이트웨이" : "Team Gateway"}</Badge>
         <span className="text-xs text-muted-foreground">
           {portalUrl
             ? `${platform.name} reaches this agent through the shared Hermes bot. This agent's accounts are linked from Nous Portal.`
@@ -185,7 +187,7 @@ export function RelayLinkPanel({
               <span className="truncate">{accountLabel(account)}</span>
               {!portalUrl && (
                 <Button ghost size="sm" onClick={() => void unlink(account)}>
-                  Unlink
+                  {ko ? "연결 해제" : "Unlink"}
                 </Button>
               )}
             </li>
@@ -200,7 +202,7 @@ export function RelayLinkPanel({
           onClick={() => window.open(portalUrl, "_blank", "noopener,noreferrer")}
           prefix={<ExternalLink className="h-4 w-4" />}
         >
-          Link accounts in Nous Portal
+          {ko ? "Nous Portal에서 계정 연결" : "Link accounts in Nous Portal"}
         </Button>
       ) : link ? (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
@@ -226,10 +228,10 @@ export function RelayLinkPanel({
                 </Button>
               )}
               <Button ghost size="sm" onClick={() => void copyCommand()} prefix={<Copy className="h-4 w-4" />}>
-                Copy message
+                {ko ? "메시지 복사" : "Copy message"}
               </Button>
               <Button ghost size="sm" onClick={() => { setLink(null); setQrDataUrl(""); }}>
-                Cancel
+                {ko ? "취소" : "Cancel"}
               </Button>
             </div>
             <span className="flex items-center gap-2 text-xs text-muted-foreground">
