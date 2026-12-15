@@ -6,9 +6,19 @@ import { $activeGatewayProfile } from '@/store/profile'
 import { $connection, $gatewayState } from '@/store/session'
 
 import { syncBackendLocalePacks } from './backend-packs'
+import { installKoreanLocale } from './boot-locale'
 import { I18nProvider } from './context'
-import { unregisterAppLocaleSource } from './registry'
+import { registeredLocaleMeta, unregisterAppLocaleSource } from './registry'
 import { $requestedLocale } from './runtime'
+
+function bootKey(profile: string, connectionId?: null | string) {
+  // A boot hint belongs to one host and agent. Never persist a connection URL.
+  return 'hermes.bmo.boot-language.v1:' + JSON.stringify([window.location.pathname, connectionId || 'local', profile])
+}
+
+export function installRendererLocale() {
+  installKoreanLocale(bootKey($activeGatewayProfile.get(), $connection.get()?.connectionId))
+}
 
 /** Keep gateway/store imports outside the shared i18n context's import graph. */
 export function ProfileI18nProvider({ children }: { children: ReactNode }) {
@@ -27,7 +37,15 @@ export function ProfileI18nProvider({ children }: { children: ReactNode }) {
 
   useBackendLocalePacks(scopeKey)
 
-  return <I18nProvider scopeKey={scopeKey}>{children}</I18nProvider>
+  const bootLocaleKey = registeredLocaleMeta('ko').some(entry => entry.source === 'app')
+    ? bootKey(profile, connection?.connectionId)
+    : undefined
+
+  return (
+    <I18nProvider bootLocaleKey={bootLocaleKey} scopeKey={scopeKey}>
+      {children}
+    </I18nProvider>
+  )
 }
 
 /**
