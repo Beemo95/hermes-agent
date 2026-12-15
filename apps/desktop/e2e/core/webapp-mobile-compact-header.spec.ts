@@ -36,7 +36,7 @@ test('compact Engineer header puts Menu on the left and /kanban exposes navigati
     })
 
     await context.addInitScript(() => {
-      localStorage.setItem('hermes.desktop.pluginDecisions.v2', JSON.stringify({ kanban: true }))
+      localStorage.setItem('hermes.desktop.pluginDecisions.v2', JSON.stringify({ 'hermes-bots': true, kanban: true }))
       localStorage.setItem('hermes:update-toast-snooze-until', String(Date.now() + 86_400_000))
     })
 
@@ -77,7 +77,9 @@ test('compact Engineer header puts Menu on the left and /kanban exposes navigati
       expect(headerLayout.menuWidth, `${width}px touch target width`).toBeGreaterThanOrEqual(44)
       expect(headerLayout.menuHeight, `${width}px touch target height`).toBeGreaterThanOrEqual(44)
       expect(headerLayout.menuRight, `${width}px Menu left of tabstrip`).toBeLessThanOrEqual(headerLayout.stripLeft + 2)
-      expect(headerLayout.stripRight, `${width}px tabstrip left of tools`).toBeLessThanOrEqual(headerLayout.toolsLeft + 2)
+      expect(headerLayout.stripRight, `${width}px tabstrip left of tools`).toBeLessThanOrEqual(
+        headerLayout.toolsLeft + 2
+      )
 
       // View menu omits desktop-only Layout editor on compact.
       await page.getByRole('button', { name: 'View' }).click()
@@ -109,6 +111,90 @@ test('compact Engineer header puts Menu on the left and /kanban exposes navigati
       })
       await expect(page.locator('[data-slot="page-nav-toggle"]')).toBeVisible({ timeout: 30_000 })
       await expect(page.locator('[data-slot="portal-workspace-page-nav-toggle"]')).toHaveCount(0)
+    }
+
+    // Full-page overlays cover the workspace zone. Their compact header reserves the same
+    // row as Inbox instead of putting another Menu inside an action that can wrap or disappear.
+    await page.evaluate(() => {
+      window.location.hash = '#/inbox'
+    })
+    const inboxMenu = page.locator('[data-slot="portal-workspace-page-nav-toggle"]')
+    await expect(page.locator('.inbox-page')).toBeVisible({ timeout: 30_000 })
+    await expect(inboxMenu).toBeVisible()
+    const inboxBox = (await inboxMenu.boundingBox())!
+
+    for (const [route, label] of [
+      ['/profiles', 'Add section'],
+      ['/settings?agentProfile=default', 'Chat with agent'],
+      ['/cron', 'New routine'],
+      ['/settings', 'Search settings']
+    ]) {
+      await page.evaluate(path => {
+        window.location.hash = `#${path}`
+      }, route)
+      const overlay = page.locator('[data-overlay-surface][data-page-surface]:not([data-in-tile])')
+      const header = overlay.locator('[data-slot="overlay-compact-header"]')
+      const menu = header.locator('[data-slot="portal-workspace-page-nav-toggle"]')
+      const action = overlay.getByRole('button', { name: label, exact: true })
+
+      await expect(action).toBeVisible({ timeout: 30_000 })
+      await expect(overlay.locator('[data-slot="overlay-nav-toggle"]')).toHaveCount(0)
+
+      for (const width of [360, 390, 412, 639]) {
+        await page.setViewportSize({ height: 844, width })
+        await expect(menu).toBeVisible()
+        await expect(page.locator('[data-slot="portal-workspace-page-nav-toggle"]:visible')).toHaveCount(1)
+        await expect.poll(() => menu.boundingBox()).toEqual(inboxBox)
+        const bar = (await header.boundingBox())!
+        const title = (await overlay.locator('.portal-page-header h1').first().boundingBox())!
+        const control = (await action.boundingBox())!
+
+        expect(bar.y + bar.height, `${route} at ${width}px`).toBeLessThanOrEqual(Math.min(title.y, control.y))
+        if (route === '/settings') {
+          const back = (await header.locator('[data-slot="overlay-back"]').boundingBox())!
+          expect(back.x).toBeGreaterThanOrEqual(inboxBox.x + inboxBox.width)
+        }
+      }
+
+      await menu.tap()
+      await expect(page.locator('html')).toHaveAttribute('data-portal-sheet', /^(nav|page)$/)
+      await page.keyboard.press('Escape')
+      await expect(page.locator('html')).not.toHaveAttribute('data-portal-sheet', /.+/)
+
+      await page.setViewportSize({ height: 844, width: 640 })
+      await expect(header).toHaveCount(0)
+      await expect(action).toBeVisible()
+      await page.setViewportSize({ height: 844, width: 360 })
+    }
+
+    // Detail pages used to opt out of the reserved row, leaving Menu on top of the breadcrumb.
+    // Session import owns titlebar actions and goes directly through OverlayView, not Panel.
+    for (const [route, title] of [
+      ['/settings?tab=config:appearance&page=theme', 'Theme'],
+      ['/settings?agentProfile=default&panel=settings&tab=agent:instructions', 'Instructions'],
+      ['/session-import', 'Continue from another app']
+    ]) {
+      await page.evaluate(path => {
+        window.location.hash = `#${path}`
+      }, route)
+      const overlay = page.locator('[data-overlay-surface][data-page-surface]:not([data-in-tile])')
+      const header = overlay.locator('[data-slot="overlay-compact-header"]')
+      const menu = header.locator('[data-slot="portal-workspace-page-nav-toggle"]')
+      const heading = overlay.getByRole('heading', { name: title, level: 1, exact: true })
+
+      await expect(heading).toBeVisible()
+      await expect(page.locator('[data-slot="portal-workspace-page-nav-toggle"]:visible')).toHaveCount(1)
+      await expect.poll(() => menu.boundingBox()).toEqual(inboxBox)
+      const bar = (await header.boundingBox())!
+      const content = (await overlay.locator('[data-slot="overlay-compact-header"] + div').boundingBox())!
+
+      expect(content.y, route).toBeGreaterThanOrEqual(bar.y + bar.height)
+      expect((await heading.boundingBox())!.y, route).toBeGreaterThanOrEqual(content.y)
+      await menu.tap()
+      await expect(page.locator('html')).toHaveAttribute('data-portal-sheet', /^(nav|page)$/)
+      await page.keyboard.press('Escape')
+      await expect(page.locator('html')).not.toHaveAttribute('data-portal-sheet', /.+/)
+      await expect(heading).toBeVisible()
     }
 
     // Breakpoint transitions: 639 -> 640 (medium) and 1024 (wide) keep desktop chrome intact.

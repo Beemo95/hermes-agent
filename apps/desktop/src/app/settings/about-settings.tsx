@@ -6,6 +6,7 @@ import { hasVersionDetailRows, VersionDetails } from '@/components/version-detai
 import type { DesktopVersionInfo } from '@/global'
 import { useI18n } from '@/i18n'
 import { RefreshCw } from '@/lib/icons'
+import { KOREAN_CLIENT_VERSION } from '@/lib/version-label'
 import { $cloudOwnsUpdates } from '@/store/cloud-updates'
 import { notifyError } from '@/store/notifications'
 import { $connection } from '@/store/session'
@@ -141,7 +142,7 @@ interface RedesignAboutProps {
  *  update channel and background-prepare rows, build details under Advanced, then uninstall.
  *  Applying an update still runs in the updates overlay. */
 function RedesignAbout({ clientOwned, includeUninstall, remote, showBackend, version }: RedesignAboutProps): ReactElement {
-  const { t } = useI18n()
+  const { locale, t } = useI18n()
   const pages = useSettingsPagesCopy()
   const clientStatus = useStore($updateStatus)
   const backendStatus = useStore($backendUpdateStatus)
@@ -159,7 +160,10 @@ function RedesignAbout({ clientOwned, includeUninstall, remote, showBackend, ver
 
   return (
     <SettingsContent>
-      <SettingsPageDescription>{pages.intro.about}</SettingsPageDescription>
+      <SettingsPageDescription>
+        <span>{locale === 'ko' ? '클라이언트 버전' : 'Client version'} {KOREAN_CLIENT_VERSION}</span>
+        {' · '}{pages.intro.about}
+      </SettingsPageDescription>
       <SettingsOverview>
         <VersionBundleNotice version={version} />
         <MachineVersionList
