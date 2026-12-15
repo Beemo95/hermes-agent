@@ -1,6 +1,7 @@
 import { useStore } from '@nanostores/react'
 import type { ReactNode } from 'react'
 
+import { useKoreanUi } from '@/i18n/use-korean-ui'
 import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from '@/components/ui/context-menu'
@@ -85,6 +86,7 @@ function PortalAgentMenuItems({
   onOpen,
   pending
 }: PortalAgentMenuProps & { kit: AgentMenuKit }) {
+  const ko = useKoreanUi()
   const { t } = useI18n()
   const c = useHiddenAgentCopy()
   const owner = agentOwner(agent)
@@ -130,7 +132,7 @@ function PortalAgentMenuItems({
       </kit.Item>
       <kit.Item onSelect={() => openPortalCreateProjectDialog({ agentLabel: agent.label, owner })}>
         <Codicon aria-hidden name="folder" size="1rem" />
-        New project
+        {ko ? '새 프로젝트' : 'New project'}
       </kit.Item>
       {showRetryImport && (
         <kit.Item

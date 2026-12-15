@@ -235,7 +235,7 @@ function LiveTranscript({ text, title }: { text: string; title: string }) {
 }
 
 export function VoicePlaybackActivity() {
-  const { t } = useI18n()
+  const { locale, t } = useI18n()
   const playback = useStore($voicePlayback)
 
   if (playback.status === 'idle') {
@@ -276,7 +276,7 @@ export function VoicePlaybackActivity() {
         variant="ghost"
       >
         <VolumeX className={iconSize.xs} />
-        Stop
+        {locale === 'ko' ? '중지' : 'Stop'}
       </Button>
     </div>
   )

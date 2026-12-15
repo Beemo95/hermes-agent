@@ -6,6 +6,7 @@ import { remoteBrowserManageRefusal } from '@/app/session/hooks/use-prompt-actio
 import { friendlyRemoteAttachError } from '@/app/session/hooks/use-prompt-actions/utils'
 import { buildToolView, type ToolPart } from '@/components/assistant-ui/tool/fallback-model'
 import { signInLabel } from '@/components/boot-failure-reauth'
+import { setRuntimeI18nLocale } from '@/i18n/runtime'
 import { providePortalPresentation } from '@/store/shell-presentation'
 import type { CronJob } from '@/types/cron'
 
@@ -62,6 +63,7 @@ async function messages() {
 }
 
 afterEach(() => {
+  setRuntimeI18nLocale('en')
   portal.set(false)
   providePortalPresentation(atom(false))
 })
@@ -107,5 +109,28 @@ describe('hardcoded copy per shell', () => {
 
     portal.set(false)
     expect(shellCopy({ classic: 'Gateway', redesign: 'Machine' })).toBe('Gateway')
+  })
+})
+
+describe('Korean hardcoded display copy', () => {
+  it.each([false, true])('selects Korean wording for portal=%s while keeping error identity', async redesign => {
+    setRuntimeI18nLocale('ko')
+    providePortalPresentation(portal)
+    portal.set(redesign)
+
+    const text = await messages()
+    expect(text.logEmpty).toBe(redesign ? '최근 Hermes 서비스 로그가 없습니다' : '최근 게이트웨이 로그가 없습니다')
+    expect(text.remoteSignIn).toBe(redesign ? '원격 기기 로그인' : '원격 게이트웨이 로그인')
+    expect(text.attachTooLarge).toContain('(최대 256MB)')
+    expect(text.browserManage).toContain('/browser connect')
+    expect(text.applyConfig).toContain('Webapp에서는')
+    expect(text.jobFallback).toBe('예약 작업')
+    expect(text.cronNone).toEqual({ detail: '아직 예약된 작업이 없습니다', subtitle: '예약 작업 없음' })
+    const error = new UnservedProfileError('solo')
+    expect(error.name).toBe('UnservedProfileError')
+    expect(error.profile).toBe('solo')
+    expect(error.message).toContain(redesign ? '에이전트' : '프로필')
+    setRuntimeI18nLocale('en')
+    expect(signInLabel(passwordReauth)).toBe(redesign ? 'Sign in to remote machine' : 'Sign in to remote gateway')
   })
 })

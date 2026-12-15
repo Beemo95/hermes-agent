@@ -1,6 +1,6 @@
 import type { DesktopBootProgress, DesktopBootstrapState } from '@/global'
 import { bootReadyCopy } from '@/lib/boot-copy'
-import { shellCopy } from '@/lib/shell-copy'
+import { koreanCopy, shellCopy } from '@/lib/shell-copy'
 function noopUnsubscribe(): () => void {
   return () => undefined
 }
@@ -33,10 +33,13 @@ function readyBootstrapState(): DesktopBootstrapState {
   }
 }
 
-const reconfiguration = () => shellCopy({ classic: 'Gateway reconfiguration', redesign: 'Machine reconfiguration' })
+const reconfiguration = () => shellCopy(
+  { classic: 'Gateway reconfiguration', redesign: 'Machine reconfiguration' },
+  { classic: '게이트웨이 재설정', redesign: '기기 재설정' }
+)
 
 function browserUnsupported(feature: string): Error {
-  return new Error(`${feature} is not available in the browser-hosted Desktop`)
+  return new Error(koreanCopy(`${feature} is not available in the browser-hosted Desktop`, `Webapp에서는 ${feature} 기능을 사용할 수 없습니다.`))
 }
 
 // Bridge members that need no per-install state: native-only capabilities
@@ -63,17 +66,17 @@ export const BROWSER_BRIDGE_STUBS = {
   getBootstrapState: async () => readyBootstrapState(),
   // Venv/plugin receipts live on the server host; a browser tab has none of its own.
   getSyncStatus: async () => null,
-  getRemoteDisplayReason: async () => 'Browser-hosted Desktop uses this server as its backend',
+  getRemoteDisplayReason: async () => koreanCopy('Browser-hosted Desktop uses this server as its backend', 'Webapp은 이 서버를 백엔드로 사용합니다.'),
   windowControls: {
     custom: false,
     minimize: () => {
-      throw browserUnsupported('Native window controls')
+      throw browserUnsupported(koreanCopy('Native window controls', '앱 창 제어'))
     },
     toggleMaximize: () => {
-      throw browserUnsupported('Native window controls')
+      throw browserUnsupported(koreanCopy('Native window controls', '앱 창 제어'))
     },
     close: () => {
-      throw browserUnsupported('Native window controls')
+      throw browserUnsupported(koreanCopy('Native window controls', '앱 창 제어'))
     }
   },
   getPathForFile: () => '',
@@ -85,13 +88,13 @@ export const BROWSER_BRIDGE_STUBS = {
   probeConnectionConfig: async (remoteUrl: string) => ({
     authMode: 'unknown' as const,
     baseUrl: remoteUrl,
-    error: `${reconfiguration()} is unavailable in browser-hosted Desktop`,
+    error: koreanCopy(`${reconfiguration()} is unavailable in browser-hosted Desktop`, `Webapp에서는 ${reconfiguration()} 기능을 사용할 수 없습니다.`),
     providers: [],
     reachable: false,
     version: null
   }),
   revealLogs: async () => ({
-    error: 'Native log reveal is unavailable in browser-hosted Desktop',
+    error: koreanCopy('Native log reveal is unavailable in browser-hosted Desktop', 'Webapp에서는 서버의 로그 폴더를 열 수 없습니다.'),
     ok: false,
     path: ''
   }),
@@ -110,7 +113,7 @@ export const BROWSER_BRIDGE_STUBS = {
   },
   uninstall: {
     openAppsSettings: async () => undefined,
-    run: async () => ({ error: 'Run `hermes uninstall` on the server host', ok: false }),
+    run: async () => ({ error: koreanCopy('Run `hermes uninstall` on the server host', '서버 호스트에서 `hermes uninstall` 명령어를 실행하세요.'), ok: false }),
     summary: async () => ({
       agent_installed: true,
       // Package removal belongs to the server host, never this browser tab.
@@ -136,11 +139,11 @@ export const BROWSER_BRIDGE_STUBS = {
     apply: async () => ({
       command: 'hermes update',
       manual: true,
-      message: 'Run `hermes update` on the server host',
+      message: koreanCopy('Run `hermes update` on the server host', '서버 호스트에서 `hermes update` 명령어를 실행하세요.'),
       ok: false
     }),
     check: async () => ({
-      message: 'Use `hermes update` on the server host',
+      message: koreanCopy('Use `hermes update` on the server host', '서버 호스트에서 `hermes update` 명령어를 사용하세요.'),
       reason: 'browser-hosted',
       supported: false
     }),

@@ -34,6 +34,7 @@ import {
   type PollView,
   type Refusal,
 } from "@/lib/backend-migration";
+import { useI18n } from "@/i18n";
 import { HERMES_BASE_PATH, getManagementProfile } from "@/lib/api";
 
 const POLL_MS = 1500;
@@ -52,6 +53,7 @@ function initialView(r: BackendMigrationPlanResponse | null | undefined): PollVi
  * Hidden otherwise. One plan read per page load (the server answers repeated loads from one scan).
  */
 export function BackendMigrationCard({ initial }: { initial?: BackendMigrationPlanResponse | null }) {
+  const ko = useI18n().locale === "ko";
   const [plan, setPlan] = useState<BackendMigrationPlanResponse | null>(initial ?? null);
   const [confirm, setConfirm] = useState<null | { force: boolean }>(null);
   const [view, setView] = useState<PollView | null>(() => initialView(initial));
@@ -193,7 +195,7 @@ export function BackendMigrationCard({ initial }: { initial?: BackendMigrationPl
         <div className="flex items-start gap-2">
           <ArrowRightLeft className="mt-0.5 h-4 w-4 shrink-0" />
           <div className="flex flex-col gap-1">
-            <span className="font-medium">Move to a single Hermes</span>
+            <span className="font-medium">{ko ? "Hermes 하나로 통합" : "Move to a single Hermes"}</span>
             {p && foundBackend(p) && <span>{findingSentence(p)}</span>}
           </div>
         </div>
@@ -213,9 +215,9 @@ export function BackendMigrationCard({ initial }: { initial?: BackendMigrationPl
         open={confirm !== null}
         onCancel={() => setConfirm(null)}
         onConfirm={() => void move(confirm?.force ?? false)}
-        title="Move to a single Hermes?"
+        title={ko ? "Hermes 하나로 통합할까요?" : "Move to a single Hermes?"}
         description={confirmText(p, confirm?.force ?? false, profile, commands)}
-        confirmLabel="Move now"
+        confirmLabel={ko ? "지금 통합" : "Move now"}
       />
     </Card>
   );
@@ -267,6 +269,7 @@ function PlanDetails({ plan: p, profile, commands, busy, onMove, onShowSteps }: 
   onMove: (force: boolean) => void;
   onShowSteps: () => void;
 }) {
+  const ko = useI18n().locale === "ko";
   const all = p.blockers ?? [];
   const byHand = p.unsupported.length > 0;
   // What consent clears is not a blocker on the card: the Move confirmation says it is stopped instead.
@@ -311,11 +314,11 @@ function PlanDetails({ plan: p, profile, commands, busy, onMove, onShowSteps }: 
             title={blockers.length ? "Sort out the points above first" : undefined}
             onClick={() => onMove(needsConsent)}
           >
-            Move
+            {ko ? "통합" : "Move"}
           </Button>
           {canForce && (
             <Button size="sm" ghost className="uppercase text-warning" onClick={onShowSteps}>
-              Show the steps anyway
+              {ko ? "그래도 절차 보기" : "Show the steps anyway"}
             </Button>
           )}
         </div>
@@ -347,26 +350,27 @@ function Progress({ view, plan, profile, commands, onCheckAgain, onTryAgain }: {
   onCheckAgain?: () => void;
   onTryAgain?: () => void;
 }) {
+  const ko = useI18n().locale === "ko";
   const status = migrateCommand(profile, "--status", commands);
   const webapp = webappCommand(profile, commands);
   const checkAgain = onCheckAgain && (
     <div>
       <Button size="sm" ghost className="uppercase" onClick={onCheckAgain}>
-        Check again
+        {ko ? "다시 확인" : "Check again"}
       </Button>
     </div>
   );
   switch (view.kind) {
     case "starting":
-      return <Line spin>Starting the move…</Line>;
+      return <Line spin>{ko ? "통합을 시작하는 중…" : "Starting the move…"}</Line>;
     case "checking":
-      return <Line spin>Finding out whether the move started…</Line>;
+      return <Line spin>{ko ? "통합이 시작됐는지 확인하는 중…" : "Finding out whether the move started…"}</Line>;
     case "running":
       return <Line spin>{stepWords(view.step)}…</Line>;
     case "switching":
       return (
         <div className="flex flex-col gap-2">
-          <Line spin>Switching over: this address is unavailable until Hermes answers on it again…</Line>
+          <Line spin>{ko ? "통합 중이에요. Hermes가 다시 응답할 때까지 이 주소에 접속할 수 없어요." : "Switching over: this address is unavailable until Hermes answers on it again…"}</Line>
           <span className="text-muted-foreground">
             A move that waits for running work, or puts everything back, can take several minutes. On this computer,
             see where it stands with <Cmd>{status}</Cmd>
@@ -413,7 +417,7 @@ function Progress({ view, plan, profile, commands, onCheckAgain, onTryAgain }: {
           {onTryAgain && (
             <div>
               <Button size="sm" ghost className="uppercase" onClick={onTryAgain}>
-                Try again
+                {ko ? "다시 시도" : "Try again"}
               </Button>
             </div>
           )}
@@ -428,11 +432,11 @@ function Progress({ view, plan, profile, commands, onCheckAgain, onTryAgain }: {
         </div>
       );
     case "restored":
-      return <div>The earlier move was undone; the older server is back.</div>;
+      return <div>{ko ? "통합을 되돌렸어요. 기존 서버가 다시 실행 중이에요." : "The earlier move was undone; the older server is back."}</div>;
     case "notStarted":
       return (
         <div className="flex flex-col gap-1 text-warning" data-slot="backend-migration-not-started">
-          <span>The move did not start. Its last words:</span>
+          <span>{ko ? "통합을 시작하지 못했어요. 마지막으로 받은 메시지:" : "The move did not start. Its last words:"}</span>
           <pre className="whitespace-pre-wrap text-xs">{view.lines.map((line) => qualifyCommands(line, profile)).join("\n")}</pre>
         </div>
       );
