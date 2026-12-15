@@ -6,12 +6,14 @@ import type { HermesConnection } from '@/global'
 import { $connection } from '@/store/session'
 import { $shellChoice } from '@/store/shell-variant'
 
-import { OverlayView } from './overlay-view'
+import { $widthClass } from '../redesign/breakpoints'
+import { OverlayView, RouteTileContext } from './overlay-view'
 
 afterEach(() => {
   cleanup()
   $connection.set(null)
   $shellChoice.set(null)
+  $widthClass.set('wide')
 })
 
 const withNativeControls = (nativeOverlayWidth: number) =>
@@ -20,6 +22,63 @@ const withNativeControls = (nativeOverlayWidth: number) =>
     nativeOverlayWidth,
     windowButtonPosition: null
   } as HermesConnection)
+
+it('keeps one compact menu and the Settings back action above the content, never in a route tile', () => {
+  $shellChoice.set(true)
+  $widthClass.set('compact')
+  const close = vi.fn()
+  const overlay = (
+    <OverlayView back hideClose onClose={close}>
+      <h1>Settings</h1>
+    </OverlayView>
+  )
+  const { container, rerender } = render(overlay)
+  const bar = container.querySelector('[data-slot="overlay-compact-header"]')!
+
+  expect(bar.querySelectorAll('[data-slot="portal-workspace-page-nav-toggle"]')).toHaveLength(1)
+  expect(bar.nextElementSibling?.contains(screen.getByRole('heading'))).toBe(true)
+  expect(container.querySelector('[data-slot="overlay-chrome-start"]')).toBeNull()
+  fireEvent.click(bar.querySelector('[data-slot="overlay-back"]')!)
+  expect(close).toHaveBeenCalledOnce()
+
+  act(() => $widthClass.set('medium'))
+  expect(container.querySelector('[data-slot="overlay-compact-header"]')).toBeNull()
+  expect(container.querySelector('[data-slot="overlay-chrome-start"] [data-slot="overlay-back"]')).not.toBeNull()
+
+  act(() => $widthClass.set('compact'))
+  rerender(<RouteTileContext.Provider value={true}>{overlay}</RouteTileContext.Provider>)
+  expect(container.querySelector('[data-slot="overlay-compact-header"]')).toBeNull()
+  expect(container.querySelector('[data-slot="overlay-chrome-start"]')).toBeNull()
+})
+
+it('keeps compact page controls above loading, error and detail content without adding chrome to classic dialogs', () => {
+  $shellChoice.set(true)
+  $widthClass.set('compact')
+  const close = vi.fn()
+  const view = (status: string) => (
+    <OverlayView onClose={close} titlebarActions={<button type="button">Refresh</button>}>
+      <h1>{status}</h1>
+    </OverlayView>
+  )
+  const { container, rerender } = render(view('Loading'))
+
+  for (const status of ['Loading', 'Error', 'Details']) {
+    rerender(view(status))
+    const bar = container.querySelector('[data-slot="overlay-compact-header"]')!
+
+    expect(bar.querySelectorAll('[data-slot="portal-workspace-page-nav-toggle"]')).toHaveLength(1)
+    expect(bar.contains(screen.getByRole('button', { name: 'Refresh' }))).toBe(true)
+    expect(bar.contains(screen.getByRole('button', { name: 'Close' }))).toBe(true)
+    expect(bar.nextElementSibling?.contains(screen.getByRole('heading', { name: status }))).toBe(true)
+    expect(container.querySelector('[data-slot="overlay-nav-toggle"]')).toBeNull()
+  }
+
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+  expect(close).toHaveBeenCalledOnce()
+  act(() => $shellChoice.set(false))
+  expect(container.querySelector('[data-slot="overlay-compact-header"]')).toBeNull()
+  expect(screen.getByRole('button', { name: 'Refresh' })).toBeTruthy()
+})
 
 it('keeps full-page destinations open on background clicks and closes explicitly', () => {
   $shellChoice.set(true)
