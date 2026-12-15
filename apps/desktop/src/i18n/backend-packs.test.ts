@@ -83,6 +83,22 @@ describe('syncBackendLocalePacks', () => {
     expect(resolveTranslations('ko').composer.voiceEngineLiveNeedsKey).toBe('사용자 지정 안내')
   })
 
+  it('uses the optional Korean reset time without overwriting a custom sign-in label', async () => {
+    const sync = (pack: Record<string, string>) => syncBackendLocalePacks(backend([{ id: 'ko' }], { ko: pack }), 'ko')
+    await sync({
+      'onboarding.cliSignIn.stateRateLimited': '요금제 한도 도달 · {0}부터 다시 사용 가능',
+      'onboarding.cliSignIn.remove': '{0} 삭제',
+      'settings.sessions.defaultDirTitle': '기본 프로젝트 디렉터리'
+    })
+    const ko = resolveTranslations('ko')
+    expect(ko.onboarding.cliSignIn.stateRateLimited('')).toBe('요금제 한도 도달')
+    expect(ko.onboarding.cliSignIn.stateRateLimited('09:30')).toBe('요금제 한도 도달 · 09:30부터 사용 가능')
+    expect(ko.onboarding.cliSignIn.remove('Demo')).toBe('Demo 로그인 정보 제거')
+    expect(ko.settings.sessions.defaultDirTitle).toBe('기본 프로젝트 폴더')
+    await sync({ 'onboarding.cliSignIn.stateRateLimited': '제한됨: {0}' })
+    expect(resolveTranslations('ko').onboarding.cliSignIn.stateRateLimited('09:30')).toBe('제한됨: 09:30')
+  })
+
   it('preserves custom Korean consent text and the independent diagnostics notice', async () => {
     const consent = '우리 팀 전용: Nous에 전체 로그를 전송할까요?'
     const notice = '진단 창의 별도 동의 안내입니다.'

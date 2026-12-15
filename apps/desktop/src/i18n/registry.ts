@@ -87,10 +87,15 @@ export function normalizeLocaleId(id: string): string {
 // Korean translations whose return value depends on arguments stay as functions.
 // The flat YAML pack intentionally omits these keys so it cannot overwrite them.
 const koreanBaseCatalog: Translations = mergeTranslations<Translations>(TRANSLATIONS.en, {
+  onboarding: {
+    cliSignIn: {
+      stateRateLimited: time => (time ? `요금제 한도 도달 · ${time}부터 사용 가능` : '요금제 한도 도달')
+    }
+  },
   notifications: {
     voice: {
       authFallbackToNous: (engine, account, vendor, fromKey) =>
-        `${fromKey ? `${vendor} API 키` : `${account} 요금제`}로 이번 ${engine} 통화를 할 수 없어 Nous 크레딧을 사용합니다. 초당 요금이 부과됩니다.`,
+        `${fromKey ? `${vendor} API 키` : `${account} 요금제`}로 이번 ${engine} 통화를 연결할 수 없어 Nous 크레딧을 사용합니다. 초당 요금이 부과됩니다.`,
       subscriptionRefused: (engine, account, vendor, hasKey) =>
         `${engine}을(를) ${account} 요금제로 시작할 수 없습니다. 음성 사용량을 모두 소진했거나 요금제에 음성이 포함되어 있지 않습니다. ` +
         (hasKey ? `계속 이용하려면 ${vendor} API 키로 전환하세요.` : `계속 이용하려면 ${vendor} API 키를 추가하세요.`)
@@ -148,7 +153,7 @@ const koreanBaseCatalog: Translations = mergeTranslations<Translations>(TRANSLAT
       connectedTo: (baseUrl, version) => `Hermes에 연결됨: ${baseUrl}${version ? ` · Hermes ${version}` : ''}`
     },
     sessions: {
-      defaultDirUpdated: shortcut => `기본 프로젝트 디렉터리를 업데이트했습니다. 새 채팅을 시작하면${shortcut ? ` (${shortcut})` : ''} 적용됩니다.`
+      defaultDirUpdated: shortcut => `기본 프로젝트 폴더를 변경했습니다. 새 채팅${shortcut ? `(${shortcut})` : ''}부터 적용됩니다.`
     },
     localModels: {
       downloadEtaHours: (hours, minutes) => `${hours}시간${minutes ? ` ${minutes}분` : ''}`
@@ -214,10 +219,19 @@ const koreanBaseCatalog: Translations = mergeTranslations<Translations>(TRANSLAT
     },
     plugins: {
       catalogProvenance: sha => `Hermes 카탈로그에서 설치됨${sha ? `(고정 버전 ${sha})` : ''}.`,
-      updateAllDone: (updated, review, failed) =>
-        [`업데이트 완료 ${updated}개`, review ? `검토 필요 ${review}개` : '', failed ? `실패 ${failed}개` : '']
-          .filter(Boolean)
-          .join(', ')
+      updateAllDone: (updated, review, failed) => {
+        if (!review && !failed) {
+          return updated ? `플러그인 ${updated}개를 업데이트했습니다.` : '업데이트할 플러그인이 없습니다.'
+        }
+
+        const results = [
+          updated ? `${updated}개 업데이트 완료` : '',
+          review ? `${review}개 검토 필요` : '',
+          failed ? `${failed}개 업데이트 실패` : ''
+        ]
+
+        return `플러그인: ${results.filter(Boolean).join(' · ')}`
+      }
     }
   },
   catalog: {

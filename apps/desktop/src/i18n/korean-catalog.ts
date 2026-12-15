@@ -21,6 +21,17 @@ export function bundledKoreanMessages(): Readonly<Record<string, string>> {
 // notice is not consent for 1.0.3's private full-log upload. Match both key AND exact old
 // wording: keep all other custom translations, including custom wording on these same keys.
 const previousBmoCopy: Record<string, string | string[]> = {
+  // Refresh only exact old BMO entries. The optional reset time now uses a formatter
+  // instead of a flat template; remove that template to expose the formatter.
+  'onboarding.cliSignIn.stateRateLimited': '요금제 한도 도달 · {0}부터 다시 사용 가능',
+  'onboarding.cliSignIn.remove': '{0} 삭제',
+  'onboarding.cliSignIn.removeDetail': 'Hermes가 이 계정의 사용을 중단하고 이 컴퓨터에 저장된 로그인 정보를 삭제합니다. 계정 자체는 변경되지 않습니다.',
+  'statusStack.control.dismissGoal': '목표 닫기',
+  'settings.sessions.defaultDirTitle': '기본 프로젝트 디렉터리',
+  'settings.sessions.defaultDirDesc': '다른 폴더를 선택하지 않으면 새 세션은 이 폴더에서 시작됩니다. 설정하지 않으면 홈 디렉터리를 사용합니다.',
+  'settings.sessions.updateDirFailed': '기본 디렉터리를 변경하지 못했습니다',
+  'settings.sessions.clearDirFailed': '기본 디렉터리 설정을 지우지 못했습니다',
+  'composer.voiceAccessAuto': '구독 우선, 소진 시 API 키 사용',
   'commandCenter.maintenance.debugShareConfirm': '디버그 보고서를 공개 텍스트 공유 서비스에 업로드할까요?',
   'commandCenter.maintenance.debugShareConfirmDesc': '공개 텍스트 공유 서비스에 요약 정보를 업로드합니다. Hermes, Python 및 OS 버전, 연결된 플랫폼 및 도구 모음 이름, 설정 키 이름(값 제외), 경고 및 오류 건수가 포함됩니다. 로그 본문이나 메시지 텍스트는 포함되지 않습니다. 게시물은 6시간 후 자동으로 삭제됩니다. paste.rs에 연결할 수 없어 dpaste.com으로 대체하는 경우 하루 동안 공개되며 조기에 삭제할 수 없습니다.',
   'commandCenter.maintenance.debugShareDesc': '요약 정보(버전, 설정 키, 오류 건수, 로그 본문 제외)를 업로드하고 공유 링크 받기(6시간 후 자동 삭제)',
