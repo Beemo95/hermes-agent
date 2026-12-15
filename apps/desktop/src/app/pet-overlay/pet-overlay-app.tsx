@@ -1,6 +1,7 @@
 import { useStore } from '@nanostores/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+import { useKoreanUi } from '@/i18n/use-korean-ui'
 import { PetHeartField, playVibeHearts } from '@/components/chat/vibe-hearts'
 import { PetBubble } from '@/components/pet/pet-bubble'
 import { PetSprite } from '@/components/pet/pet-sprite'
@@ -63,6 +64,7 @@ interface DragState {
 }
 
 export function PetOverlayApp() {
+  const ko = useKoreanUi()
   const info = useStore($petInfo)
   const [composerOpen, setComposerOpen] = useState(false)
   const [draft, setDraft] = useState('')
@@ -400,7 +402,7 @@ export function PetOverlayApp() {
               setComposerOpen(false)
             }
           }}
-          placeholder="Message…"
+          placeholder={ko ? '메시지…' : 'Message…'}
           ref={inputRef}
           style={{
             background: 'var(--ui-bg-elevated)',
@@ -449,7 +451,7 @@ export function PetOverlayApp() {
               stopPropagation keeps a click from starting a window drag. */}
           {unread && (
             <button
-              aria-label="Open in Hermes"
+              aria-label={ko ? 'Hermes에서 열기' : 'Open in Hermes'}
               onClick={openApp}
               onPointerDown={e => e.stopPropagation()}
               onPointerUp={e => e.stopPropagation()}

@@ -1,3 +1,5 @@
+import { $runtimeLocale } from '@/i18n/runtime-locale'
+
 /** Which model/provider pair a picker should mark "current". SessionView state
  *  also drives the composer label, so a complete pair there wins over an older
  *  `model.options` response. During initial hydration (or pre-session startup),
@@ -196,7 +198,7 @@ export function modelDisplayParts(model: string): { name: string; tag: string } 
   // Drop a trailing date-pin (`…-20251101`) — snapshot noise, not a name.
   base = base.replace(/-\d{8}$/, '')
 
-  return { name: prettifyBase(base) || model.trim() || 'No model', tag: tags.join(' ') }
+  return { name: prettifyBase(base) || model.trim() || ($runtimeLocale.get() === 'ko' ? '모델 없음' : 'No model'), tag: tags.join(' ') }
 }
 
 /** Friendly one-line model name for menus and the status bar. The variant

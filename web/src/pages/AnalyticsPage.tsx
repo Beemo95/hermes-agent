@@ -405,6 +405,7 @@ function SkillTable({ skills }: { skills: AnalyticsSkillEntry[] }) {
 }
 
 export default function AnalyticsPage() {
+  const ko = useI18n().locale === "ko";
   const [days, setDays] = useState(30);
   const [data, setData] = useState<AnalyticsResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -491,8 +492,13 @@ export default function AnalyticsPage() {
           <CardContent className="py-12">
             <div className="mx-auto flex max-w-2xl flex-col gap-3 text-sm text-muted-foreground">
               <h2 className="font-mondwest text-display text-base tracking-wider text-foreground">
-                Token analytics hidden
+                {ko ? "토큰 분석을 표시하지 않음" : "Token analytics hidden"}
               </h2>
+              {ko ? <>
+                <p>이 화면의 토큰·비용·일별 분석은 로컬 디버깅용 추정치예요. 사용량 정보가 있는 성공한 메인 에이전트 응답만 집계해요. 문맥 압축, 제목 생성, 이미지 처리, 세션 검색, 웹 추출, 승인 판단, MCP 라우팅, 플러그인 모델 호출 같은 보조 작업은 제외돼요. 제공업체 요청을 재시도하거나 대체 경로를 사용한 경우와 캐시에 기록한 사용량도 포함하지 않아요.</p>
+                <p>보조 호출이 많은 Kimi K2.6, MiniMax M2.7 같은 모델에서는 로컬 추정치가 실제 청구량의 10분의 1에서 100분의 1 수준일 수 있어요.</p>
+                <p>정확한 사용량과 청구 내역은 제공업체 대시보드에서 확인하세요. 로컬 추정치를 다시 표시하려면 <a href="/config" className="underline">설정</a>에서 <span className="font-mono">dashboard.show_token_analytics: true</span>를 지정하세요.</p>
+              </> : <>
               <p>
                 The token, cost, and per-day analytics on this page are a
                 local debug estimate. They only count successful main-agent
@@ -518,6 +524,7 @@ export default function AnalyticsPage() {
                 </span>{" "}
                 in <a href="/config" className="underline">Config</a>.
               </p>
+              </>}
             </div>
           </CardContent>
         </Card>
