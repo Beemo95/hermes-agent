@@ -1,8 +1,15 @@
 import { useStore } from '@nanostores/react'
-import { createContext, type CSSProperties, type ReactNode, useContext, useEffect, useLayoutEffect, useRef } from 'react'
+import {
+  createContext,
+  type CSSProperties,
+  type ReactNode,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef
+} from 'react'
 
 import { useNativeWindowControlsReserve } from '@/app/shell/hooks/use-window-controls-overlay-width'
-import { $openSheet, toggleShellSheet } from '@/app/shell/shell-sheet'
 import { ShellSheetScrim } from '@/app/shell/shell-sheet-view'
 import { TITLEBAR_HEIGHT } from '@/app/shell/titlebar'
 import { TitlebarIcon } from '@/app/shell/titlebar-icon'
@@ -15,7 +22,10 @@ import { triggerHaptic } from '@/lib/haptics'
 import { cn } from '@/lib/utils'
 import { usePortalShell } from '@/store/shell-variant'
 
+import { $widthClass } from '../redesign/breakpoints'
+import { PortalCompactPageNavToggle } from '../redesign/portal-compact-page-nav-toggle'
 import { $pageHasSidebar } from './page-sidebar'
+
 /** True when an OverlayView-backed page (Routines, Agents, Settings) is mounted inside a split
  *  route tile rather than covering the full viewport. */
 export const RouteTileContext = createContext(false)
@@ -133,92 +143,38 @@ function ClassicOverlayTitlebar({
   )
 }
 
-function PortalOverlayChrome({
-  back = false,
-  closeLabel,
-  edgeBadge,
-  hideClose = false,
-  onClose,
-  titlebarActions
-}: {
-  back?: boolean
-  closeLabel: string
-  edgeBadge?: ReactNode
-  hideClose?: boolean
-  onClose: () => void
-  titlebarActions?: ReactNode
-}) {
+function OverlayBackButton({ onClose }: { onClose: () => void }) {
   const { t } = useI18n()
-  const hasSidebar = useStore($pageHasSidebar)
-  const openSheet = useStore($openSheet)
-  const targetSheet = hasSidebar ? 'page' : 'nav'
-  const sheetOpen = openSheet === targetSheet
 
   return (
-    <>
-      <ShellSheetScrim />
-      <div
-        className={cn(
-          'pointer-events-auto absolute start-[var(--portal-space-tight)] top-[var(--portal-space-tight)] z-20 flex items-center gap-1.5 [-webkit-app-region:no-drag] rtl:start-[max(var(--portal-space-tight),var(--window-controls-right,0px))]',
-          !back && 'sm:hidden'
-        )}
-        data-slot="overlay-chrome-start"
+    <Tip label={t.common.back} placement="toolbar">
+      <Button
+        aria-label={t.common.back}
+        className="portal-chrome-button"
+        data-slot="overlay-back"
+        onClick={onClose}
+        size="icon-titlebar"
+        type="button"
+        variant="ghost"
       >
-        <Button
-          aria-expanded={sheetOpen}
-          aria-label={sheetOpen ? t.titlebar.hideSidebar : t.titlebar.showSidebar}
-          className="portal-chrome-button sm:hidden"
-          data-slot="overlay-nav-toggle"
-          onClick={() => toggleShellSheet(targetSheet)}
-          size="icon-titlebar"
-          type="button"
-          variant="ghost"
-        >
-          <TitlebarIcon name={sheetOpen ? 'layout-sidebar-left' : 'layout-sidebar-left-off'} />
-        </Button>
-        {back && (
-          <Tip label={t.common.back} placement="toolbar">
-            <Button
-              aria-label={t.common.back}
-              className="portal-chrome-button"
-              data-slot="overlay-back"
-              onClick={onClose}
-              size="icon-titlebar"
-              type="button"
-              variant="ghost"
-            >
-              <TitlebarIcon className="rtl:-scale-x-100" name="arrow-left" />
-            </Button>
-          </Tip>
-        )}
-      </div>
-      {(titlebarActions || !hideClose) && (
-        // The close rides the window's end edge, where Windows/Linux paint their native caption
-        // buttons: clear their real footprint (--window-controls-right) rather than sitting on the
-        // native X. They stay on the physical right in RTL, so the end edge only needs it in LTR.
-        <div
-          className="pointer-events-auto absolute end-[var(--portal-space-tight)] sm:end-[max(var(--portal-space-tight),var(--window-controls-right,0px))] top-[var(--portal-space-tight)] z-20 flex items-center gap-1.5 [-webkit-app-region:no-drag] rtl:end-[var(--portal-space-tight)]"
-          data-slot="overlay-chrome-end"
-        >
-          {titlebarActions}
-          {!hideClose && (
-            <Button
-              aria-label={closeLabel}
-              className="portal-chrome-button"
-              onClick={onClose}
-              size="icon-titlebar"
-              type="button"
-              variant="ghost"
-            >
-              <TitlebarIcon name="close" />
-            </Button>
-          )}
-        </div>
-      )}
-      {edgeBadge && (
-        <div className="absolute left-1/2 top-[var(--portal-space-tight)] z-20 -translate-x-1/2">{edgeBadge}</div>
-      )}
-    </>
+        <TitlebarIcon className="rtl:-scale-x-100" name="arrow-left" />
+      </Button>
+    </Tip>
+  )
+}
+
+/** Overlay pages sit above the workspace panel header, so reserve its row inside the card. */
+function OverlayCompactHeader({ children }: { children: ReactNode }) {
+  const hasSidebar = useStore($pageHasSidebar)
+
+  return (
+    <header
+      className="relative flex h-(--portal-chat-bar-height) min-w-0 shrink-0 items-center"
+      data-slot="overlay-compact-header"
+    >
+      <PortalCompactPageNavToggle sheet={hasSidebar ? 'page' : 'nav'} />
+      {children}
+    </header>
   )
 }
 
@@ -236,8 +192,10 @@ export function OverlayView({
 }: OverlayViewProps) {
   const page = usePortalShell()
   const inTile = useContext(RouteTileContext)
+  const compact = useStore($widthClass) === 'compact'
+  const fullPage = page && !inTile
   const titlebarHeight = useTitlebarHeight()
-  const surfaceRef = usePageOverlayFocus(page && !inTile)
+  const surfaceRef = usePageOverlayFocus(fullPage)
   // The shell publishes the native caption buttons' footprint only to its own subtree, and an
   // overlay renders beside that subtree, not inside it — so a page that runs flush to the window's
   // end (below) would read 0 and put its close button on top of the native X on Windows/Linux.
@@ -275,6 +233,35 @@ export function OverlayView({
       releaseLayer()
     }
   }, [inTile, onClose])
+
+  // Every full-page Portal overlay owns this chrome, including loading, error and detail
+  // screens. Keep it in the layout on phones; native desktop caption controls stay pinned.
+  const backButton = back && <OverlayBackButton onClose={closeOverlay} />
+  const endControls = (titlebarActions || !hideClose) && (
+    <div
+      className={cn(
+        'pointer-events-auto flex items-center gap-1.5 [-webkit-app-region:no-drag]',
+        compact
+          ? 'ms-auto'
+          : 'absolute end-[max(var(--portal-space-tight),var(--window-controls-right,0px))] top-[var(--portal-space-tight)] z-20 rtl:end-[var(--portal-space-tight)]'
+      )}
+      data-slot="overlay-chrome-end"
+    >
+      {titlebarActions}
+      {!hideClose && (
+        <Button
+          aria-label={closeLabel}
+          className="portal-chrome-button"
+          onClick={closeOverlay}
+          size="icon-titlebar"
+          type="button"
+          variant="ghost"
+        >
+          <TitlebarIcon name="close" />
+        </Button>
+      )}
+    </div>
+  )
 
   return (
     <div
@@ -348,10 +335,19 @@ export function OverlayView({
             />
           )}
 
+          {fullPage && compact && (
+            <OverlayCompactHeader>
+              {backButton}
+              {endControls}
+            </OverlayCompactHeader>
+          )}
+
           {/* No top padding here: the split-layout columns own their own
               titlebar clearance so their backgrounds run flush to the card top
               (otherwise the card surface shows as a gap above the sidebar). */}
-          <div className={cn('min-h-0 flex flex-1 flex-col', contentClassName)}>{children}</div>
+          <div className={cn('min-h-0 flex flex-1 flex-col', contentClassName)}>
+            {children}
+          </div>
         </div>
 
         {/* Sibling of the card, not a child: the card clips its own overflow
@@ -364,17 +360,22 @@ export function OverlayView({
           </div>
         )}
 
-        {/* The redesign page has no band: its own header scrolls with the content. A quiet close
-            control floats at the card's top-end corner, clear of the scrolling page. */}
-        {page && !inTile && (
-          <PortalOverlayChrome
-            back={back}
-            closeLabel={closeLabel}
-            edgeBadge={edgeBadge}
-            hideClose={hideClose}
-            onClose={closeOverlay}
-            titlebarActions={titlebarActions}
-          />
+        {fullPage && (
+          <>
+            <ShellSheetScrim />
+            {!compact && back && (
+              <div
+                className="pointer-events-auto absolute start-[var(--portal-space-tight)] top-[var(--portal-space-tight)] z-20 flex items-center gap-1.5 [-webkit-app-region:no-drag] rtl:start-[max(var(--portal-space-tight),var(--window-controls-right,0px))]"
+                data-slot="overlay-chrome-start"
+              >
+                {backButton}
+              </div>
+            )}
+            {!compact && endControls}
+            {edgeBadge && (
+              <div className="absolute left-1/2 top-[var(--portal-space-tight)] z-20 -translate-x-1/2">{edgeBadge}</div>
+            )}
+          </>
         )}
       </div>
     </div>
