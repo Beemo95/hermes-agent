@@ -440,7 +440,7 @@ function MarkdownImageContent({
   if (image.failed) {
     return (
       <span className="my-2 block text-sm text-muted-foreground" data-slot="aui_markdown-image">
-        {ko ? `이미지를 불러오지 못했어요: ${name}` : `Couldn't load ${name}.`}{' '}
+        {ko ? `이미지를 불러오지 못했습니다: ${name}` : `Couldn't load ${name}.`}{' '}
         <button className="ref font-medium text-foreground" onClick={open} type="button">
           {ko ? '이미지 열기' : 'Open image'}
         </button>

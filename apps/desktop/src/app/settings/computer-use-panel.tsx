@@ -27,7 +27,7 @@ const PLATFORM_NOTE: Record<string, string> = {
 }
 
 const PLATFORM_NOTE_KO: Record<string, string> = {
-  linux: 'X11/XWayland의 접근성 기능으로 데스크톱을 조작해요. 별도 권한 요청은 없어요.',
+  linux: 'X11/XWayland의 접근성 기능으로 데스크톱을 조작합니다. 별도 권한 요청은 없습니다.',
   win32: '처음 실행할 때 cua-driver UIAccess에 대한 Windows SmartScreen 알림이 뜨면 허용하세요.'
 }
 
@@ -111,7 +111,7 @@ export function ComputerUsePanel({ onConfiguredChange, profile }: ComputerUsePan
       notify({
         kind: 'info',
         title: koreanCopy('Approve in System Settings', '시스템 설정에서 권한을 허용하세요'),
-        message: koreanCopy('macOS will show a permission dialog attributed to CuaDriver. Approve it, then return here.', 'macOS에 CuaDriver 권한 요청이 표시돼요. 허용한 다음 여기로 돌아오세요.')
+        message: koreanCopy('macOS will show a permission dialog attributed to CuaDriver. Approve it, then return here.', 'macOS에 CuaDriver 권한 요청이 표시됩니다. 허용한 다음 여기로 돌아오세요.')
       })
 
       // The driver waits for the user to flip the switch — poll until it exits.
@@ -186,7 +186,7 @@ export function ComputerUsePanel({ onConfiguredChange, profile }: ComputerUsePan
           {status.can_grant ? (
             <p className="text-[0.72rem] text-muted-foreground">
               {ko
-                ? '권한은 Hermes가 아니라 실제로 Mac을 조작하는 CuaDriver(com.trycua.driver)에 부여돼요.'
+                ? '권한은 Hermes가 아니라 실제로 Mac을 조작하는 CuaDriver(com.trycua.driver)에 부여됩니다.'
                 : "Grants attach to CuaDriver's own identity (com.trycua.driver), not Hermes — so the dialog is attributed to the process that drives your Mac."}
             </p>
           ) : (
@@ -204,12 +204,12 @@ export function ComputerUsePanel({ onConfiguredChange, profile }: ComputerUsePan
         <>
           <PermissionRow
             granted={status.accessibility}
-            hint={ko ? 'cua-driver가 클릭과 키 입력을 보내고 손쉬운 사용 정보를 읽을 수 있게 해요.' : 'Lets cua-driver post clicks, keystrokes, and read the accessibility tree.'}
+            hint={ko ? 'cua-driver가 클릭과 키 입력을 보내고 손쉬운 사용 정보를 읽을 수 있도록 허용합니다.' : 'Lets cua-driver post clicks, keystrokes, and read the accessibility tree.'}
             label={t.settings.computerUse.accessibility}
           />
           <PermissionRow
             granted={status.screen_recording}
-            hint={ko ? 'cua-driver가 앱 창의 스크린샷을 찍을 수 있게 해요.' : 'Lets cua-driver capture screenshots of app windows.'}
+            hint={ko ? 'cua-driver가 앱 창의 스크린샷을 찍을 수 있도록 허용합니다.' : 'Lets cua-driver capture screenshots of app windows.'}
             label={t.settings.computerUse.screenRecording}
           />
         </>

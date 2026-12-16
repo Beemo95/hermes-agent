@@ -626,7 +626,7 @@ const ko: ConnectionsCopy = {
     finishSignInBody: app => `브라우저의 ${app} 페이지에서 접근 권한을 승인한 후 이곳으로 돌아오세요.`,
     notConnected: '연결 안 됨',
     permissionsTooltip: app =>
-      `${app}에서 각 도구를 읽기, 쓰기 또는 삭제 및 되돌리기으로 분류합니다. 사용할 도구는 직접 선택할 수 있습니다.`,
+      `${app}에서 각 도구를 읽기, 쓰기 또는 “삭제 및 되돌리기”로 분류합니다. 사용할 도구는 직접 선택할 수 있습니다.`,
     previewAll: count => `${count}개 모두 미리보기`,
     removeAccountBody: app => `에이전트가 이 ${app} 계정을 더 이상 사용할 수 없습니다. 다른 계정의 연결은 유지됩니다.`,
     removeAccountTitle: alias => `“${alias}”을(를) 삭제할까요?`,

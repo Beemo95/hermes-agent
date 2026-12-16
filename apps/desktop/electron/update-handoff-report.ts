@@ -72,8 +72,8 @@ export function reportHandoffResult(host: HandoffReportHost): void {
       void host.dialog.showMessageBox({
         type: 'info',
         title: ko ? 'Hermes 업데이트' : 'Hermes update',
-        message: ko ? 'Hermes를 업데이트했지만 일부 후속 단계를 다시 시도해야 해요.' : 'Hermes updated, but some follow-up steps need another try',
-        detail: `${result.warnings.join('\n')}\n\n${ko ? 'Hermes가 다음 실행 또는 업데이트 때 다시 시도해요.' : 'Hermes retries them on the next launch or the next update.'}`
+        message: ko ? 'Hermes를 업데이트했지만 일부 후속 단계를 다시 시도해야 합니다.' : 'Hermes updated, but some follow-up steps need another try',
+        detail: `${result.warnings.join('\n')}\n\n${ko ? 'Hermes가 다음 실행 또는 업데이트 때 다시 시도합니다.' : 'Hermes retries them on the next launch or the next update.'}`
       })
     } else if (result && result.ok && result.manual && result.releaseHolders.length && host.closeHoldersAndRetry) {
       reportReleaseHolders(host, result.releaseHolders, result.message, ko)
@@ -85,7 +85,7 @@ export function reportHandoffResult(host: HandoffReportHost): void {
       host.dialog.showMessageBox({
         type: 'warning',
         title: ko ? 'Hermes 업데이트' : 'Hermes update',
-        message: ko ? '업데이트가 끝났어요. 마지막 단계가 하나 더 필요해요.' : 'The update finished, but needs one more step',
+        message: ko ? '업데이트가 끝났습니다. 마지막 단계가 하나 더 필요합니다.' : 'The update finished, but needs one more step',
         detail: result.message
       })
     } else if (result && result.ok) {
@@ -119,11 +119,11 @@ function reportFailedHandoff(host: HandoffReportHost, result: HandoffResult, ko:
     .showMessageBox({
       type: 'error',
       title: ko ? 'Hermes 업데이트' : 'Hermes update',
-      message: explained?.message ?? (ko ? 'Hermes 업데이트를 끝내지 못했어요.' : "Hermes couldn't finish updating"),
+      message: explained?.message ?? (ko ? 'Hermes 업데이트를 끝내지 못했습니다.' : "Hermes couldn't finish updating"),
       detail:
         explained === null
           ? (ko
-              ? '이전 버전을 계속 사용할 수 있어요. 업데이트를 다시 시도하거나 로그를 열어 문제를 신고하세요.\n\n'
+              ? '이전 버전을 계속 사용할 수 있습니다. 업데이트를 다시 시도하거나 로그를 열어 문제를 신고하세요.\n\n'
               : "You're still on the previous version and can keep using it. Try the update again, or open the update log to report the problem.\n\n") +
             `${ko ? '상세 정보' : 'Details'}: ${result.message}`
           : `${explained.detail}\n\n${ko ? '상세 정보' : 'Details'}: ${result.message}`,
@@ -163,18 +163,18 @@ function reportReleaseHolders(host: HandoffReportHost, holders: ReleaseHolder[],
     .join('\n')
 
   const action = closable.length
-    ? (ko ? 'Hermes는 프로그램을 종료하지 않았어요. 지금 프로그램을 종료하고 다시 시도하거나 현재 앱을 계속 쓰고 나중에 업데이트하세요.' : 'Hermes did not close it. Close it and retry the update now, or keep using the current app and update later.')
-    : (ko ? 'Hermes가 프로그램을 종료할 수 없어요. 작업 관리자에서 직접 종료한 다음 업데이트를 다시 실행하세요.' : 'Hermes cannot close it. Close it yourself (Task Manager), then run the update again.')
+    ? (ko ? 'Hermes는 프로그램을 종료하지 않았습니다. 지금 프로그램을 종료하고 다시 시도하거나 현재 앱을 계속 쓰고 나중에 업데이트하세요.' : 'Hermes did not close it. Close it and retry the update now, or keep using the current app and update later.')
+    : (ko ? 'Hermes가 프로그램을 종료할 수 없습니다. 작업 관리자에서 직접 종료한 다음 업데이트를 다시 실행하세요.' : 'Hermes cannot close it. Close it yourself (Task Manager), then run the update again.')
 
   host.log(`[updates] Desktop app swap blocked by programs outside Hermes: ${names}`)
   void host.dialog
     .showMessageBox({
       type: 'warning',
       title: ko ? 'Hermes 업데이트' : 'Hermes update',
-      message: ko ? `${names} 때문에 Desktop 앱을 업데이트할 수 없어요.` : `${names} is blocking the Desktop app update`,
+      message: ko ? `${names} 때문에 Desktop 앱을 업데이트할 수 없습니다.` : `${names} is blocking the Desktop app update`,
       detail:
         (ko
-          ? `Hermes는 업데이트됐지만 아래 외부 프로그램이 앱 폴더를 사용 중이라 Windows에서 Desktop 앱을 새 버전으로 교체하지 못했어요.\n\n${listed}\n\n`
+          ? `Hermes는 업데이트됐지만 아래 외부 프로그램이 앱 폴더를 사용 중이라 Windows에서 Desktop 앱을 새 버전으로 교체하지 못했습니다.\n\n${listed}\n\n`
           : `Hermes updated, but Windows would not replace the Desktop app because this program, which is not part of Hermes, is using its folder:\n\n${listed}\n\n`) +
         `${action}\n\n${ko ? '상세 정보' : 'Details'}: ${message}`,
       buttons: closable.length

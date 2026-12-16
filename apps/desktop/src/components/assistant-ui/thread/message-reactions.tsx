@@ -51,7 +51,7 @@ const FullEmojiPicker: FC<{ korean: boolean; onSelect: (emoji: string) => void }
         {korean ? '이모지를 불러오는 중…' : 'Loading emoji…'}
       </EmojiPicker.Loading>
       <EmojiPicker.Empty className="absolute inset-0 grid place-items-center text-xs text-(--ui-text-tertiary)">
-        {korean ? '일치하는 이모지가 없어요.' : 'No emoji found.'}
+        {korean ? '일치하는 이모지가 없습니다.' : 'No emoji found.'}
       </EmojiPicker.Empty>
       <EmojiPicker.List
         className="select-none pb-1"

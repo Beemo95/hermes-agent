@@ -57,7 +57,7 @@ export function ArchiveSkillConfirmDialog({
   return (
     <ConfirmDialog
       confirmLabel={ko ? '보관' : 'Archive'}
-      description={ko ? '스킬을 보관해요. `hermes curator restore`로 복원할 수 있어요.' : ARCHIVE_SKILL_DESCRIPTION}
+      description={ko ? '스킬을 보관합니다. `hermes curator restore`로 복원할 수 있습니다.' : ARCHIVE_SKILL_DESCRIPTION}
       destructive
       dismissOnConfirm
       onClose={onClose}
