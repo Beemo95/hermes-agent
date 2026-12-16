@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
+import { $runtimeLocale } from '@/i18n/runtime-locale'
+
 import { TURN_DONE_BODY_FALLBACK, TURN_DONE_BODY_MAX, turnDoneNotificationBody } from './turn-done-notification-body'
 
 // Mirrors the minified 0.20.0 Studio bundle helper quoted in #88488:
@@ -14,6 +16,20 @@ function legacyStudioBody(sessionTitle: string, assistantContent?: string): stri
 }
 
 describe('turnDoneNotificationBody', () => {
+  it('uses Korean only for an absent or blank fallback, preserving real replies', () => {
+    const previous = $runtimeLocale.get()
+
+    try {
+      $runtimeLocale.set('ko')
+      expect(turnDoneNotificationBody('')).toBe('메시지 작성 완료.')
+      expect(turnDoneNotificationBody(null, '  ')).toBe('메시지 작성 완료.')
+      expect(turnDoneNotificationBody('Original assistant reply')).toBe('Original assistant reply')
+      expect(turnDoneNotificationBody('', 'Explicit fallback')).toBe('Explicit fallback')
+    } finally {
+      $runtimeLocale.set(previous)
+    }
+  })
+
   it('uses the assistant reply when present', () => {
     expect(turnDoneNotificationBody('The build is green.')).toBe('The build is green.')
   })

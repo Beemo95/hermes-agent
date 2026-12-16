@@ -1,5 +1,6 @@
 import type { PointerEvent } from 'react'
 
+import { useKoreanUi } from '@/i18n/use-korean-ui'
 import { Codicon } from '@/components/ui/codicon'
 import { cn } from '@/lib/utils'
 
@@ -29,6 +30,7 @@ const stopTitlebarDrag = (event: PointerEvent<HTMLButtonElement>) => {
 }
 
 export function WindowControls({ isFullscreen, isMaximized }: WindowControlsProps) {
+  const ko = useKoreanUi()
   const controls = window.hermesDesktop?.windowControls
 
   if (!controls || isFullscreen) {
@@ -42,13 +44,13 @@ export function WindowControls({ isFullscreen, isMaximized }: WindowControlsProp
   // and the button silently does nothing.
   return (
     <div
-      aria-label="Window controls"
+      aria-label={ko ? '창 제어' : 'Window controls'}
       className="pointer-events-auto fixed right-0 top-0 z-(--z-window-controls) flex h-[2.125rem] w-[8.625rem] items-stretch overflow-hidden bg-transparent text-[10px] select-none [-webkit-app-region:no-drag]"
       data-window-controls=""
       role="group"
     >
       <button
-        aria-label="Minimize window"
+        aria-label={ko ? '창 최소화' : 'Minimize window'}
         className={BUTTON_CLASS}
         onClick={() => controls.minimize()}
         onPointerDown={stopTitlebarDrag}
@@ -57,7 +59,7 @@ export function WindowControls({ isFullscreen, isMaximized }: WindowControlsProp
         <Codicon name="chrome-minimize" size="0.75rem" />
       </button>
       <button
-        aria-label={isMaximized ? 'Restore window' : 'Maximize window'}
+        aria-label={isMaximized ? (ko ? '창 크기 복원' : 'Restore window') : (ko ? '창 최대화' : 'Maximize window')}
         className={BUTTON_CLASS}
         onClick={() => controls.toggleMaximize()}
         onPointerDown={stopTitlebarDrag}
@@ -67,7 +69,7 @@ export function WindowControls({ isFullscreen, isMaximized }: WindowControlsProp
         <Codicon name={isMaximized ? 'chrome-restore' : 'chrome-maximize'} size="0.625rem" />
       </button>
       <button
-        aria-label="Close window"
+        aria-label={ko ? '창 닫기' : 'Close window'}
         className={cn(
           BUTTON_CLASS,
           'hover:bg-[#c42b1c] hover:text-white active:bg-[#b3271a] active:text-white dark:hover:bg-[#c42b1c]'

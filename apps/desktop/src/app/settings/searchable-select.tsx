@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
 
+import { useKoreanUi } from '@/i18n/use-korean-ui'
 import { Codicon } from '@/components/ui/codicon'
 import {
   Command,
@@ -50,8 +51,8 @@ export function SearchableSelect({
   value,
   onChange,
   options,
-  placeholder = 'Search…',
-  emptyMessage = 'No results found.',
+  placeholder,
+  emptyMessage,
   clearLabel
 }: {
   value: string
@@ -63,6 +64,7 @@ export function SearchableSelect({
    *  Matches the existing <Select> pattern of EMPTY_SELECT_VALUE + "(none)". */
   clearLabel?: string
 }) {
+  const ko = useKoreanUi()
   const [open, setOpen] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
 
@@ -108,9 +110,9 @@ export function SearchableSelect({
           trigger wider than that. */}
       <PopoverContent align="start" className="min-w-(--radix-popover-trigger-width)" variant="menu">
         <Command filter={rankSearchOption} variant="menu">
-          <CommandInput autoFocus placeholder={placeholder} />
+          <CommandInput autoFocus placeholder={placeholder ?? (ko ? '검색…' : 'Search…')} />
           <CommandList>
-            <CommandEmpty>{emptyMessage}</CommandEmpty>
+            <CommandEmpty>{emptyMessage ?? (ko ? '검색 결과가 없어요.' : 'No results found.')}</CommandEmpty>
             <CommandGroup>
               {clearLabel && (
                 <CommandItem onSelect={() => handleSelect('')} value={clearLabel}>

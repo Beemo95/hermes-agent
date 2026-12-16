@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 
+import { useKoreanUi } from '@/i18n/use-korean-ui'
 import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
 import { PORTAL_AGENT_MASKS, portalAgentSwatch } from '@/lib/portal-profile-color'
@@ -36,9 +37,9 @@ export interface AgentOrbPickerProps {
 
 /** Shared artwork orb + 8-color mask + invert picker for Agent Settings and Bot Mode dialogs. */
 export function AgentOrbPicker({
-  artworkLabel = 'Agent artwork',
+  artworkLabel,
   color,
-  colorLabel = 'Color mask',
+  colorLabel,
   disableColors = false,
   index,
   inverted,
@@ -48,6 +49,7 @@ export function AgentOrbPicker({
   profile,
   showGrid = true
 }: AgentOrbPickerProps) {
+  const ko = useKoreanUi()
   const currentMask = portalAgentSwatch(color)
   const clampedIndex = clampAvatarIndex(index)
   const gridRef = useRef<HTMLDivElement | null>(null)
@@ -72,7 +74,7 @@ export function AgentOrbPicker({
   return (
     <div className="portal-orb-picker" data-slot="agent-orb-picker">
       <div className="portal-orb-picker-controls">
-        <div aria-label={colorLabel} className="portal-orb-mask-row" role="group">
+        <div aria-label={colorLabel ?? (ko ? '색상 마스크' : 'Color mask')} className="portal-orb-mask-row" role="group">
           {PORTAL_AGENT_MASKS.map(mask => (
             <button
               aria-label={mask.label}
@@ -96,10 +98,10 @@ export function AgentOrbPicker({
             type="button"
             variant={inverted ? 'default' : 'secondary'}
           >
-            Invert
+            {ko ? '반전' : 'Invert'}
           </Button>
           <Button
-            aria-label="Random artwork"
+            aria-label={ko ? '무작위 아트워크' : 'Random artwork'}
             className="text-sm"
             onClick={pickRandom}
             size="sm"
@@ -112,10 +114,10 @@ export function AgentOrbPicker({
       </div>
 
       {showGrid ? (
-        <div aria-label={artworkLabel} className="portal-orb-grid" ref={gridRef} role="group">
+        <div aria-label={artworkLabel ?? (ko ? '에이전트 아트워크' : 'Agent artwork')} className="portal-orb-grid" ref={gridRef} role="group">
           {ALL_AVATAR_INDICES.map(i => (
             <button
-              aria-label={`Avatar ${i + 1}`}
+              aria-label={ko ? `아바타 ${i + 1}` : `Avatar ${i + 1}`}
               aria-pressed={i === clampedIndex}
               className="portal-orb-grid-item"
               key={i}

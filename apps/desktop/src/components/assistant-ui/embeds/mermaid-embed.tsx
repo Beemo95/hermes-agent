@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react'
 
 import { Zoomable } from '@/components/ui/zoomable'
 import { onThemeRepaint } from '@/hooks/use-theme-epoch'
+import { useI18n } from '@/i18n'
 import { copySvgAsPng } from '@/lib/svg-image'
 import { cn } from '@/lib/utils'
 
@@ -174,12 +175,12 @@ function SourcePreview({ code, muted }: { code: string; muted?: boolean }) {
   )
 }
 
-function svgAccessibleText(svg: string): string {
+function svgAccessibleText(svg: string, fallback: string): string {
   // Pele writes accTitle/accDescr (or a diagram title) as the root's own
   // <title>/<desc>; nested ones are tooltips and labels (journey actors, click
   // tips), not a name for the whole diagram. Skip the parse when there are none.
   if (!svg.includes('<title') && !svg.includes('<desc')) {
-    return 'Mermaid diagram'
+    return fallback
   }
 
   const root = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement
@@ -188,13 +189,14 @@ function svgAccessibleText(svg: string): string {
     .map(value => value?.trim())
     .filter((value): value is string => Boolean(value))
 
-  return text.join(' — ') || 'Mermaid diagram'
+  return text.join(' — ') || fallback
 }
 
 // Lazy chunk (pulls in Pele). Renders ```mermaid fences as diagrams; shows the
 // source while the message streams (partial syntax throws) and falls back to
 // source on parse failure.
 export default function MermaidRenderer({ code, streaming }: RichFenceProps) {
+  const { locale } = useI18n()
   const theme = useStore($diagramTheme)
   const [svg, setSvg] = useState('')
   const [failed, setFailed] = useState(false)
@@ -244,14 +246,14 @@ export default function MermaidRenderer({ code, streaming }: RichFenceProps) {
   }
 
   const imageSrc = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
-  const imageAlt = svgAccessibleText(svg)
+  const imageAlt = svgAccessibleText(svg, locale === 'ko' ? 'Mermaid 다이어그램' : 'Mermaid diagram')
 
   // Click to open the diagram full-screen with pan/zoom + copy-as-PNG. The
   // overlay keeps the diagram's natural width (capped to the viewport) so it
   // renders before any zoom; the inline version stays capped at 33dvh.
   return (
     <Zoomable
-      label="Open diagram"
+      label={locale === 'ko' ? '다이어그램 열기' : 'Open diagram'}
       onCopy={() => copySvgAsPng(svg)}
       overlay={
         <img alt={imageAlt} className="mx-auto h-auto max-h-[80vh] max-w-[85vw]" draggable={false} src={imageSrc} />

@@ -4,6 +4,7 @@ import { redesignCopy } from '@/i18n/redesign-copy'
 import type { BundledLocale } from '@/i18n/types'
 
 const copy = {
+  ko: ['자주 사용하는 채팅을 고정하세요.', '채팅을 여기에 놓아 고정하세요.'],
   en: ['Pin your go-to chats.', 'Drop a chat here to pin it.'],
   de: ['Wichtige Chats anpinnen.', 'Chat hierher ziehen zum Anpinnen.'],
   es: ['Fija tus chats habituales.', 'Arrastra un chat aquí para fijarlo.'],
@@ -13,7 +14,7 @@ const copy = {
   'zh-hant': ['釘選常用聊天。', '將聊天拖到此處即可釘選。'],
   ru: ['Закрепите нужные чаты.', 'Перетащите чат сюда, чтобы закрепить.'],
   ar: ['ثبّت محادثاتك المفضلة.', 'أسقط محادثة هنا لتثبيتها.']
-} satisfies Record<BundledLocale, [string, string]>
+} satisfies Record<BundledLocale | 'ko', [string, string]>
 
 export const pinnedEmptyCopy = redesignCopy('pinnedEmpty', copy)
 

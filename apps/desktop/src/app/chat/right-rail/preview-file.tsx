@@ -23,6 +23,7 @@ import { LazyShiki as ShikiHighlighter } from '@/components/chat/shiki-highlight
 import { PageLoader } from '@/components/page-loader'
 import { Tip } from '@/components/ui/tooltip'
 import { translateNow, useI18n } from '@/i18n'
+import { koreanCopy } from '@/lib/shell-copy'
 import {
   desktopFileDiff,
   DesktopFileMissingError,
@@ -752,7 +753,7 @@ export type PreviewViewMode = 'diff' | 'rendered' | 'source'
 
 class FileRenamedDuringSaveError extends Error {
   constructor() {
-    super('This file was renamed while saving. Save again to write to the new path.')
+    super(koreanCopy('This file was renamed while saving. Save again to write to the new path.', '저장하는 동안 파일 이름이 변경되었습니다. 새 경로에 저장하려면 다시 저장하세요.'))
     this.name = 'FileRenamedDuringSaveError'
   }
 }
