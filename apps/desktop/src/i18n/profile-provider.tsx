@@ -8,10 +8,15 @@ import { $connection, $gatewayState } from '@/store/session'
 import { syncBackendLocalePacks } from './backend-packs'
 import { installKoreanLocale } from './boot-locale'
 import { I18nProvider } from './context'
+import { isLightDesktop, LIGHT_LOCALE_KEY } from './light-locale'
 import { registeredLocaleMeta, unregisterAppLocaleSource } from './registry'
 import { $requestedLocale } from './runtime'
 
 function bootKey(profile: string, connectionId?: null | string) {
+  if (isLightDesktop()) {
+    return LIGHT_LOCALE_KEY
+  }
+
   // A boot hint belongs to one host and agent. Never persist a connection URL.
   return 'hermes.bmo.boot-language.v1:' + JSON.stringify([window.location.pathname, connectionId || 'local', profile])
 }
@@ -42,7 +47,7 @@ export function ProfileI18nProvider({ children }: { children: ReactNode }) {
     : undefined
 
   return (
-    <I18nProvider bootLocaleKey={bootLocaleKey} scopeKey={scopeKey}>
+    <I18nProvider bootLocaleKey={bootLocaleKey} scopeKey={isLightDesktop() ? undefined : scopeKey}>
       {children}
     </I18nProvider>
   )

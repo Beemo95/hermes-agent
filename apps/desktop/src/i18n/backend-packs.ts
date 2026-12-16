@@ -17,6 +17,7 @@ import { isRecord } from '@hermes/shared/i18n'
 import { isMissingRpcMethod } from '@/lib/gateway-rpc'
 
 import { isBundledLocale } from './catalog'
+import { refreshLegacyKoreanCopy } from './korean-catalog'
 import { type AppLocaleRegistration, normalizeLocaleId, replaceAppLocaleSource } from './registry'
 
 export type BackendLocaleRequest = <T>(method: string, params: Record<string, unknown>) => Promise<T>
@@ -127,6 +128,9 @@ export async function syncBackendLocalePacks(
   }
 
   const messages = catalogMessages(catalog)
+  if (wanted === 'ko') {
+    refreshLegacyKoreanCopy(messages)
+  }
 
   if (wanted && Object.keys(messages).length) {
     const existing = registrations.get(wanted) ?? { id: wanted }
