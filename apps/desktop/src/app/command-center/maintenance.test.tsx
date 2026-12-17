@@ -1,10 +1,16 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { load } from 'js-yaml'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type * as HermesApi from '@/hermes'
 import { getActionStatus, runDebugShare, setApiRequestConnection, setApiRequestProfile } from '@/hermes'
+import { I18nProvider } from '@/i18n'
+import { syncBackendLocalePacks } from '@/i18n/backend-packs'
+import { resolveTranslations, unregisterAppLocaleSource } from '@/i18n/registry'
 import { $desktopActionTasks } from '@/store/activity'
 import { $confirmRequest, settleConfirm } from '@/store/confirm'
+
+import koreanYaml from '../../../../../locales/ko.desktop.yaml?raw'
 
 import { MaintenancePanel } from './maintenance'
 
@@ -97,6 +103,53 @@ describe('MaintenancePanel action tail', () => {
 })
 
 describe('MaintenancePanel debug share', () => {
+  it('keeps the private full-log notice when an old Korean overlay is still installed', async () => {
+    const current = load(koreanYaml) as Record<string, string>
+    const messages = {
+      ...current,
+      'commandCenter.maintenance.debugShareConfirm': '디버그 보고서를 공개 텍스트 공유 서비스에 업로드할까요?',
+      'commandCenter.maintenance.debugShareConfirmDesc': '공개 텍스트 공유 서비스에 요약 정보를 업로드합니다. Hermes, Python 및 OS 버전, 연결된 플랫폼 및 도구 모음 이름, 설정 키 이름(값 제외), 경고 및 오류 건수가 포함됩니다. 로그 본문이나 메시지 텍스트는 포함되지 않습니다. 게시물은 6시간 후 자동으로 삭제됩니다. paste.rs에 연결할 수 없어 dpaste.com으로 대체하는 경우 하루 동안 공개되며 조기에 삭제할 수 없습니다.',
+      'commandCenter.maintenance.debugShareDesc': '요약 정보(버전, 설정 키, 오류 건수, 로그 본문 제외)를 업로드하고 공유 링크 받기(6시간 후 자동 삭제)',
+      'commandCenter.maintenance.debugShareRunning': '디버그 보고서 업로드 중...',
+      'commandCenter.maintenance.debugShareLinks': '공유 링크',
+      'commandCenter.maintenance.debugShareSend': 'Nous에 자료 전송'
+    }
+
+    await syncBackendLocalePacks(async <T,>(method: string) =>
+      (method === 'i18n.languages' ? [{ id: 'ko' }] : { messages }) as T, 'ko')
+
+    try {
+      render(
+        <I18nProvider configClient={null} initialLocale="ko">
+          <MaintenancePanel />
+        </I18nProvider>
+      )
+      const copy = resolveTranslations('ko').commandCenter.maintenance
+      expect(copy.debugShareRunning).toBe(current['commandCenter.maintenance.debugShareRunning'])
+      expect(screen.getByText(/전체 로그.*14일/)).toBeTruthy()
+      await act(async () => void fireEvent.click(button('디버그 정보 공유')))
+      expect($confirmRequest.get()?.confirmLabel).toBe('Nous에 자료 전송')
+      expect($confirmRequest.get()?.title).toMatch(/Nous.*비공개/)
+      expect($confirmRequest.get()?.description).toMatch(/전체 로그.*대화 내용.*14일/)
+      expect($confirmRequest.get()?.description).not.toMatch(/paste[.]rs|6시간|본문이나 메시지 텍스트는 포함되지/)
+      expect(vi.mocked(runDebugShare)).not.toHaveBeenCalled()
+      await act(async () => settleConfirm(false))
+      expect(vi.mocked(runDebugShare)).not.toHaveBeenCalled()
+
+      await act(async () => void fireEvent.click(button('디버그 정보 공유')))
+      await act(async () => settleConfirm(true))
+      expect(vi.mocked(runDebugShare)).toHaveBeenCalledTimes(1)
+      expect(await screen.findByText('Nous 팀에 비공개로 전송했습니다')).toBeTruthy()
+      expect(screen.getByText('직원용 링크: https://portal.example/diag/diag-123')).toBeTruthy()
+      expect(screen.getByText('참조 ID: diag-123')).toBeTruthy()
+      expect(screen.queryByText(/paste[.]rs|6시간|공유 링크/)).toBeNull()
+    } finally {
+      settleConfirm(false)
+      cleanup()
+      unregisterAppLocaleSource('backend')
+    }
+  })
+
   // The backend refuses an unconfirmed upload (#94876); the panel must ask first.
   it('uploads nothing when the confirmation is cancelled', async () => {
     render(<MaintenancePanel />)

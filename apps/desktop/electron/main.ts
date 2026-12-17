@@ -15721,11 +15721,14 @@ ipcMain.on('hermes:translucency:support', event => {
 // flags survive self-relaunches because collectRelaunchArgs only strips
 // internal flags.
 ipcMain.on('hermes:feature-flags', (event: IpcMainEvent): void => {
-  event.returnValue = resolveLaunchFacts({
-    argv: process.argv,
-    canary: resolveUpdaterChannelFromStamp() === 'canary',
-    packaged: app.isPackaged
-  })
+  event.returnValue = {
+    ...resolveLaunchFacts({
+      argv: process.argv,
+      canary: resolveUpdaterChannelFromStamp() === 'canary',
+      packaged: app.isPackaged
+    }),
+    light: isLightVariant()
+  }
 })
 
 ipcMain.on('hermes:translucency', (_event, payload) => {
