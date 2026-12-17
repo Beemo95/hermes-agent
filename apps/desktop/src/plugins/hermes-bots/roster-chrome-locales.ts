@@ -13,6 +13,17 @@ export interface RosterChromeMessages {
 }
 
 export const ROSTER_CHROME = {
+  'ko': {
+    title: '봇',
+    toastsOn: '활동 알림 켜짐 — 클릭하여 끄기',
+    toastsOff: '활동 알림 꺼짐 — 클릭하여 켜기',
+    newMenu: '새로 만들기…',
+    filter: '목록 필터링',
+    filtersActive: count => `목록 필터링, ${count}개 적용 중`,
+    allGateways: '모든 게이트웨이',
+    currentGateway: '현재 게이트웨이',
+    hidden: '숨겨짐'
+  },
   'en': {
     title: "Bots",
     toastsOn: "Activity toasts on — click to silence",

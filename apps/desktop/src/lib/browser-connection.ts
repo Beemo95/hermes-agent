@@ -443,6 +443,9 @@ export function createBrowserConnectionBridge({
             error: shellCopy({
               classic: 'Signing in to another gateway is not available here.',
               redesign: 'Signing in to another machine is not available here.'
+            }, {
+              classic: '여기에서는 다른 게이트웨이에 로그인할 수 없습니다.',
+              redesign: '여기에서는 다른 기기에 로그인할 수 없습니다.'
             }),
             ok: false
           }
@@ -467,6 +470,9 @@ export function createBrowserConnectionBridge({
               error: shellCopy({
                 classic: 'Only this gateway can be signed out here.',
                 redesign: 'Only this machine can be signed out here.'
+              }, {
+                classic: '여기에서는 현재 게이트웨이에서만 로그아웃할 수 있습니다.',
+                redesign: '여기에서는 현재 기기에서만 로그아웃할 수 있습니다.'
               }),
               ok: false
             }
@@ -521,6 +527,9 @@ export function createBrowserConnectionBridge({
             error: shellCopy({
               classic: 'Save this connection, then use Test on its row: the Webapp tests it through this gateway.',
               redesign: 'Save this connection, then use Test on its row: the web app tests it through this machine.'
+            }, {
+              classic: '이 연결을 저장한 뒤 목록에서 해당 연결의 ‘테스트’를 선택하세요. Webapp은 현재 게이트웨이를 통해 연결을 테스트합니다.',
+              redesign: '이 연결을 저장한 뒤 목록에서 해당 연결의 ‘테스트’를 선택하세요. Webapp은 현재 기기를 통해 연결을 테스트합니다.'
             }),
             ok: false
           }

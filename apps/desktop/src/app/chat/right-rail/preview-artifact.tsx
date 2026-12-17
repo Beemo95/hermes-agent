@@ -9,6 +9,7 @@ import { Tip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
 import { artifactDownloadName, type ArtifactKind } from '@/lib/artifact-detect'
 import { downloadTextFile } from '@/lib/download-text'
+import { koreanCopy } from '@/lib/shell-copy'
 import { ChevronLeft, ChevronRight, Download, ExternalLink } from '@/lib/icons'
 import { $artifactRegistry, $artifactVersionSelection, findArtifact, selectArtifactVersion } from '@/store/artifacts'
 import { notifyError } from '@/store/notifications'
@@ -52,14 +53,14 @@ async function openHtmlInBrowser(content: string): Promise<void> {
   const bridge = window.hermesDesktop
 
   if (!bridge?.saveImageBuffer || !bridge.openExternal) {
-    throw new Error('Desktop bridge unavailable')
+    throw new Error(koreanCopy('Desktop bridge unavailable', 'Desktop 브리지를 사용할 수 없습니다'))
   }
 
   const bytes = new TextEncoder().encode(composeArtifactHtml(content))
   const path = await bridge.saveImageBuffer(bytes, '.html')
 
   if (!path) {
-    throw new Error('Could not write artifact file')
+    throw new Error(koreanCopy('Could not write artifact file', '결과물 파일을 저장하지 못했습니다'))
   }
 
   const fileUrl = pathToFileUrl(path)

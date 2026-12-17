@@ -1,3 +1,4 @@
+import { useI18n } from "@/i18n";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 
 /**
@@ -24,15 +25,18 @@ export function ModelReloadConfirm({
   description?: string;
   onCancel: () => void;
 }) {
+  const ko = useI18n().locale === "ko";
   const body =
     description ??
-    `Switching to ${model ?? ""} starts a fresh chat. Your current chat stays in your Sessions list and the agent's memory is kept. Reload now to apply it?`;
+    (ko
+      ? `${model ?? ""} 모델로 전환하면 새 채팅이 시작됩니다. 현재 채팅은 세션 목록에 남으며 에이전트의 메모리도 유지됩니다. 지금 새로고침할까요?`
+      : `Switching to ${model ?? ""} starts a fresh chat. Your current chat stays in your Sessions list and the agent's memory is kept. Reload now to apply it?`);
   return (
     <ConfirmDialog
       open={model !== null}
-      title="Switch model?"
+      title={ko ? "모델을 전환할까요?" : "Switch model?"}
       description={body}
-      confirmLabel="Reload"
+      confirmLabel={ko ? "새로고침" : "Reload"}
       onConfirm={() => window.location.reload()}
       onCancel={onCancel}
     />

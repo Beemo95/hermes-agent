@@ -3,6 +3,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 
 import { Codicon } from '@/components/ui/codicon'
 import { useI18n } from '@/i18n'
+import { useKoreanUi } from '@/i18n/use-korean-ui'
 import { triggerHaptic } from '@/lib/haptics'
 import { recordIaAction } from '@/store/ia-metrics'
 import { themeModePick } from '@/store/ia-metrics-contract'
@@ -150,6 +151,7 @@ export function ArtworkPicker({
   resetThemeLabel?: string
   onResetTheme?: () => void
 }) {
+  const ko = useKoreanUi()
   const copy = useFirstTimeCopy().splash.theme
   const { renderedMode } = useTheme()
   const choice = useStore($artworkChoice)
@@ -240,7 +242,7 @@ export function ArtworkPicker({
                 return (
                   <label className="discovery-artwork" data-artwork="none" key={NO_ARTWORK}>
                     <input
-                      aria-label="No background"
+                      aria-label={ko ? '배경 없음' : 'No background'}
                       checked={noArtworkSelected}
                       className="sr-only"
                       disabled={disabled}
@@ -263,7 +265,7 @@ export function ArtworkPicker({
                       </span>
                     )}
                     <span aria-hidden className="discovery-artwork-none-label">
-                      No background
+                      {ko ? '배경 없음' : 'No background'}
                     </span>
                   </label>
                 )
@@ -303,7 +305,7 @@ export function ArtworkPicker({
         </fieldset>
         {scrollEdges.left && (
           <button
-            aria-label="Scroll backgrounds left"
+            aria-label={ko ? '배경 목록을 왼쪽으로 스크롤' : 'Scroll backgrounds left'}
             className="discovery-artworks-nav"
             data-dir="prev"
             onClick={() => scrollTrack(-1)}
@@ -314,7 +316,7 @@ export function ArtworkPicker({
         )}
         {scrollEdges.right && (
           <button
-            aria-label="Scroll backgrounds right"
+            aria-label={ko ? '배경 목록을 오른쪽으로 스크롤' : 'Scroll backgrounds right'}
             className="discovery-artworks-nav"
             data-dir="next"
             onClick={() => scrollTrack(1)}

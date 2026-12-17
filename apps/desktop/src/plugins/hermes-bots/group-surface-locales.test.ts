@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest'
 
 import { BOTS_LOCALES } from './i18n'
+import { BOTS_REDESIGN_WORDING } from './redesign-wording'
 import { translateBotsIn } from './i18n-test-helper'
 
 // The shared group views, creation/member/settings dialogs, and roster consume
@@ -50,4 +51,18 @@ it.each(['ar', 'ru', 'fr', 'de', 'es', 'ja', 'zh', 'zh-hant'])('owns every group
       requireOwnTranslations(english[namespace][key], bundle[namespace]?.[key], `${locale}.${namespace}.${key}`)
     }
   }
+})
+
+it('owns every Korean Bot Mode translation without English fallback', () => {
+  requireOwnTranslations(BOTS_LOCALES.en, BOTS_LOCALES.ko, 'ko')
+  const t = translateBotsIn('ko')
+  expect(t('group.memberCount', 2)).toBe('봇 2개')
+  expect(t('sections.deleted', 'Notes', 0)).toBe('“Notes” 삭제 완료')
+})
+
+it('owns every Korean redesign wording override', () => {
+  requireOwnTranslations(BOTS_REDESIGN_WORDING.en, BOTS_REDESIGN_WORDING.ko, 'ko.redesign')
+  const korean = BOTS_REDESIGN_WORDING.ko as Record<string, Record<string, unknown>>
+  expect(korean.roster.title).toBe('에이전트')
+  expect(korean.group.disbandAction).toBe('그룹 채팅 삭제')
 })

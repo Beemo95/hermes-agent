@@ -7,6 +7,7 @@ import { cloudSignInNoticeId } from '@/lib/cloud-signin-refusal'
 import { errorPageText } from '@/lib/error-page-text'
 import { gatewayRefusalDetail, isOutOfSyncRpcParams } from '@/lib/gateway-rpc'
 import { servedByHermesCloud } from '@/lib/hermes-cloud-host'
+import { $runtimeLocale } from '@/i18n/runtime-locale'
 import { isTimeoutError } from '@/lib/with-timeout'
 import { type ErrorToastCategory, recordFriction } from '@/store/desktop-metrics'
 import { requestBackendRestart, requestRoute } from '@/store/recovery-requests'
@@ -373,6 +374,28 @@ function isLaunchCredentialsRefusal(error: unknown): boolean {
   return error instanceof Error && error.message.trim() === 'launch_credentials_unavailable'
 }
 
+// Translate only known display text after error classification. Keep the original
+// Error, diagnostic logs, protocol codes and provider names untouched.
+function localizeKnownDisplayError(message: string): string {
+  if ($runtimeLocale.get() !== 'ko') {
+    return message
+  }
+
+  const known = new Map([
+    ['Playback failed', '음성 재생 실패'],
+    ['Playback stalled', '음성 재생이 멈췄습니다'],
+    ['Missing local SDP offer', '로컬 SDP 제안 정보가 없습니다'],
+    ['Gateway is not connected', '게이트웨이가 연결되어 있지 않습니다']
+  ])
+  const transcription = /^Transcription timed out after (\d+)s \(([^\r\n]+) did not answer\)$/.exec(message)
+
+  if (transcription) {
+    return `음성 인식 시간이 초과되었습니다. ${transcription[1]}초 동안 ${transcription[2]}에서 응답이 없었습니다.`
+  }
+
+  return known.get(message) ?? message
+}
+
 const ENV_KEY_RE = /^[A-Z][A-Z0-9_]*$/
 
 // The backend's refusal of a vendor API key (`speech/voice/live_auth.py::KeyRejected`, sent as
@@ -485,8 +508,8 @@ export function readableError(
   const shownDetail = detail === summary.message ? gatewayRefusalDetail(error) || undefined : detail
 
   return {
-    message: summary.message,
-    detail: shownDetail,
+    message: localizeKnownDisplayError(summary.message),
+    detail: shownDetail === undefined ? undefined : localizeKnownDisplayError(shownDetail),
     action: summary.action,
     category: summary.category
   }

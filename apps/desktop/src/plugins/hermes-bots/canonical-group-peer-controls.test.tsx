@@ -26,6 +26,7 @@ const locales = Object.keys(CANONICAL_GROUP_LOCALES) as (keyof typeof CANONICAL_
 const originalDesktop = window.hermesDesktop
 
 const recoveryAdvice = {
+  ko: ['해당 컴퓨터가 응답할 때', '모든 봇이 중지를 확인하지는 않았습니다'],
   en: ['when its computer is answering', 'haven’t all confirmed they’ve stopped'],
   ja: ['コンピューターが応答するようになったら', 'すべてのボットから停止の確認が取れたわけではありません'],
   zh: ['电脑恢复响应后', '尚未全部确认已停止'],
@@ -154,6 +155,7 @@ it.each(disbandCases)('keeps the group chat and explains Disband $name ($languag
 })
 
 const stopAdvice = {
+  ko: ['확인 대기 중', '중지 요청됨'],
   en: ['awaiting confirmation', 'Stop requested'], ja: ['確認待ち', '停止を要求しました'],
   zh: ['等待确认', '已请求停止'], 'zh-hant': ['等待確認', '已要求停止'],
   ar: ['تنتظر التأكيد', 'طُلب الإيقاف'], ru: ['ожидающие подтверждения', 'Остановка запрошена'],

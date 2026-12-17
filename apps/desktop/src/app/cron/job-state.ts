@@ -42,7 +42,10 @@ export function jobTitle(job: CronJob): string {
     truncateText(pick(job.prompt), 60) ||
     truncateText(pick(job.script), 60) ||
     job.id ||
-    shellCopy({ classic: 'Cron job', redesign: translateNow('assistant.tool.titles.cronjob.done') })
+    shellCopy(
+      { classic: 'Cron job', redesign: translateNow('assistant.tool.titles.cronjob.done') },
+      { classic: '예약 작업', redesign: '예약 작업' }
+    )
   )
 }
 

@@ -24,6 +24,7 @@
  */
 
 import { useEffect, useState } from "react";
+import { useI18n } from "@/i18n";
 import { api, type AuthMeResponse } from "@/lib/api";
 import { ApiError } from "@/lib/api-error";
 import { shouldHideAuthWidget } from "./auth-widget-visibility";
@@ -43,6 +44,7 @@ function truncateUserId(id: string): string {
 }
 
 export function AuthWidget({ className }: AuthWidgetProps) {
+  const ko = useI18n().locale === "ko";
   const [me, setMe] = useState<AuthMeResponse | null>(null);
   const [hidden, setHidden] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -146,8 +148,8 @@ export function AuthWidget({ className }: AuthWidgetProps) {
           "transition-colors hover:bg-current/10 hover:text-foreground",
           "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-current/40",
         )}
-        aria-label="Log out"
-        title="Log out"
+        aria-label={ko ? "로그아웃" : "Log out"}
+        title={ko ? "로그아웃" : "Log out"}
       >
         <LogOut className="h-3.5 w-3.5" />
       </button>

@@ -7,6 +7,7 @@ import { TreeSkeleton } from '@/components/chat/skeletons'
 import { Codicon } from '@/components/ui/codicon'
 import { markRightPanePerf } from '@/debug/right-pane-events'
 import { useResizeObserver } from '@/hooks/use-resize-observer'
+import { useI18n } from '@/i18n'
 import {
   canRenameDesktopFiles,
   desktopFsCacheKey,
@@ -323,6 +324,7 @@ function ProjectTreeRow({
   onPreviewFile?: (path: string) => void
   relativeTo?: null | string
 }) {
+  const { locale } = useI18n()
   const renamingPath = useStore($renamingPath)
   const path = node.data?.id ?? ''
   const changeStore = useMemo(() => repoChangeKindForPath(path), [path])
@@ -338,6 +340,9 @@ function ProjectTreeRow({
   const isPlaceholder = Boolean(node.data.placeholder)
   const isErrorPlaceholder = node.data.placeholder === 'error'
   const editing = !isPlaceholder && renamingPath === node.data.id
+  const displayName = locale === 'ko' && isPlaceholder
+    ? (isErrorPlaceholder ? node.data.name.replace(/^Unable to read/, '읽을 수 없음') : '불러오는 중…')
+    : node.data.name
 
   const row = (
     <div
@@ -418,7 +423,7 @@ function ProjectTreeRow({
       ) : (
         // Git decoration (VS Code-style): tint changed files; the explicit color
         // wins over the row's hover/selected text color, so it persists.
-        <span className={cn('min-w-0 flex-1 truncate', changeKind && CHANGE_TINT[changeKind])}>{node.data.name}</span>
+        <span className={cn('min-w-0 flex-1 truncate', changeKind && CHANGE_TINT[changeKind])}>{displayName}</span>
       )}
     </div>
   )

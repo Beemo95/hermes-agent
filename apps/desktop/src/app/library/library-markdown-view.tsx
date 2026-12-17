@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
+import { useKoreanUi } from '@/i18n/use-korean-ui'
 import { MarkdownPreview } from '@/app/chat/right-rail/preview-file'
 import { Button } from '@/components/ui/button'
 import { CopyButton } from '@/components/ui/copy-button'
@@ -41,6 +42,7 @@ export function MarkdownPreviewView({
   onOpenChat,
   onOpenExternal
 }: MarkdownPreviewViewProps) {
+  const ko = useKoreanUi()
   const copy = useLibraryCopy()
   const chat = chatOfItem(chats, item)
   const ownerConnectionId = chat?.connectionId
@@ -131,10 +133,10 @@ export function MarkdownPreviewView({
             <p>{state.error}</p>
             <div className="flex items-center gap-2">
               <Button onClick={() => setReloadKey(count => count + 1)} size="sm" variant="secondary">
-                Retry
+                {ko ? '다시 시도' : 'Retry'}
               </Button>
               <Button onClick={() => onOpenExternal(item)} size="sm" variant="ghost">
-                Open file
+                {ko ? '파일 열기' : 'Open file'}
               </Button>
             </div>
           </div>
@@ -180,7 +182,7 @@ export function MarkdownPreviewView({
             </Button>
           </Tip>
           <Button onClick={() => onOpenExternal(item)} size="sm" variant="secondary">
-            Open file
+            {ko ? '파일 열기' : 'Open file'}
           </Button>
           <Button onClick={() => onOpenChat(item)}>{copy.openChat}</Button>
         </div>

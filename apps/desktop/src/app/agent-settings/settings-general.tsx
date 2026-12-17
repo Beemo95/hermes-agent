@@ -12,6 +12,7 @@ import {
 } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 
+import { useKoreanUi } from '@/i18n/use-korean-ui'
 import { CodeEditor } from '@/components/chat/code-editor'
 import { PageLoader } from '@/components/page-loader'
 import { AgentOrb } from '@/components/ui/agent-orb'
@@ -417,6 +418,7 @@ function PortalColorSwatches({ owner, label }: PortalAppearanceProps) {
 /** Redesign artwork orb selector inside Agent Settings → General → Identity (HADESK-232), with the
  *  classic Pet tab's pets as a photo source (HADESK-273). */
 export function PortalAvatarRow({ owner, label }: PortalAppearanceProps) {
+  const ko = useKoreanUi()
   const { t } = useI18n()
   const { connectionId, profile } = owner
   const storedAvatars = useStore($portalAgentAvatars)
@@ -446,7 +448,7 @@ export function PortalAvatarRow({ owner, label }: PortalAppearanceProps) {
       const image = await normalizeAvatarPhoto(file)
       await applyAppearance({ image })
     } catch (error) {
-      notifyError(error, 'Could not save that photo.')
+      notifyError(error, (ko ? '사진을 저장하지 못했습니다.' : 'Could not save that photo.'))
     } finally {
       setUploading(false)
 
@@ -469,7 +471,7 @@ export function PortalAvatarRow({ owner, label }: PortalAppearanceProps) {
               type="button"
               variant="secondary"
             >
-              {picker === 'artwork' ? 'Done' : 'Choose artwork'}
+              {picker === 'artwork' ? t.common.done : (ko ? '아트워크 선택' : 'Choose artwork')}
             </Button>
             <Button
               aria-expanded={picker === 'pet'}
@@ -478,7 +480,7 @@ export function PortalAvatarRow({ owner, label }: PortalAppearanceProps) {
               type="button"
               variant="secondary"
             >
-              {picker === 'pet' ? 'Done' : t.settings.appearance.pet.chooseTitle}
+              {picker === 'pet' ? t.common.done : t.settings.appearance.pet.chooseTitle}
             </Button>
             <Button
               disabled={uploading}
@@ -487,7 +489,7 @@ export function PortalAvatarRow({ owner, label }: PortalAppearanceProps) {
               type="button"
               variant="secondary"
             >
-              {uploading ? 'Uploading…' : 'Upload photo'}
+              {uploading ? (ko ? '업로드 중…' : 'Uploading…') : (ko ? '사진 업로드' : 'Upload photo')}
             </Button>
             {resolved.image ? (
               <Button
@@ -497,7 +499,7 @@ export function PortalAvatarRow({ owner, label }: PortalAppearanceProps) {
                 type="button"
                 variant="ghost"
               >
-                Remove photo
+                {ko ? '사진 제거' : 'Remove photo'}
               </Button>
             ) : null}
             <input
@@ -510,8 +512,8 @@ export function PortalAvatarRow({ owner, label }: PortalAppearanceProps) {
             />
           </div>
         }
-        description="Pick one of 256 cyanotype artworks and mask mode for this agent."
-        title="Artwork"
+        description={ko ? '청사진 스타일의 아트워크 256종 중 하나를 고른 뒤, 이 에이전트에 적용할 마스크 모드를 선택하세요.' : 'Pick one of 256 cyanotype artworks and mask mode for this agent.'}
+        title={ko ? '아트워크' : 'Artwork'}
       />
       {picker === 'artwork' ? (
         <div className="agent-avatar-picker-panel">

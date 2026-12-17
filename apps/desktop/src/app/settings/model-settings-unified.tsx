@@ -86,13 +86,15 @@ export function FallbackModelsSection({
   title: string
   value: unknown
 }) {
+  const { locale } = useI18n()
+  const ko = locale === 'ko'
   const configured = countConfiguredFallbacks(value)
 
   return (
     <SettingsGroup
       description={description}
       id="setting-field-fallback_providers"
-      meta={configured > 0 ? `${configured} configured` : 'None'}
+      meta={configured > 0 ? (ko ? `${configured}개 설정됨` : `${configured} configured`) : (ko ? '없음' : 'None')}
       title={title}
     >
       <FallbackModelsField onChange={onChange} value={value} variant="card" />
@@ -100,9 +102,11 @@ export function FallbackModelsSection({
   )
 }
 
-function auxiliarySummary(auxiliary: AuxiliaryModelsResponse | null): string {
+function auxiliarySummary(auxiliary: AuxiliaryModelsResponse | null, ko: boolean): string {
+  const automatic = ko ? '자동' : 'Auto'
+
   if (!auxiliary) {
-    return 'Auto'
+    return automatic
   }
 
   const custom = auxiliary.tasks.filter(task => {
@@ -111,38 +115,42 @@ function auxiliarySummary(auxiliary: AuxiliaryModelsResponse | null): string {
     return Boolean(provider && provider !== 'auto' && provider !== 'main')
   }).length
 
-  return custom > 0 ? `${custom} custom` : 'Auto'
+  return custom > 0 ? (ko ? `${custom}개 직접 설정` : `${custom} custom`) : automatic
 }
 
-function delegationSummary(config: HermesConfigRecord | undefined): string {
+function delegationSummary(config: HermesConfigRecord | undefined, ko: boolean): string {
+  const inherit = ko ? '기본 모델 따름' : 'Inherits main'
+
   if (!config) {
-    return 'Inherits main'
+    return inherit
   }
 
   const backend = asText(getNested(config, 'delegation.backend'))
 
   if (backend && backend !== 'default') {
-    return backend
+    return ko && backend === 'model_map' ? '모델 매핑' : backend
   }
 
   const model = asText(getNested(config, 'delegation.model'))
 
-  return model || 'Inherits main'
+  return model || inherit
 }
 
-function moaSummary(moa: MoaConfigResponse | null): string {
+function moaSummary(moa: MoaConfigResponse | null, ko: boolean): string {
+  const off = ko ? '꺼짐' : 'Off'
+
   if (!moa) {
-    return 'Off'
+    return off
   }
 
   const activeName = moa.active_preset || moa.default_preset
   const preset = activeName ? moa.presets[activeName] : undefined
 
   if (!preset || preset.enabled === false) {
-    return 'Off'
+    return off
   }
 
-  return activeName
+  return ko && activeName === 'default' ? '기본' : activeName
 }
 
 export function MoreModelSettingsSection({
@@ -156,29 +164,32 @@ export function MoreModelSettingsSection({
   moa: MoaConfigResponse | null
   onOpenSubpage: (page: ModelSettingsSubpage) => void
 }) {
-  const { t } = useI18n()
+  const { locale, t } = useI18n()
+  const ko = locale === 'ko'
 
   return (
     <SettingsGroup
-      description="Specialized models for background tasks, delegation, and synthesis."
-      title="More model settings"
+      description={
+        ko ? '백그라운드 작업, 위임, 응답 종합에 사용할 모델을 설정합니다.' : 'Specialized models for background tasks, delegation, and synthesis.'
+      }
+      title={ko ? '추가 모델 설정' : 'More model settings'}
     >
       <SettingsCard data-slot="more-model-settings-card">
         <SettingsLinkRow
-          description="Vision, compression, web extraction, and background tasks"
-          meta={auxiliarySummary(auxiliary)}
+          description={ko ? '이미지 이해, 컨텍스트 압축, 웹 콘텐츠 추출 및 백그라운드 작업' : 'Vision, compression, web extraction, and background tasks'}
+          meta={auxiliarySummary(auxiliary, ko)}
           onClick={() => onOpenSubpage('auxiliary')}
           title={t.settings.subpages.modelAuxiliary}
         />
         <SettingsLinkRow
-          description="Model, provider, and routing rules for delegated subagents"
-          meta={delegationSummary(config)}
+          description={ko ? '위임을 받는 하위 에이전트의 모델, 제공업체 및 라우팅 규칙' : 'Model, provider, and routing rules for delegated subagents'}
+          meta={delegationSummary(config, ko)}
           onClick={() => onOpenSubpage('delegation')}
           title={t.settings.subpages.advancedDelegation}
         />
         <SettingsLinkRow
-          description="Combine multiple reference models and an aggregator preset"
-          meta={moaSummary(moa)}
+          description={ko ? '여러 모델의 응답을 종합 모델이 합치도록 프리셋을 설정합니다.' : 'Combine multiple reference models and an aggregator preset'}
+          meta={moaSummary(moa, ko)}
           onClick={() => onOpenSubpage('moa')}
           title={t.settings.subpages.modelMoa}
         />
@@ -189,24 +200,28 @@ export function MoreModelSettingsSection({
 
 /** Surface global settings that have no top-level Settings Home row from Advanced › Desktop & startup. */
 export function AdvancedGlobalLinks() {
-  const { t } = useI18n()
+  const { locale, t } = useI18n()
+  const ko = locale === 'ko'
   const navigate = useNavigate()
 
   return (
-    <SettingsGroup description="Additional workspace-wide tools and plugin configuration." title="More settings">
+    <SettingsGroup
+      description={ko ? '작업 공간 전체에 적용되는 도구와 플러그인 설정입니다.' : 'Additional workspace-wide tools and plugin configuration.'}
+      title={ko ? '추가 설정' : 'More settings'}
+    >
       <SettingsCard data-slot="advanced-global-links">
         <SettingsLinkRow
-          description="Back up or transfer your Hermes setup and agents"
+          description={ko ? 'Hermes 설정과 에이전트를 백업하거나 다른 기기로 옮깁니다.' : 'Back up or transfer your Hermes setup and agents'}
           onClick={() => void navigate(`${SETTINGS_ROUTE}?tab=backup`)}
           title={t.settings.nav.backup}
         />
         <SettingsLinkRow
-          description="Tool credentials, provider keys, and custom environment variables"
+          description={ko ? '도구 인증 정보, 제공업체 키, 사용자 지정 환경 변수를 관리합니다.' : 'Tool credentials, provider keys, and custom environment variables'}
           onClick={() => void navigate(`${SETTINGS_ROUTE}?tab=keys`)}
           title={t.settings.nav.apiKeys}
         />
         <SettingsLinkRow
-          description="Configure installed desktop and agent plugins"
+          description={ko ? '설치된 데스크톱 및 에이전트 플러그인을 설정합니다.' : 'Configure installed desktop and agent plugins'}
           onClick={() => void navigate(`${SETTINGS_ROUTE}?tab=plugins`)}
           title={t.settings.nav.plugins}
         />

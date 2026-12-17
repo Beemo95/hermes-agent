@@ -146,4 +146,34 @@ const zhHant: TeammateWaitMessages = {
   stale: '無法重新整理——顯示的是上次已知的狀態。'
 }
 
-export const TEAMMATE_WAIT_LOCALES = { en, ja, zh, 'zh-hant': zhHant }
+const ko: TeammateWaitMessages = {
+  title: '팀원 작업 대기 중',
+  queued: '대기 중',
+  claimed: '작업 수락됨',
+  working: '작업 중',
+  waitingClarify: '사용자 응답 대기 중 — 질문에 답변하세요',
+  waitingApproval: '사용자 승인 대기 중 — 허용 또는 거부하세요',
+  failed: reason => `실패: ${reason}`,
+  reasons: {
+    provider_auth_or_access: '모델 제공업체가 키를 거부했습니다',
+    provider_quota_limit: '제공업체 크레딧이 소진되었습니다',
+    provider_rate_limit: '제공업체가 요청을 제한하고 있습니다',
+    provider_server_error: '제공업체에 접근할 수 없습니다',
+    missing_config: '모델이 설정되지 않았습니다',
+    model_unavailable: '모델을 사용할 수 없습니다',
+    context_overflow: '컨텍스트 한도에 도달했습니다',
+    runtime_offline: '오프라인 상태입니다',
+    queued_expired: '작업을 수락하지 않았습니다',
+    delivery_timeout: '시간을 초과했습니다',
+    agent_blocked: '차단되었습니다',
+    cancelled: '취소되었습니다',
+    unknown: '알 수 없는 오류'
+  },
+  unknownOutcome: '결과 확인 불가',
+  open: '열기',
+  dismiss: '닫기',
+  neverResent: '이곳의 요청은 자동으로 다시 전송되지 않습니다. 결과를 확인할 수 없다면 팀원이 이미 작업했을 수 있으므로 다시 요청하기 전에 해당 채팅을 열어 확인하세요.',
+  stale: '새로고침하지 못했습니다 — 마지막으로 확인된 상태를 표시합니다.'
+}
+
+export const TEAMMATE_WAIT_LOCALES = { en, ko, ja, zh, 'zh-hant': zhHant }

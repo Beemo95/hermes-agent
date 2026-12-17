@@ -43,7 +43,7 @@ export const ThreadTimeline: FC = () => {
 
 const ActiveThreadTimeline: FC = () => {
   const view = useSessionView()
-  const { t } = useI18n()
+  const { locale, t } = useI18n()
   const history = useTranscriptWindow()
   const historyIndex = useTimelineHistory()
   const { entries: indexedEntries, complete: indexComplete, failed: indexFailed, loadMore } = historyIndex
@@ -368,7 +368,7 @@ const ActiveThreadTimeline: FC = () => {
 
   return (
     <div
-      aria-label="Conversation timeline"
+      aria-label={locale === 'ko' ? '대화 타임라인' : 'Conversation timeline'}
       data-slot="thread-timeline"
       data-suppress-pane-reveal=""
       ref={root}

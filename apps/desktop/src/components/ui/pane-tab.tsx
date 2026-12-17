@@ -1,5 +1,6 @@
 import * as React from 'react'
 
+import { useKoreanUi } from '@/i18n/use-korean-ui'
 import { type MenuKit, renderActionItem } from '@/components/ui/actions-menu'
 import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
@@ -446,6 +447,7 @@ export const PaneTabStrip = React.forwardRef<HTMLDivElement, PaneTabStripProps>(
   { children, className, listRef, trailing, titlebar = false, ...props },
   ref
 ) {
+  const ko = useKoreanUi()
   const scrollerRef = React.useRef<HTMLDivElement | null>(null)
   const { overflow, scrollByDirection } = useTabStripOverflow(scrollerRef)
 
@@ -475,7 +477,7 @@ export const PaneTabStrip = React.forwardRef<HTMLDivElement, PaneTabStripProps>(
     >
       {overflow.left ? (
         <button
-          aria-label="Scroll tabs left"
+          aria-label={ko ? '탭을 왼쪽으로 스크롤' : 'Scroll tabs left'}
           className="grid size-6 shrink-0 place-items-center self-center rounded-md text-(--ui-text-secondary) [-webkit-app-region:no-drag] hover:bg-(--ui-control-hover-background) hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--ui-accent)"
           data-slot="pane-tab-scroll-left"
           onClick={() => scrollByDirection(-1)}
@@ -497,7 +499,7 @@ export const PaneTabStrip = React.forwardRef<HTMLDivElement, PaneTabStripProps>(
       </div>
       {overflow.right ? (
         <button
-          aria-label="Scroll tabs right"
+          aria-label={ko ? '탭을 오른쪽으로 스크롤' : 'Scroll tabs right'}
           className="grid size-6 shrink-0 place-items-center self-center rounded-md text-(--ui-text-secondary) [-webkit-app-region:no-drag] hover:bg-(--ui-control-hover-background) hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--ui-accent)"
           data-slot="pane-tab-scroll-right"
           onClick={() => scrollByDirection(1)}

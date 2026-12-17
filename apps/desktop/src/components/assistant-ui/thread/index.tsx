@@ -20,6 +20,7 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import type { HermesGateway } from '@/hermes'
 import { useI18n } from '@/i18n'
 import { type ChatMessage, messageRowIds } from '@/lib/chat-messages'
+import { koreanCopy } from '@/lib/shell-copy'
 import { $webappSignedOut } from '@/store/boot'
 import { notifyError } from '@/store/notifications'
 
@@ -121,14 +122,14 @@ export const Thread = memo(function Thread({
 
   const confirmRestore = useCallback(() => {
     if (!restoreConfirmTarget || !onRestoreToMessage) {
-      throw new Error('Restore is unavailable for this message.')
+      throw new Error(koreanCopy('Restore is unavailable for this message.', '이 메시지로 복원할 수 없습니다.'))
     }
 
     const { messageId, text, userOrdinal } = restoreConfirmTarget
 
     closeRestoreConfirm()
     void Promise.resolve(onRestoreToMessage(messageId, { text, userOrdinal })).catch((error: unknown) => {
-      notifyError(error, 'Restore failed')
+      notifyError(error, koreanCopy('Restore failed', '복원하지 못했습니다.'))
     })
   }, [closeRestoreConfirm, onRestoreToMessage, restoreConfirmTarget])
 

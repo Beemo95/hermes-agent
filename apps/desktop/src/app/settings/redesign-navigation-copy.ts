@@ -12,7 +12,16 @@ export interface RedesignNavigationCopy {
   agentSettingsDescription: string
 }
 
-const COPY: Record<BundledLocale, RedesignNavigationCopy> = {
+const COPY: Record<BundledLocale | 'ko', RedesignNavigationCopy> = {
+  ko: {
+    accountPlan: '계정 및 요금제',
+    models: '모델',
+    gateways: '기기',
+    sessions: '채팅 및 기록',
+    about: '정보 및 업데이트',
+    agentSettings: '에이전트 설정',
+    agentSettingsDescription: '에이전트별 모델, 안전 및 메모리 설정'
+  },
   en: {
     accountPlan: 'Account & Plan',
     models: 'Models',

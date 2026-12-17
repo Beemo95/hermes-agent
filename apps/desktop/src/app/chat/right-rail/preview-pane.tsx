@@ -16,6 +16,7 @@ import { browserUiScale } from '@/lib/browser-zoom'
 import { handleExternalAnchorAuxClick, handleExternalAnchorClick } from '@/lib/external-open'
 import { guardGuestPointers } from '@/lib/guest-pointer-guard'
 import { hostHas } from '@/lib/host-capabilities'
+import { koreanCopy } from '@/lib/shell-copy'
 import { isLoopbackPreviewUrl, openPreviewTargetInBrowser } from '@/lib/local-preview'
 import { isRemoteGateway } from '@/lib/media'
 import {
@@ -669,12 +670,12 @@ export function PreviewPane({
     if (isBrowserWindow()) {
       const result = tabId
         ? await handoffPreviewAnnotateStack(tabId, pins, currentUrl)
-        : { error: 'This Browser window has no tab identity.', ok: false }
+        : { error: koreanCopy('This Browser window has no tab identity.', '이 브라우저 창의 탭을 확인할 수 없습니다.'), ok: false }
 
       if (!result.ok) {
         notify({
           kind: 'warning',
-          message: result.error || 'Could not add Browser comments to the original chat.',
+          message: result.error || koreanCopy('Could not add Browser comments to the original chat.', '원래 채팅에 브라우저 댓글을 추가하지 못했습니다.'),
           title: copy.annotate
         })
 

@@ -3,7 +3,7 @@ import { stripAnsi } from '@hermes/shared/ansi'
 import { type ToolTitleKey, translateNow } from '@/i18n'
 import { normalizeExternalUrl } from '@/lib/external-link'
 import { isLocalFilesystemImageTarget, mediaKind } from '@/lib/media'
-import { shellCopy } from '@/lib/shell-copy'
+import { koreanCopy, shellCopy } from '@/lib/shell-copy'
 import { summarizeShellCommand } from '@/lib/summarize-command'
 import { capitalize, firstStringField, normalize } from '@/lib/text'
 import { CONNECTION_CARD_KEY, isCardTool, isFileEditTool, isSilentTool } from '@/lib/tool-render-class'
@@ -938,8 +938,14 @@ function cronjobSubtitle(argsRecord: Record<string, unknown>, resultRecord: Reco
       ? shellCopy({
           classic: `${jobs.length} cron job${jobs.length === 1 ? '' : 's'}`,
           redesign: translateNow('cron.count', jobs.length)
+        }, {
+          classic: `예약 작업 ${jobs.length}개`,
+          redesign: `예약 작업 ${jobs.length}개`
         })
-      : shellCopy({ classic: 'No cron jobs', redesign: translateNow('cron.emptyTitleNew') })
+      : shellCopy(
+          { classic: 'No cron jobs', redesign: translateNow('cron.emptyTitleNew') },
+          { classic: '예약 작업 없음', redesign: '예약 작업 없음' }
+        )
   }
 
   const message = firstStringField(resultRecord, ['message'])
@@ -954,7 +960,10 @@ function cronjobSubtitle(argsRecord: Record<string, unknown>, resultRecord: Reco
 
   return name
     ? `${label} ${name}`
-    : shellCopy({ classic: `Cron ${action}`, redesign: `${translateNow('cron.title')} · ${action}` })
+    : shellCopy(
+        { classic: `Cron ${action}`, redesign: `${translateNow('cron.title')} · ${action}` },
+        { classic: `예약 작업 · ${action}`, redesign: `예약 작업 · ${action}` }
+      )
 }
 
 function cronjobDetail(argsRecord: Record<string, unknown>, resultRecord: Record<string, unknown>): string {
@@ -962,7 +971,10 @@ function cronjobDetail(argsRecord: Record<string, unknown>, resultRecord: Record
 
   if (jobs) {
     if (!jobs.length) {
-      return shellCopy({ classic: 'No cron jobs scheduled', redesign: translateNow('cron.emptyTitleNew') })
+      return shellCopy(
+        { classic: 'No cron jobs scheduled', redesign: translateNow('cron.emptyTitleNew') },
+        { classic: '아직 예약된 작업이 없습니다', redesign: '아직 예약된 작업이 없습니다' }
+      )
     }
 
     return jobs
@@ -972,7 +984,10 @@ function cronjobDetail(argsRecord: Record<string, unknown>, resultRecord: Record
 
         const name =
           firstStringField(row, ['name', 'id']) ||
-          shellCopy({ classic: 'job', redesign: translateNow('assistant.tool.titles.cronjob.done') })
+          shellCopy(
+            { classic: 'job', redesign: translateNow('assistant.tool.titles.cronjob.done') },
+            { classic: '예약 작업', redesign: '예약 작업' }
+          )
 
         const sched = firstStringField(row, ['schedule_display', 'schedule'])
 
@@ -984,10 +999,10 @@ function cronjobDetail(argsRecord: Record<string, unknown>, resultRecord: Record
   const nextRun = cronScalar(resultRecord.next_run_at)
 
   const rows: [string, string][] = [
-    ['Schedule', cronScalar(resultRecord.schedule)],
-    ['Repeat', cronScalar(resultRecord.repeat)],
-    ['Delivery', cronScalar(resultRecord.deliver)],
-    ['Next run', nextRun ? formatCronTime(nextRun) : '']
+    [koreanCopy('Schedule', '일정'), cronScalar(resultRecord.schedule)],
+    [koreanCopy('Repeat', '반복'), cronScalar(resultRecord.repeat)],
+    [koreanCopy('Delivery', '결과 전송'), cronScalar(resultRecord.deliver)],
+    [koreanCopy('Next run', '다음 실행'), nextRun ? formatCronTime(nextRun) : '']
   ]
 
   const lines = rows.filter(([, value]) => value).map(([key, value]) => `${key}: ${value}`)
@@ -1008,23 +1023,25 @@ function toolSubtitle(
       firstStringField(resultRecord, ['url']) ||
       findFirstUrl(argsRecord, resultRecord)
 
-    return url ? hostnameOf(url) : 'Navigated in browser'
+    return url ? hostnameOf(url) : koreanCopy('Navigated in browser', '브라우저에서 페이지를 열었음')
   }
 
   if (toolName === 'browser_snapshot') {
     const snapshot = firstStringField(resultRecord, ['snapshot'])
 
-    return snapshot ? summarizeBrowserSnapshot(snapshot) : 'Captured a browser accessibility snapshot'
+    return snapshot ? summarizeBrowserSnapshot(snapshot) : koreanCopy('Captured a browser accessibility snapshot', '브라우저 접근성 스냅샷을 캡처함')
   }
 
   if (toolName === 'browser_click') {
     const clicked = firstStringField(resultRecord, ['clicked']) || firstStringField(argsRecord, ['ref', 'target'])
 
     if (!clicked) {
-      return 'Clicked on page'
+      return koreanCopy('Clicked on page', '페이지를 클릭함')
     }
 
-    return clicked.startsWith('@') ? `Clicked page element (internal ref ${clicked})` : `Clicked ${clicked}`
+    return clicked.startsWith('@')
+      ? koreanCopy(`Clicked page element (internal ref ${clicked})`, `페이지 요소를 클릭함 (내부 참조 ${clicked})`)
+      : koreanCopy(`Clicked ${clicked}`, `${clicked} 클릭함`)
   }
 
   if (toolName === 'browser_fill' || toolName === 'browser_type') {
@@ -1032,15 +1049,15 @@ function toolSubtitle(
     const value = firstStringField(argsRecord, ['value', 'text'])
 
     return (
-      [field && `Field: ${field}`, value && `Value: ${compactPreview(value, 42)}`].filter(Boolean).join(' · ') ||
-      'Filled page input'
+      [field && koreanCopy(`Field: ${field}`, `필드: ${field}`), value && koreanCopy(`Value: ${compactPreview(value, 42)}`, `값: ${compactPreview(value, 42)}`)].filter(Boolean).join(' · ') ||
+      koreanCopy('Filled page input', '페이지의 입력란을 채움')
     )
   }
 
   if (toolName === 'web_search') {
     const query = firstStringField(argsRecord, ['search_term', 'query']) || contextValue(argsRecord)
 
-    return query ? `Query: ${query}` : 'Queried web sources'
+    return query ? koreanCopy(`Query: ${query}`, `검색어: ${query}`) : koreanCopy('Queried web sources', '웹에서 검색함')
   }
 
   if (toolName === 'terminal' || toolName === 'execute_code') {
@@ -1065,7 +1082,7 @@ function toolSubtitle(
 
     const command = firstStringField(argsRecord, ['context', 'preview', 'command', 'code']) || contextValue(argsRecord)
 
-    return command ? '' : 'Executed command'
+    return command ? '' : koreanCopy('Executed command', '명령어를 실행함')
   }
 
   if (toolName === 'read_file' || isFileEditTool(toolName)) {
@@ -1083,7 +1100,7 @@ function toolSubtitle(
       return fallbackDetailText(argsRecord, resultRecord)
     }
 
-    return inlineDiffFromResult(resultRecord) ? 'Changed file' : ''
+    return inlineDiffFromResult(resultRecord) ? koreanCopy('Changed file', '파일을 변경함') : ''
   }
 
   if (toolName === 'web_extract') {
@@ -1092,7 +1109,7 @@ function toolSubtitle(
       firstStringField(resultRecord, ['url']) ||
       findFirstUrl(argsRecord, resultRecord)
 
-    return url ? hostnameOf(url) : 'Fetched webpage'
+    return url ? hostnameOf(url) : koreanCopy('Fetched webpage', '웹페이지를 가져옴')
   }
 
   if (toolName === 'memory') {
@@ -1116,11 +1133,11 @@ function toolSubtitle(
 
 function toolDetailLabel(toolName: string): string {
   if (toolName === 'web_search') {
-    return 'Details'
+    return koreanCopy('Details', '세부 정보')
   }
 
   if (toolName === 'browser_snapshot') {
-    return 'Snapshot summary'
+    return koreanCopy('Snapshot summary', '스냅샷 요약')
   }
 
   return ''
@@ -1579,7 +1596,7 @@ export function buildToolView(part: ToolPart, inlineDiff: string): ToolView {
   return {
     countLabel: resultCount ? formatCountLabel(resultCount) : undefined,
     detail,
-    detailLabel: error ? 'Error details' : toolDetailLabel(part.toolName),
+    detailLabel: error ? koreanCopy('Error details', '오류 세부 정보') : toolDetailLabel(part.toolName),
     durationLabel: durationLabel(resultRecord),
     icon: meta.icon,
     imageUrl: toolImageUrl(argsRecord, resultRecord),

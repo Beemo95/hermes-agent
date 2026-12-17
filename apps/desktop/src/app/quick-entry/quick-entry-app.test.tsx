@@ -4,6 +4,8 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { StrictMode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { bundledKoreanMessages } from '@/i18n/korean-catalog'
+import { registerAppLocale, resetAppLocaleRegistry } from '@/i18n/registry'
 import type { QuickEntryStatePush } from '@/store/quick-entry'
 
 import { QuickEntryApp } from './quick-entry-app'
@@ -34,6 +36,20 @@ describe('QuickEntryApp', () => {
     cleanup()
     window.hermesDesktop = initialHermesDesktop
     vi.restoreAllMocks()
+  })
+
+  it('uses official Korean keys after the main window pushes its locale', async () => {
+    registerAppLocale('ko', { translations: bundledKoreanMessages() })
+    try {
+      render(<QuickEntryApp />)
+      act(() => pushState?.({ connected: true, locale: 'ko', sessions: [] }))
+      const input = await screen.findByRole('textbox', { name: '빠른 입력' })
+      expect(input.getAttribute('placeholder')).toBe('Hermes에게 물어보세요…')
+      expect(screen.getByRole('combobox', { name: '보낼 채팅' })).toBeTruthy()
+      expect(screen.getByRole('option', { name: '새 채팅' })).toBeTruthy()
+    } finally {
+      resetAppLocaleRegistry()
+    }
   })
 
   it('requires a fresh Enter to pick a replacement window and another to send the preview', async () => {

@@ -1,3 +1,4 @@
+import { useKoreanUi } from '@/i18n/use-korean-ui'
 /**
  * The two rows the Bots rail lists: one bot, and one group chat.
  *
@@ -103,6 +104,7 @@ interface BotRowProps {
 }
 
 export function BotRow({ bot, onDelete, onEdit, onGroup, onNewSection, showHandle }: BotRowProps) {
+  const ko = useKoreanUi()
   const { t } = useI18n()
   const b = useBots()
   const focusedOwner = focusedRosterOwner(useValue($focusedBotOwner))
@@ -400,7 +402,7 @@ export function BotRow({ bot, onDelete, onEdit, onGroup, onNewSection, showHandl
           onSelect={() => {
             host.notify({
               kind: 'info',
-              message: `Duplicating ${displayName(bot, meta)}…`
+              message: ko ? `${displayName(bot, meta)} 복제 중…` : `Duplicating ${displayName(bot, meta)}…`
             })
             duplicateBot(bot, $lastRoster.get())
               .then(name => {
@@ -409,7 +411,7 @@ export function BotRow({ bot, onDelete, onEdit, onGroup, onNewSection, showHandl
                 })
                 host.notify({
                   kind: 'success',
-                  message: `Created ${name} — full copy of ${bot.name}`
+                  message: ko ? `${bot.name}을(를) 복제해 ${name}을(를) 만들었어요.` : `Created ${name} — full copy of ${bot.name}`
                 })
               })
               .catch(err => host.notifyError(err, b.bot.duplicateFailed))
@@ -431,7 +433,7 @@ export function BotRow({ bot, onDelete, onEdit, onGroup, onNewSection, showHandl
             a delegated job, a side thread — without moving the row click off
             the canonical Bot Chat. */}
         <ContextMenuItem disabled={!botRecentSession(bot)} onSelect={() => void openBotRecentSession(bot)}>
-          Open recent session
+          {ko ? '최근 세션 열기' : 'Open recent session'}
         </ContextMenuItem>
         <ContextMenuSeparator />
         {/* Filing. Membership is one field on the bot's meta (`sectionId`), so

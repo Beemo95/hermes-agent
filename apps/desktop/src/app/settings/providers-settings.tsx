@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { runInTerminal, terminalReaches } from '@/app/right-sidebar/terminal/run-in-terminal'
+import { koreanCopy } from '@/lib/shell-copy'
 import {
   FEATURED_ID,
   FeaturedProviderRow,
@@ -996,7 +997,7 @@ export function ProvidersSettings({
         : await disconnectOAuthProvider(provider.id, requestScope)
 
       if (!result?.ok) {
-        notifyError(new Error('No stored credentials were removed'), copy.failedRemove(name))
+        notifyError(new Error(koreanCopy('No stored credentials were removed', '저장된 인증 정보는 삭제되지 않았어요.')), copy.failedRemove(name))
 
         return
       }

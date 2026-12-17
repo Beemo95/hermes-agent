@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { getMemoryProviderOAuthStatus, startMemoryProviderOAuth } from '@/hermes'
+import { useI18n } from '@/i18n'
 import { Check, ExternalLink, Loader2 } from '@/lib/icons'
 import { refreshMemoryStatus } from '@/store/memory-status'
 import { notifyError } from '@/store/notifications'
@@ -16,6 +17,8 @@ const POLL_TIMEOUT_MS = 120_000
 // backend-driven: the status route 404s for providers without an oauth_flow
 // module, so non-OAuth providers render nothing.
 export function MemoryConnect({ profile: requestedProfile, provider }: { profile?: string; provider: string }) {
+  const { locale } = useI18n()
+  const ko = locale === 'ko'
   const profile = useSettingsRequestScope(requestedProfile)
   const [capable, setCapable] = useState<'no' | 'unknown' | 'yes'>('unknown')
   const [connected, setConnected] = useState(false)
@@ -79,8 +82,8 @@ export function MemoryConnect({ profile: requestedProfile, provider }: { profile
       await startMemoryProviderOAuth(provider, profile)
     } catch (err) {
       setPhase('error')
-      setDetail('Could not start the connection.')
-      notifyError(err, 'Failed to start connection')
+      setDetail(ko ? '연결을 시작하지 못했습니다.' : 'Could not start the connection.')
+      notifyError(err, ko ? '연결 시작 실패' : 'Failed to start connection')
 
       return
     }
@@ -96,7 +99,7 @@ export function MemoryConnect({ profile: requestedProfile, provider }: { profile
             if (Date.now() > deadline.current) {
               stop()
               setPhase('error')
-              setDetail('Timed out — try again.')
+              setDetail(ko ? '연결 시간이 초과되었습니다. 다시 시도하세요.' : 'Timed out — try again.')
             }
 
             return
@@ -108,7 +111,7 @@ export function MemoryConnect({ profile: requestedProfile, provider }: { profile
 
           if (next.state === 'error') {
             setPhase('error')
-            setDetail(next.detail || 'Connection failed.')
+            setDetail(next.detail || (ko ? '연결하지 못했습니다.' : 'Connection failed.'))
           } else {
             setPhase('idle')
             refreshMemoryStatus()
@@ -118,7 +121,7 @@ export function MemoryConnect({ profile: requestedProfile, provider }: { profile
         }
       })()
     }, POLL_MS)
-  }, [profile, provider, stop])
+  }, [profile, provider, stop, ko])
 
   const cancel = useCallback(() => {
     stop()
@@ -129,24 +132,26 @@ export function MemoryConnect({ profile: requestedProfile, provider }: { profile
     return null
   }
 
-  const connectLabel = connected ? (auth === 'apikey' ? 'Connect via OAuth' : 'Reconnect') : 'Connect'
+  const connectLabel = connected
+    ? (auth === 'apikey' ? (ko ? 'OAuth로 연결' : 'Connect via OAuth') : (ko ? '다시 연결' : 'Reconnect'))
+    : (ko ? '연결' : 'Connect')
 
   return (
     <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
       {phase === 'idle' && connected && (
         <span className="inline-flex items-center gap-1 text-muted-foreground">
           <Check className="size-3" />
-          {auth === 'apikey' ? 'api key set' : 'oauth set'}
+          {auth === 'apikey' ? (ko ? 'API 키 설정됨' : 'api key set') : (ko ? 'OAuth 설정됨' : 'oauth set')}
         </span>
       )}
       {phase === 'pending' ? (
         <>
           <span className="inline-flex items-center gap-1.5 text-muted-foreground">
             <Loader2 className="size-3 animate-spin" />
-            Waiting for browser consent…
+            {ko ? '브라우저에서 승인 대기 중…' : 'Waiting for browser consent…'}
           </span>
           <Button className="h-auto p-0 text-xs" onClick={cancel} size="sm" type="button" variant="link">
-            Cancel
+            {ko ? '취소' : 'Cancel'}
           </Button>
         </>
       ) : (

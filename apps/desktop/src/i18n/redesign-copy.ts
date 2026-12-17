@@ -13,7 +13,6 @@
 
 import { type FlatMessages, formatPositional, isRecord, unflattenMessages } from '@hermes/shared/i18n'
 
-import { isBundledLocale } from './catalog'
 import { $appLocaleVersion, registeredTranslations } from './registry'
 import type { BundledLocale } from './types'
 
@@ -97,7 +96,8 @@ export function redesignCopy<D extends Record<BundledLocale, unknown>>(
       return cached.value
     }
 
-    const base = dictionaries[isBundledLocale(locale) ? locale : 'en']
+    // BMO ships Korean in selected dictionaries, while still honoring catalog language packs.
+    const base = Object.hasOwn(dictionaries, locale) ? dictionaries[locale as BundledLocale] : dictionaries.en
     // No pack for this language leaves the bundled dictionary itself, same object as before.
     const value = packLayers(locale, namespace, dictionaries.en).reduce<D[BundledLocale]>(
       (merged, layer) => mergeCopy(merged, layer),

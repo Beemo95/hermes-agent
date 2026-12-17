@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 
+import { useKoreanUi } from '@/i18n/use-korean-ui'
 import { ArchiveSkillConfirmDialog, fireOptimistic } from '@/app/learning/archive-skill-confirm-dialog'
 import { CodeEditor } from '@/components/chat/code-editor'
 import { Button } from '@/components/ui/button'
@@ -40,6 +41,7 @@ interface EditState {
 
 /** Right-click actions for a star-map node: edit (modal) or delete (confirm). */
 export function NodeContextMenu({ onClose, onNodeRemoved, target }: NodeContextMenuProps) {
+  const ko = useKoreanUi()
   const [editing, setEditing] = useState<EditState | null>(null)
   const [deleting, setDeleting] = useState<Omit<NodeMenuTarget, 'x' | 'y'> | null>(null)
   const [loading, setLoading] = useState(false)
@@ -143,13 +145,13 @@ export function NodeContextMenu({ onClose, onNodeRemoved, target }: NodeContextM
                 void openEdit()
               }}
             >
-              Edit {noun}…
+              {ko ? (target.kind === 'memory' ? '메모리 편집…' : '스킬 편집…') : `Edit ${noun}…`}
             </DropdownMenuItem>
             <DropdownMenuItem
               onSelect={() => setDeleting({ id: target.id, kind: target.kind, label: target.label })}
               variant="destructive"
             >
-              {target.kind === 'skill' ? 'Archive skill' : 'Delete memory'}
+              {target.kind === 'skill' ? (ko ? '스킬 보관' : 'Archive skill') : (ko ? '메모리 삭제' : 'Delete memory')}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -158,7 +160,7 @@ export function NodeContextMenu({ onClose, onNodeRemoved, target }: NodeContextM
       <Dialog onOpenChange={value => !value && !saving && setEditing(null)} open={Boolean(editing)}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Edit {editing?.label}</DialogTitle>
+            <DialogTitle>{ko ? `${editing?.label ?? ''} 편집` : `Edit ${editing?.label ?? ''}`}</DialogTitle>
           </DialogHeader>
           <div className="h-80">
             {editing && (
@@ -176,10 +178,10 @@ export function NodeContextMenu({ onClose, onNodeRemoved, target }: NodeContextM
           {error ? <p className="text-xs text-destructive">{error}</p> : null}
           <DialogFooter>
             <Button disabled={saving} onClick={() => setEditing(null)} type="button" variant="ghost">
-              Cancel
+              {ko ? '취소' : 'Cancel'}
             </Button>
             <Button disabled={saving} onClick={() => void save()}>
-              {saving ? 'Saving…' : 'Save'}
+              {saving ? (ko ? '저장 중…' : 'Saving…') : (ko ? '저장' : 'Save')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -200,8 +202,8 @@ export function NodeContextMenu({ onClose, onNodeRemoved, target }: NodeContextM
         />
       ) : (
         <ConfirmDialog
-          confirmLabel="Delete"
-          description="This memory is removed permanently."
+          confirmLabel={ko ? '삭제' : 'Delete'}
+          description={ko ? '이 메모리를 영구적으로 삭제합니다.' : 'This memory is removed permanently.'}
           destructive
           dismissOnConfirm
           onClose={() => setDeleting(null)}

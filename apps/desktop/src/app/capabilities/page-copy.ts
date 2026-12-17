@@ -4,7 +4,12 @@ import { redesignCopy } from '@/i18n/redesign-copy'
 /** The redesigned Capabilities heading's description (Figma 919:9095). */
 // What the page is, then the hand-off to one agent's switches: the sentence is split around the
 // inline "Agent settings" link, so each locale supplies what surrounds it.
-const DESCRIPTION: Record<BundledLocale, readonly [what: string, before: string, after: string]> = {
+const DESCRIPTION: Record<BundledLocale | 'ko', readonly [what: string, before: string, after: string]> = {
+  ko: [
+    'Hermes의 기능 목록과 사용 허용 여부, 로그인 상태를 확인하세요.',
+    ' 에이전트별 기능은 ',
+    '에서 켜거나 끌 수 있습니다.'
+  ],
   en: [
     'Everything Hermes can use: what exists, what’s allowed, and what’s signed in.',
     ' To turn something on or off for one agent, open ',

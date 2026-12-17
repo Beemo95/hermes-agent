@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router'
 
 import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
-import { useI18n } from '@/i18n'
+import { useI18n, useI18nConfigStatus } from '@/i18n'
 import { DOCS_URL } from '@/lib/docs'
 import { openExternalLink } from '@/lib/external-link'
 import { servedByHermesCloud } from '@/lib/hermes-cloud-host'
@@ -130,6 +130,7 @@ function SettingsHomeSearch() {
  */
 export function SettingsHome() {
   const { t, locale } = useI18n()
+  const { isLoadingConfig } = useI18nConfigStatus()
   const copy = useSettingsHomeCopy()
   const labels = redesignSettingsLabels(t, redesignNavigationCopy(locale))
   const editorCopy = useAgentSettingsEditorCopy()
@@ -301,6 +302,12 @@ export function SettingsHome() {
       ]
     }
   ]
+
+  // Don't paint default-English copy before the saved UI language has been read.
+  // On a failed read, the provider settles on its existing usable fallback.
+  if (isLoadingConfig && locale === 'en') {
+    return <div aria-busy="true" data-slot="settings-home-loading" />
+  }
 
   const description: ReactNode = (
     <span className="settings-home-description">

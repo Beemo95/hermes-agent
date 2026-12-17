@@ -1,5 +1,6 @@
 import { Button } from "@nous-research/ui/ui/components/button";
 import { CardContent } from "@nous-research/ui/ui/components/card";
+import { useI18n } from "@/i18n";
 import type { GatewayMigratePlan } from "@/lib/api";
 
 /**
@@ -7,6 +8,7 @@ import type { GatewayMigratePlan } from "@/lib/api";
  * own gateway (with the plan's blockers). Renders nothing when there is nothing to offer.
  */
 export function MultiplexMigrateOffer({ plan, onMigrate }: { plan: GatewayMigratePlan; onMigrate: () => void }) {
+  const ko = useI18n().locale === "ko";
   if (plan.already_multiplexed || plan.profiles.length <= 1 || !(plan.eligible || plan.blockers.length > 0)) {
     return null;
   }
@@ -23,7 +25,7 @@ export function MultiplexMigrateOffer({ plan, onMigrate }: { plan: GatewayMigrat
           disabled={!plan.eligible}
           title={plan.eligible ? undefined : "Fix the blockers below first"}
         >
-          Migrate to a single multiplexed gateway
+          {ko ? "멀티플렉스 게이트웨이 하나로 통합" : "Migrate to a single multiplexed gateway"}
         </Button>
       </div>
       {plan.blockers.map((b) => (

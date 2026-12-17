@@ -4,9 +4,10 @@ interface WindowMenuItem extends MenuItemConstructorOptions {
   submenu: MenuItemConstructorOptions[]
 }
 
-function windowMenuTemplate(isMac: boolean): WindowMenuItem {
+function windowMenuTemplate(isMac: boolean, locale = ''): WindowMenuItem {
+  const ko = /^ko(?:[-_]|$)/i.test(locale)
   return {
-    label: 'Window',
+    label: ko ? '윈도우' : 'Window',
     // Mark the macOS menu as AppKit's standard Window menu. Without this role,
     // macOS still exposes tiling from the green button but does not attach its
     // Move & Resize commands (and their keyboard shortcuts) to the app menu.
@@ -22,7 +23,7 @@ function windowMenuTemplate(isMac: boolean): WindowMenuItem {
           { role: 'minimize' },
           {
             click: (_menuItem, window) => window?.close(),
-            label: 'Close',
+            label: ko ? '닫기' : 'Close',
             registerAccelerator: false
           }
         ]

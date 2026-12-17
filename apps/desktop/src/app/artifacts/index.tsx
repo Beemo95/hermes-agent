@@ -2,6 +2,7 @@ import type * as React from 'react'
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 
+import { koreanCopy } from '@/lib/shell-copy'
 import { TitlebarIcon } from '@/app/shell/titlebar-icon'
 import { ZoomableImage } from '@/components/chat/zoomable-image'
 import { PageLoader } from '@/components/page-loader'
@@ -153,7 +154,10 @@ function ClassicArtifactsView(props: React.ComponentProps<'section'>) {
           id: 'artifacts-partial-load',
           kind: 'warning',
           title: a.failedLoad,
-          message: `Skipped ${failures.length} of ${sessions.length} recent sessions while indexing artifacts.`,
+          message: koreanCopy(
+          `Skipped ${failures.length} of ${sessions.length} recent sessions while indexing artifacts.`,
+          `결과물의 색인을 만드는 중 최근 세션 ${sessions.length}개 중 ${failures.length}개를 건너뛰었습니다.`
+        ),
           detail,
           durationMs: 10_000
         })

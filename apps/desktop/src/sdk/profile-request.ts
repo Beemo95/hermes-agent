@@ -86,6 +86,9 @@ export const pluginRouteGoneMessage = (profile: string) =>
   shellCopy({
     classic: `The ${profile} gateway is no longer available.`,
     redesign: `The machine running ${profile} is no longer available.`
+  }, {
+    classic: `${profile} 프로필의 게이트웨이를 더 이상 사용할 수 없습니다.`,
+    redesign: `${profile}이(가) 실행되는 기기를 더 이상 사용할 수 없습니다.`
   })
 
 /** Re-read Electron's current registry before retrying an exact-owner wake.

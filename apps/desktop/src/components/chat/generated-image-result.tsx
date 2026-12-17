@@ -3,6 +3,7 @@
 import { useStore } from '@nanostores/react'
 import { type FC, useState } from 'react'
 
+import { useKoreanUi } from '@/i18n/use-korean-ui'
 import { useSessionView } from '@/app/chat/session-view'
 import { resolveSessionOwner } from '@/app/session/hooks/use-session-actions/utils'
 import { DiffusionCanvas } from '@/components/chat/image-generation-placeholder'
@@ -62,6 +63,7 @@ async function sessionFileOrigin(storedSessionId: null | string, runtimeId: null
 }
 
 export const GeneratedImage: FC<{ aspectRatio?: string; result?: unknown }> = ({ aspectRatio, result }) => {
+  const ko = useKoreanUi()
   const { t } = useI18n()
   const copy = t.desktop
   const image = result === undefined ? null : generatedImageFromResult(result)
@@ -144,7 +146,7 @@ export const GeneratedImage: FC<{ aspectRatio?: string; result?: unknown }> = ({
             type="button"
           >
             <img
-              alt="Generated image"
+              alt={ko ? '생성된 이미지' : 'Generated image'}
               className={cn(
                 'absolute inset-0 size-full object-contain opacity-0 transition-opacity duration-500 ease-out',
                 loaded && 'opacity-100'
@@ -162,7 +164,7 @@ export const GeneratedImage: FC<{ aspectRatio?: string; result?: unknown }> = ({
       </span>
       {src && (
         <ImageLightbox
-          alt="Generated image"
+          alt={ko ? '생성된 이미지' : 'Generated image'}
           copy={copy}
           onClick={download}
           onOpenChange={open => setLightboxOpen(open ? media.key : null)}

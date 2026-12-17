@@ -108,7 +108,8 @@ import { sharedGatewayProfiles, sharedGatewayRestartDescription } from "@/lib/sh
 import { api } from "@/lib/api";
 import type { StatusResponse, UpdateCheckResponse } from "@/lib/api";
 
-function RouteFallback({ label = "Loading…" }: { label?: string }) {
+function RouteFallback({ label }: { label?: string }) {
+  const ko = useI18n().locale === "ko";
   return (
     <div
       className="flex min-h-[12rem] flex-1 items-center justify-center"
@@ -117,7 +118,7 @@ function RouteFallback({ label = "Loading…" }: { label?: string }) {
     >
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
         <Spinner />
-        <span>{label}</span>
+        <span>{label ?? (ko ? "불러오는 중…" : "Loading…")}</span>
       </div>
     </div>
   );
@@ -370,7 +371,7 @@ function buildRoutes(
 const SIDEBAR_COLLAPSED_KEY = "hermes-sidebar-collapsed";
 
 export default function App() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { pathname } = useLocation();
   const { profile } = useProfileScope();
   const { manifests, loading: pluginsLoading } = usePlugins(profile);
@@ -771,7 +772,7 @@ export default function App() {
                   !chatOverriddenByPlugin &&
                   (pluginsLoading ? (
                     isChatRoute ? (
-                      <RouteFallback label="Loading chat…" />
+                      <RouteFallback label={locale === "ko" ? "채팅을 불러오는 중…" : "Loading chat…"} />
                     ) : null
                   ) : chatHostMounted ? (
                     <div
@@ -785,7 +786,7 @@ export default function App() {
                       <Suspense
                         fallback={
                           isChatRoute ? (
-                            <RouteFallback label="Loading chat…" />
+                            <RouteFallback label={locale === "ko" ? "채팅을 불러오는 중…" : "Loading chat…"} />
                           ) : null
                         }
                       >
@@ -793,7 +794,7 @@ export default function App() {
                       </Suspense>
                     </div>
                   ) : isChatRoute ? (
-                    <RouteFallback label="Loading chat…" />
+                    <RouteFallback label={locale === "ko" ? "채팅을 불러오는 중…" : "Loading chat…"} />
                   ) : null)}
               </div>
               <PluginSlot name="post-main" />
@@ -833,9 +834,14 @@ function SidebarNavLink({
   const [hovered, setHovered] = useState(false);
   const [tooltipAnchor, setTooltipAnchor] = useState<HTMLElement | null>(null);
 
+  const { locale } = useI18n();
+  const koreanNavFallback: Record<string, string> = {
+    "/files": "파일", "/channels": "채널", "/webhooks": "웹훅",
+    "/pairing": "페어링", "/system": "시스템",
+  };
   const navLabel = labelKey
     ? ((t.app.nav as Record<string, string>)[labelKey] ?? label)
-    : label;
+    : locale === "ko" ? (koreanNavFallback[path] ?? label) : label;
   const showTooltip = (event: MouseEvent<HTMLElement> | FocusEvent<HTMLElement>) => {
     setHovered(true);
     setTooltipAnchor(event.currentTarget);

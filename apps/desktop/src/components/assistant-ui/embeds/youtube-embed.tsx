@@ -1,3 +1,4 @@
+import { useKoreanUi } from '@/i18n/use-korean-ui'
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
@@ -63,6 +64,7 @@ function usePlayerSrc(embedUrl: string): null | string {
 
 // Keep this as a plain iframe and let YouTube render its native player/error UI.
 export default function YouTubeEmbedRenderer({ descriptor }: { descriptor: FrameEmbed }) {
+  const ko = useKoreanUi()
   const isDark = useIsDark()
   const src = usePlayerSrc(descriptor.embedUrl)
 
@@ -81,7 +83,7 @@ export default function YouTubeEmbedRenderer({ descriptor }: { descriptor: Frame
       scrolling="no"
       src={src}
       style={{ colorScheme: isDark ? 'dark' : 'light' }}
-      title="YouTube embed"
+      title={ko ? 'YouTube 동영상' : 'YouTube embed'}
     />
   )
 }

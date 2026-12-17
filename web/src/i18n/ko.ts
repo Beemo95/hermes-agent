@@ -94,10 +94,10 @@ export const ko: Translations = {
 
   // ── System page: Memory section ──
   systemMemory: {
-    activeProvider: "활성 메모리 제공자",
+    activeProvider: "활성 메모리 제공업체",
     noProvider: "없음 — 내장 메모리만",
     builtinLayer: "내장 레이어",
-    builtinNote: "MEMORY.md와 USER.md는 외부 제공자와 별개인 Hermes 자체 메모리입니다. 기본적으로 둘 다 세션에 로드되며, 설정 토글 (memory.memory_enabled / memory.user_profile_enabled)로 각각 끌 수 있습니다. 외부 제공자는 여기에 더해질 뿐, 이를 대체하지 않습니다.",
+    builtinNote: "MEMORY.md와 USER.md는 외부 제공업체와 별개인 Hermes 자체 메모리입니다. 기본적으로 둘 다 세션에 로드되며, 설정 토글 (memory.memory_enabled / memory.user_profile_enabled)로 각각 끌 수 있습니다. 외부 제공업체는 여기에 더해질 뿐, 이를 대체하지 않습니다.",
   },
 
   status: {
@@ -347,14 +347,14 @@ export const ko: Translations = {
     installBtn: "설치",
     installHeading: "GitHub / Git URL에서 설치",
     installHint: "owner/repo 약어 또는 전체 https:// 또는 git@ 클론 URL을 사용하세요.",
-    memoryProviderLabel: "메모리 제공자",
+    memoryProviderLabel: "메모리 제공업체",
     missingEnvWarn: "플러그인을 실행하기 전에 Keys에서 다음 항목을 설정하세요:",
     noDashboardTab: "대시보드 탭 없음",
     openTab: "열기",
     orphanHeading: "대시보드 전용 확장 (일치하는 agent plugin.yaml 없음)",
     pluginListHeading: "설치된 플러그인",
     providerDefaults: "내장 / 기본",
-    providersHeading: "런타임 제공자 플러그인",
+    providersHeading: "런타임 제공업체 플러그인",
     providersHint:
       "memory.provider (비어 있으면 = 내장)와 context.engine을 config.yaml에 기록합니다. 다음 세션부터 적용됩니다.",
     refreshDashboard: "대시보드 확장 재스캔",
@@ -363,8 +363,8 @@ export const ko: Translations = {
     rescanHeading: "SPA 플러그인 레지스트리",
     rescanHint: "디스크에 파일을 추가한 후 재스캔하여 대시보드 사이드바가 새 매니페스트를 인식하도록 합니다.",
     runtimeHeading: "게이트웨이 런타임 (YAML 플러그인)",
-    saveProviders: "제공자 설정 저장",
-    savedProviders: "제공자 설정이 저장되었습니다.",
+    saveProviders: "제공업체 설정 저장",
+    savedProviders: "제공업체 설정이 저장되었습니다.",
     sourceBadge: "소스",
     authRequired: "인증 필요",
     authRequiredHint: "이 명령을 실행하여 인증하세요:",
@@ -451,8 +451,8 @@ export const ko: Translations = {
     showAdvanced: "고급 표시",
     showLess: "간략히",
     showMore: "더 보기",
-    llmProviders: "LLM 제공자",
-    providersConfigured: "{configured}/{total} 제공자가 구성됨",
+    llmProviders: "LLM 제공업체",
+    providersConfigured: "{configured}/{total} 제공업체가 구성됨",
     getKey: "키 받기",
     notConfigured: "{count}개 구성되지 않음",
     notSet: "설정되지 않음",
@@ -472,15 +472,15 @@ export const ko: Translations = {
   },
 
   oauth: {
-    title: "제공자 로그인 (OAuth)",
-    providerLogins: "제공자 로그인 (OAuth)",
+    title: "제공업체 로그인 (OAuth)",
+    providerLogins: "제공업체 로그인 (OAuth)",
     description:
-      "{connected}/{total} OAuth 제공자가 연결되었습니다. 대시보드에서 지원되는 흐름에는 로그인을 사용하세요. 외부 또는 대체 설정에는 CLI 명령을 계속 사용할 수 있습니다.",
+      "{connected}/{total} OAuth 제공업체가 연결되었습니다. 대시보드에서 지원되는 흐름에는 로그인을 사용하세요. 외부 또는 대체 설정에는 CLI 명령을 계속 사용할 수 있습니다.",
     connected: "연결됨",
     expired: "만료됨",
     notConnected: "연결되지 않음. 가능하면 로그인을 사용하거나 터미널에서 {command}을(를) 실행하세요.",
     runInTerminal: "터미널에서.",
-    noProviders: "OAuth를 지원하는 제공자가 감지되지 않았습니다.",
+    noProviders: "OAuth를 지원하는 제공업체가 감지되지 않았습니다.",
     login: "로그인",
     disconnect: "연결 해제",
     managedExternally: "외부에서 관리됨",
@@ -492,7 +492,7 @@ export const ko: Translations = {
     connect: "연결",
     sessionExpires: "세션이 {time} 후 만료됩니다",
     sessionExpiredNoError:
-      "제공자에 도달하지 못한 채 로그인 시간이 만료되었습니다. 보통 열린 탭에서 로그인 페이지가 멈춘 경우입니다(서버 측 문제) — 해당 탭에서 로그인을 완료한 후 다시 시도를 클릭하세요. 계속 실패하면 API 키 또는 CLI를 사용하세요.",
+      "제공업체에 도달하지 못한 채 로그인 시간이 만료되었습니다. 보통 열린 탭에서 로그인 페이지가 멈춘 경우입니다(서버 측 문제) — 해당 탭에서 로그인을 완료한 후 다시 시도를 클릭하세요. 계속 실패하면 API 키 또는 CLI를 사용하세요.",
     initiatingLogin: "로그인 흐름 시작 중…",
     exchangingCode: "코드를 토큰으로 교환 중…",
     connectedClosing: "연결되었습니다! 닫는 중…",
@@ -808,7 +808,7 @@ export const ko: Translations = {
     run: "실행:",
     install: "설치",
     installing: "설치 중…",
-    installed: (title: string) => `${title} 설치됨. 연결하려면 자격 증명을 입력하세요.`,
+    installed: (title: string) => `${title} 설치됨. 연결하려면 인증 정보를 입력하세요.`,
     installFailed: (title: string) => `${title}을(를) 설치할 수 없습니다`,
   },
 };

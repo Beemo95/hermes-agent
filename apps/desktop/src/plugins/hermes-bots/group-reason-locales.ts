@@ -22,6 +22,28 @@ export interface GroupReasonMessages {
 }
 
 export const GROUP_REASON_LOCALES = {
+  'ko': {
+    reasonMemberUnavailable: '봇을 사용할 수 없습니다',
+    reasonRuntimeOffline: '봇이 오프라인 상태입니다',
+    reasonQueuedExpired: '대기 중인 턴이 만료되었습니다',
+    reasonDeliveryTimeout: '응답이 제때 도착하지 않았습니다',
+    reasonAgentBlocked: '봇이 차단되었습니다',
+    reasonCancelled: '턴이 취소되었습니다',
+    reasonProviderAuth: '제공업체가 접근을 거부했습니다',
+    reasonProviderQuota: '제공업체의 사용량 한도에 도달했습니다',
+    reasonProviderRate: '제공업체에 요청이 너무 많이 몰렸습니다',
+    reasonProviderServer: '제공업체에서 오류가 발생했습니다',
+    reasonContextOverflow: '대화가 모델의 컨텍스트 한도를 초과했습니다',
+    reasonMissingConfig: '필수 설정이 누락되었습니다',
+    reasonModelUnavailable: '선택한 모델을 사용할 수 없습니다',
+    reasonTargetScope: '봇이 인증 정보에 접근하지 못했습니다',
+    reasonSuperseded: '더 새로운 메시지가 이 턴을 대체했습니다',
+    reasonDeadline: '턴의 시간 제한을 초과했습니다',
+    reasonPrepareFailed: '봇을 시작하지 못했습니다',
+    reasonSlotWait: '실행 중인 봇이 너무 많습니다',
+    reasonTargetBusy: '봇이 작업 중입니다',
+    reasonGatewayRestarted: '봇의 게이트웨이가 재시작되었습니다',
+  },
   'en': {
     reasonMemberUnavailable: "The bot is unavailable",
     reasonRuntimeOffline: "The bot is offline",

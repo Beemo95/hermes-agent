@@ -1,3 +1,4 @@
+import { useI18n } from "@/i18n";
 /**
  * ChatSidebar — structured-events panel that sits next to the xterm.js
  * terminal in the dashboard Chat tab.
@@ -145,6 +146,7 @@ export function ChatSidebar({
   onDashboardNewSessionRequest,
   onSessionTitleChange
 }: ChatSidebarProps) {
+  const ko = useI18n().locale === "ko";
   const navigate = useNavigate()
   // `version` bumps on reconnect (manual button, profile/channel switch) and
   // re-runs the socket effects. The clients themselves live for the whole
@@ -674,12 +676,12 @@ export function ChatSidebar({
                 onClick={() => window.location.reload()}
                 prefix={<RefreshCw />}
               >
-                Reload page
+                {ko ? "페이지 새로고침" : "Reload page"}
               </Button>
             )}
             {error && !showReload && (
               <Button size="sm" outlined className="mt-1" onClick={reconnect} prefix={<RefreshCw />}>
-                Reconnect side panel
+                {ko ? "사이드 패널 다시 연결" : "Reconnect side panel"}
               </Button>
             )}
             {!error && credential && (
@@ -693,10 +695,10 @@ export function ChatSidebar({
                   // still lives under ChatPage, so router context is present.)
                   onClick={() => navigate('/env')}
                 >
-                  Add key
+                  {ko ? "키 추가" : "Add key"}
                 </Button>
                 <Button size="sm" outlined onClick={() => setModelOpen(true)}>
-                  Switch model
+                  {ko ? "모델 전환" : "Switch model"}
                 </Button>
               </div>
             )}
