@@ -5,7 +5,7 @@ import type { DesktopVersionInfo, RuntimeSource } from '@/global'
 import { useI18n } from '@/i18n'
 import { distributionLabelKey } from '@/lib/distribution-label'
 import { ExternalLink } from '@/lib/external-link'
-import { shortVersion } from '@/lib/version-label'
+import { KOREAN_CLIENT_VERSION, shortVersion } from '@/lib/version-label'
 import { $backendUpdateStatus, $updateStatus, type UpdateTarget } from '@/store/updates'
 import { sourceUpdateTrack, type SourceUpdateTrack } from '@/store/updates-channel'
 
@@ -94,7 +94,7 @@ export function hasVersionDetailRows(
 
 /** The participant versions. The redesign's Version card already names each one, so it hides these. */
 function VersionRows({ show, version }: { show: boolean; version: DesktopVersionInfo }): ReactElement | null {
-  const { t } = useI18n()
+  const { locale, t } = useI18n()
   const u = t.updates
 
   if (!show) {
@@ -104,13 +104,16 @@ function VersionRows({ show, version }: { show: boolean; version: DesktopVersion
   return (
     <>
       <div className="flex justify-between gap-4">
-        <dt className="text-muted-foreground">{u.versionDetailsVersion}</dt>
+        <dt className="text-muted-foreground">{locale === 'ko' ? '기반 빌드' : 'Base build'}</dt>
         <dd>
           {version.appVersion ? `v${shortVersion(version.appVersion)}` : u.versionUnavailable}
           {version.dirty && <span className="text-warning"> (!)</span>}
         </dd>
       </div>
-      <SideVersionRow label={u.versionDetailsClient} value={version.clientVersion} />
+      <div className="flex justify-between gap-4">
+        <dt className="text-muted-foreground">{locale === 'ko' ? '클라이언트 버전' : 'Client version'}</dt>
+        <dd>{KOREAN_CLIENT_VERSION}</dd>
+      </div>
       <SideVersionRow label={u.versionDetailsBackend} value={version.backendVersion} />
     </>
   )

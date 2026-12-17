@@ -5,7 +5,6 @@ import { useLocation, useNavigate } from 'react-router'
 import { hudTargetSessionId } from '@/app/hud/handoff'
 import { toggleTerminalPane } from '@/app/right-sidebar/terminal/reveal-focus'
 import { $workspaceIsPage, appViewForPath, isOverlayView, SETTINGS_ROUTE } from '@/app/routes'
-import { $openSheet, toggleShellSheet } from '@/app/shell/shell-sheet'
 import { useSidebarEdges } from '@/app/shell/titlebar-controls'
 import { TitlebarIcon } from '@/app/shell/titlebar-icon'
 import { toggleLayoutEditMode } from '@/components/pane-shell/edit-mode'
@@ -46,6 +45,7 @@ import { $tabStripDefault } from '@/store/tabstrip-prefs'
 
 import { $widthClass } from './breakpoints'
 import { $pageHasNavToggle } from './page-header'
+import { PortalCompactPageNavToggle } from './portal-compact-page-nav-toggle'
 import {
   type OverflowTabEntry,
   PortalPanelAddToolMenu,
@@ -420,34 +420,6 @@ function PortalCompactNavToggle({ paneId }: { paneId: string }) {
           className="portal-chrome-button"
           data-slot="portal-compact-nav-toggle"
           onClick={() => left.toggle()}
-          onPointerDown={event => event.stopPropagation()}
-          size="icon-titlebar"
-          type="button"
-          variant="ghost"
-        >
-          <TitlebarIcon name="menu" />
-        </Button>
-      </Tip>
-    </div>
-  )
-}
-
-/** Leading left menu trigger for compact (<640px) full workspace pages without PageStickyBar
- *  (e.g. /kanban, GH #163341), opening the global navigation sheet so phone users are never stranded. */
-function PortalCompactPageNavToggle() {
-  const { t } = useI18n()
-  const navOpen = useStore($openSheet) === 'nav'
-  const label = navOpen ? t.titlebar.hideSidebar : t.titlebar.showSidebar
-
-  return (
-    <div className="portal-chat-bar-leading" data-slot="portal-chat-bar-leading">
-      <Tip label={label} placement="toolbar">
-        <Button
-          aria-expanded={navOpen}
-          aria-label={label}
-          className="portal-chrome-button"
-          data-slot="portal-workspace-page-nav-toggle"
-          onClick={() => toggleShellSheet('nav')}
           onPointerDown={event => event.stopPropagation()}
           size="icon-titlebar"
           type="button"

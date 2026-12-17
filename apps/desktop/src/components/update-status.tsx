@@ -10,7 +10,7 @@ import { type Translations, useI18n } from '@/i18n'
 import { AlertTriangle, CheckCircle2, ExternalLink, Loader2, RefreshCw } from '@/lib/icons'
 import { rollbackRelease } from '@/lib/update-copy'
 import { cn } from '@/lib/utils'
-import { shortVersion } from '@/lib/version-label'
+import { KOREAN_CLIENT_VERSION, shortVersion } from '@/lib/version-label'
 import {
   $backendUpdateApply,
   $backendUpdateChecking,
@@ -319,7 +319,7 @@ export function VersionHero({
 }): ReactElement {
   const { t } = useI18n()
   const u = t.updates
-  const shownVersion = target === 'backend' ? version?.backendVersion : version?.appVersion
+  const shownVersion = target === 'backend' ? version?.backendVersion : KOREAN_CLIENT_VERSION
 
   return (
     <div className="flex flex-col items-center gap-3 pt-6 pb-2 text-center">

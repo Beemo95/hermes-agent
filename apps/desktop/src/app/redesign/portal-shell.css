@@ -41,14 +41,16 @@
 }
 
 /* A zone's header is the 48px chat bar or a tab row; the zone itself paints the panel surface. */
-:root[data-shell='portal'] [data-tree-group] > [data-panel-header] {
+:root[data-shell='portal'] [data-tree-group] > [data-panel-header],
+:root[data-shell='portal'] [data-slot='overlay-compact-header'] {
   gap: 0.25rem;
   padding-inline: 0.5rem;
   background-color: transparent;
 }
 
 /* 1px tab-bar bottom divider (Figma 2366:20737). */
-:root[data-shell='portal'] [data-tree-group] > [data-panel-header]::after {
+:root[data-shell='portal'] [data-tree-group] > [data-panel-header]::after,
+:root[data-shell='portal'] [data-slot='overlay-compact-header']::after {
   content: '';
   position: absolute;
   z-index: 1;

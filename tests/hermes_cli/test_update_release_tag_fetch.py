@@ -62,3 +62,43 @@ def test_an_unfetchable_release_tag_is_reported_never_fatal(tmp_path, capsys, gi
     update_cmd_check.fetch_release_tag(git_cmd, tmp_path, {"release_tag": "v9.9.9"})
 
     assert "Could not fetch the v9.9.9 tag" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("old_tag", [None, "v1.0.0"])
+def test_bmo_branch_update_without_upstream_tag(tmp_path, monkeypatch, old_tag):
+    """Source installs can fetch the fork branch without fetching any upstream tags."""
+    from hermes_cli import version_info
+    from hermes_cli.source_stamp import write_source_stamp
+
+    _git(tmp_path, "init", "-q", "-b", "release/bmo")
+    _git(tmp_path, "commit", "-qm", "older", "--allow-empty")
+    if old_tag:
+        _git(tmp_path, "tag", old_tag)
+    _git(tmp_path, "commit", "-qm", "upstream", "--allow-empty")
+    release = _git(tmp_path, "rev-parse", "HEAD")
+    monkeypatch.setattr(version_info, "_BMO_RELEASE_COMMIT", release)
+    assert _git_version_info(tmp_path).display_version == "1.0.6"
+
+    for _ in range(4):
+        _git(tmp_path, "commit", "-qm", "fork change", "--allow-empty")
+    info = _git_version_info(tmp_path)
+    assert (info.base_version, info.distance, info.display_version) == ("1.0.6", 4, "1.0.6+4")
+
+    stamp = write_source_stamp(tmp_path)
+    assert (stamp["baseVersion"], stamp["distance"], stamp["commit"]) == ("1.0.6", 4, info.commit)
+
+    _git(tmp_path, "tag", "v1.0.7")
+    assert _git_version_info(tmp_path).display_version == "1.0.7"
+
+
+def test_bmo_version_requires_reachable_upstream_commit(tmp_path, monkeypatch):
+    """The branch name, matching tree, or an unfetched SHA is not proof of ancestry."""
+    from hermes_cli import version_info
+
+    _git(tmp_path, "init", "-q", "-b", "release/bmo")
+    _git(tmp_path, "commit", "-qm", "other", "--allow-empty")
+    _git(tmp_path, "tag", "v1.0.0")
+    unrelated = _git(tmp_path, "commit-tree", "HEAD^{tree}", "-m", "unrelated")
+    for unproven in (unrelated, "a" * 40):
+        monkeypatch.setattr(version_info, "_BMO_RELEASE_COMMIT", unproven)
+        assert _git_version_info(tmp_path).display_version == "1.0.0"

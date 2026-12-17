@@ -270,7 +270,9 @@ async function verifyMediumSheetAndCompactDrawer(page: Page): Promise<void> {
   await expect(page.locator('[data-overlay-surface][data-page-surface]')).toBeVisible()
   await expect(page.locator('[data-slot="global-nav-resize-handle"]')).toBeHidden()
 
-  const navToggle = page.locator('[data-slot="overlay-nav-toggle"]')
+  const navToggle = page.locator(
+    '[data-slot="overlay-compact-header"] [data-slot="portal-workspace-page-nav-toggle"]'
+  )
   await expect(navToggle).toBeVisible()
   await navToggle.click()
   await expect(page.locator('[data-slot="global-nav"]')).toBeVisible()

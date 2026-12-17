@@ -163,7 +163,7 @@ describe('AboutSettings', (): void => {
   it('shows the fixed package channel with no selector', (): void => {
     $desktopVersion.set({ ...$desktopVersion.get()!, channel: 'canary' })
     render(<AboutSettings />)
-    expect(screen.getByText(`${en.updates.version('1.2.3')} · ${en.updates.channels.canary}`)).toBeTruthy()
+    expect(screen.getByText(`${en.updates.version('1.0.6k')} · ${en.updates.channels.canary}`)).toBeTruthy()
     expect(screen.queryByRole('combobox')).toBeNull()
   })
 
@@ -177,8 +177,9 @@ describe('AboutSettings', (): void => {
     render(<AboutSettings />)
 
     expect(screen.getByRole('heading', { name: en.updates.appName })).toBeTruthy()
-    expect(screen.getByText(en.updates.versionDetailsVersion)).toBeTruthy()
-    expect(screen.getByText(en.updates.versionDetailsClient)).toBeTruthy()
+    expect(screen.getByText('Base build')).toBeTruthy()
+    expect(screen.getByText('Client version')).toBeTruthy()
+    expect(screen.getByText('1.0.6k')).toBeTruthy()
     expect(screen.getByText(en.updates.versionDetailsBackend)).toBeTruthy()
     // The redesign's machine list never leaks into Classic.
     expect(screen.queryByRole('heading', { name: 'Machines' })).toBeNull()
@@ -443,6 +444,21 @@ describe('AboutSettings', (): void => {
       rerender(<AboutSettings />)
       expect(rowTitles(container).map(row => row.name)).toEqual(['This device', 'Cloud box', 'Studio box'])
       expect(rowTitles(container).find(row => row.thisWindow)?.name).toBe('Studio box')
+    })
+
+    it('keeps the edition separate from the installed version and the machine update target', () => {
+      registry(FLEET)
+      $connection.set({ ...connection('remote'), connectionId: 'studio' })
+      $desktopVersion.set({ ...$desktopVersion.get()!, platform: 'browser', appVersion: '1.0.0', backendVersion: '1.0.3' })
+      $backendUpdateStatus.set({ supported: true, behind: 2, currentVersion: '1.0.3', latestTag: 'v1.0.4' })
+      const { container } = render(<AboutSettings />)
+
+      expect(screen.getByText('Client version 1.0.6k')).toBeTruthy()
+      const row = container.querySelector<HTMLElement>('[data-machine-id=studio]')!.closest<HTMLElement>('[data-slot=settings-row]')!
+      expect(within(row).getByText(machineCopy.updateAvailableMove('1.0.3', '1.0.4'))).toBeTruthy()
+      expect(row.textContent).not.toContain('1.0.6k')
+      expect($desktopVersion.get()?.appVersion).toBe('1.0.0')
+      expect($backendUpdateStatus.get()?.currentVersion).toBe('1.0.3')
     })
 
     it('reads the window machine’s whole row from its live update check, so status and Update never disagree', () => {

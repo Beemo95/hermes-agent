@@ -130,6 +130,18 @@
   box-shadow: none;
 }
 
+/* Keep Market's compact filter buttons inside the existing track on touch. */
+@media (hover: none), (pointer: coarse) {
+  html[data-hermes-desktop-host='browser'][data-shell='portal']
+    #root
+    .page-redesigned
+    .catalog-quick-filters
+    [data-slot='segmented-control']
+    > button {
+    min-height: 0;
+  }
+}
+
 .page-redesigned .catalog-quick-filters .catalog-dot {
   background-color: var(--portal-status-pending);
 }

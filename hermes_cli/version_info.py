@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import subprocess
 import threading
 import tomllib
@@ -74,6 +75,9 @@ def _run_git(repo_dir: Path, *args: str) -> str | None:
     try:
         result = subprocess.run(
             ["git", *args], capture_output=True, stdin=subprocess.DEVNULL, text=True, encoding="utf-8", errors="replace",
+            # Version probes, including an absent upstream commit, must stay
+            # offline on partial clones (older git ignores GIT_NO_LAZY_FETCH).
+            env=dict(os.environ, GIT_NO_LAZY_FETCH="1", GIT_ALLOW_PROTOCOL="none"),
             timeout=3, cwd=str(repo_dir), check=False,
         )
     except (OSError, subprocess.SubprocessError):
@@ -217,6 +221,23 @@ def _stamp_version_info() -> VersionInfo | None:
 # --- Git provenance (source/dev installs) -----------------------------------
 
 
+# The fork publishes release/bmo without mirroring NousResearch/hermes-agent
+# tags. Only count the official release when its exact commit is an ancestor.
+_BMO_RELEASE_VERSION = "1.0.6"
+_BMO_RELEASE_COMMIT = "bfc3c81caa2837c53baa6930c3c9a458b1c0acc0"
+
+
+def _release_key(version: str) -> tuple[int, ...]:
+    return tuple(int(part) for part in version.split("."))
+
+
+def _bmo_release_distance(repo_dir: Path, commit: str) -> int | None:
+    # A zero left count proves ancestry; the right count is the real distance.
+    counts = _run_git(repo_dir, "rev-list", "--left-right", "--count", f"{_BMO_RELEASE_COMMIT}...{commit}")
+    left, _, right = (counts or "").partition("\t")
+    return _parse_nonnegative(right) if left == "0" else None
+
+
 def _git_version_info(repo_dir: Path, *, include_untracked: bool = False) -> VersionInfo:
     from concurrent.futures import ThreadPoolExecutor
 
@@ -259,14 +280,15 @@ def _git_version_info(repo_dir: Path, *, include_untracked: bool = False) -> Ver
         for tag in (tags or "").splitlines()
         if STABLE_TAG_RE.fullmatch(tag)
     ]
-    base_version = (
-        max(releases, key=lambda value: tuple(int(part) for part in value.split(".")))
-        if releases else "unknown"
-    )
-    distance = _parse_nonnegative(
-        _run_git(repo_dir, "rev-list", "--count", f"v{base_version}..HEAD")
-    ) if releases else None
-    if not releases:
+    base_version = max(releases, key=_release_key, default="unknown")
+    distance = None
+    if commit and (not releases or _release_key(base_version) < _release_key(_BMO_RELEASE_VERSION)):
+        distance = _bmo_release_distance(repo_dir, commit)
+    if distance is not None:
+        base_version = _BMO_RELEASE_VERSION
+    elif releases:
+        distance = _parse_nonnegative(_run_git(repo_dir, "rev-list", "--count", f"v{base_version}..HEAD"))
+    else:
         base_version, distance = _calver_release_version(repo_dir) or ("unknown", None)
     if base_version == "unknown" and short_commit:
         display_version = f"git.{short_commit}{'.dirty' if dirty else ''}"
