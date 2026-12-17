@@ -14,6 +14,7 @@ import {
 import { getHermesConfigRecord, type HermesConfigRecord, retainConfigReadOrigin, saveHermesConfig } from '@/hermes'
 import { usePortalPresentation } from '@/store/shell-presentation'
 
+import { bootLocale, rememberBootLocale } from './boot-locale'
 import { TRANSLATIONS } from './catalog'
 import {
   DEFAULT_LOCALE,
@@ -107,6 +108,8 @@ export interface I18nProviderProps {
   children: ReactNode
   configClient?: I18nConfigClient | null
   initialLocale?: unknown
+  /** BMO startup hint only; never suppress or replace the actual profile read. */
+  bootLocaleKey?: string
   /** Reconcile when the window's config owner changes, without remounting its children. */
   scopeKey?: string
 }
@@ -130,12 +133,15 @@ function useLocaleRegistryVersion(): number {
 }
 
 export function I18nProvider({
+  bootLocaleKey,
   children,
   configClient = defaultConfigClient,
   initialLocale,
   scopeKey
 }: I18nProviderProps) {
-  const [locale, setLocaleState] = useState<Locale>(() => normalizeLocale(initialLocale))
+  const [locale, setLocaleState] = useState<Locale>(() =>
+    bootLocaleKey && initialLocale === undefined ? bootLocale(bootLocaleKey) : normalizeLocale(initialLocale)
+  )
   const [isLoadingConfig, setIsLoadingConfig] = useState(false)
   const [isSavingLocale, setIsSavingLocale] = useState(false)
   const [configLoadError, setConfigLoadError] = useState<Error | null>(null)
@@ -198,7 +204,7 @@ export function I18nProvider({
     // The desktop races its own backend at startup: the renderer mounts before
     // the backend is ready, so the first /api/config call can time out. We keep
     // the established permanent-failure contract — a rejected config load
-    // settles on English so the UI stays usable — but bounded retries recover
+    // keeps the boot locale so the UI stays usable — but bounded retries recover
     // transient startup failures, applying the persisted display.language once
     // the backend comes up.
     const MAX_LOCALE_RETRIES = 10
@@ -215,7 +221,13 @@ export function I18nProvider({
             return
           }
 
-          const saved = getConfigDisplayLanguage(config)
+          const configured = getConfigDisplayLanguage(config)
+          // A missing value selects this edition's default without saving it.
+          // A real choice, including English or a pending remote pack, still wins.
+          const saved = bootLocaleKey && !(typeof configured === 'string' && configured.trim()) ? 'ko' : configured
+          if (bootLocaleKey && configClient === defaultConfigClient) {
+            rememberBootLocale(bootLocaleKey, isSupportedLocaleValue(saved) ? normalizeLocale(saved) : 'ko')
+          }
 
           // Publish the raw ask even when it names a language only a pack
           // can render; the backend-pack sync fetches that pack by this id.
@@ -244,7 +256,7 @@ export function I18nProvider({
           }
 
           setConfigLoadError(toError(error))
-          setLocaleState(DEFAULT_LOCALE)
+          setLocaleState(bootLocaleKey ? bootLocale(bootLocaleKey) : DEFAULT_LOCALE)
 
           if (retryCount < MAX_LOCALE_RETRIES) {
             retryCount += 1
@@ -270,7 +282,7 @@ export function I18nProvider({
         clearTimeout(retryTimer)
       }
     }
-  }, [configClient, initialLocale, scopeKey])
+  }, [bootLocaleKey, configClient, initialLocale, scopeKey])
 
   const setLocale = useCallback(
     async (next: Locale) => {
@@ -296,6 +308,10 @@ export function I18nProvider({
         if (!result.ok) {
           throw new Error('Failed to save language')
         }
+
+        if (bootLocaleKey && configClient === defaultConfigClient && generation === scopeGenerationRef.current) {
+          rememberBootLocale(bootLocaleKey, next)
+        }
       } catch (error) {
         const nextError = toError(error)
 
@@ -313,7 +329,7 @@ export function I18nProvider({
         }
       }
     },
-    [configClient]
+    [bootLocaleKey, configClient]
   )
 
   const value = useMemo<I18nContextValue>(
